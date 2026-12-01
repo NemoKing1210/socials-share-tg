@@ -516,14 +516,17 @@ test('a post removed before the capture fails without writing anything', async (
 });
 
 test('a post removed during the capture clears busy and never copies stale data', async () => {
+  let captureCalled = false;
   const h = harness({
     overrides: (parts) => ({
       beginCapture: async () => {
+        parts.calls.push('begin');
         parts.post.remove();
         return () => parts.calls.push('restore');
       },
       capture: async () => {
-        throw Object.assign(new Error('capture-failed'), { code: 'capture-failed' });
+        captureCalled = true;
+        return { blob: parts.blob, width: 800, height: 600, scale: 2 };
       },
       writePng: async (value) => {
         parts.calls.push('writePng');
@@ -536,9 +539,15 @@ test('a post removed during the capture clears busy and never copies stale data'
     await assert.doesNotReject(copyPostScreenshot({ adapter: makeAdapter(), post: h.post }));
 
     assertNotBusy(h);
+    assert.equal(captureCalled, false, 'a post unmounted while preparing is not rasterised');
     assert.equal(h.previews.length, 0, 'the modal is not opened with a stale/null blob');
     assert.equal(h.opened.length, 0);
+    assert.ok(
+      !h.toasts.some((value) => value.title === t('toast.screenshotCopied')),
+      'no success announcement for a stale capture',
+    );
     assert.ok(h.toasts.some((value) => value.title === t('toast.captureFailed')));
+    assert.ok(h.calls.includes('restore'), 'the prepare changes are restored');
   } finally {
     h.cleanup();
   }

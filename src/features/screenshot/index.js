@@ -231,6 +231,12 @@ export async function copyPostScreenshot(ctx = {}) {
         caption,
       });
       try {
+        // `beginCapture` can await for seconds; the post may have been
+        // unmounted while preparing. Rendering it now would copy a stale
+        // snapshot and announce it as copied.
+        if (!post.isConnected) {
+          throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
+        }
         const shot = await deps.capture(post, {
           scale: screenshot.scale,
           maxWidth: SCREENSHOT_MAX_WIDTH,
@@ -238,6 +244,10 @@ export async function copyPostScreenshot(ctx = {}) {
           background: '#fff',
           hideSelectors,
         });
+        // It can also be removed while rasterising; never return that blob.
+        if (!post.isConnected) {
+          throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
+        }
         return shot && shot.blob ? shot.blob : shot;
       } finally {
         try {

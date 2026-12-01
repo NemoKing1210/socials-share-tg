@@ -179,6 +179,80 @@ test('filter skips our UI, hide selectors, video, iframe and canvas', async () =
   }
 });
 
+test('a busy html does not hide the post from the capture filter', async () => {
+  const env = installDom(`
+    <article id="post">
+      <p id="text">body</p>
+      <img id="image" src="https://cdn.test/a.png">
+      <button id="share-btn" class="sst-share-btn">share</button>
+    </article>
+  `);
+  installFakeImage(env.window);
+  try {
+    env.document.documentElement.classList.add('sst-busy');
+    const post = env.document.getElementById('post');
+    setOffsetWidth(post, 800);
+    const byId = (id) => env.document.getElementById(id);
+    const seen = new Map();
+    let filter = null;
+
+    await capturePost(post, { scale: 2, maxWidth: 2160, maxHeight: 4000 }, {
+      toPng: async (node, options) => {
+        filter = options.filter;
+        const walk = (element) => {
+          seen.set(element.id || element.tagName, options.filter(element));
+          for (const child of element.children) walk(child);
+        };
+        walk(node);
+        return PNG_DATA_URL;
+      },
+    });
+
+    assert.equal(seen.get('post'), true, 'the capture root is never our UI');
+    assert.equal(seen.get('text'), true, 'post text survives html.sst-busy');
+    assert.equal(seen.get('image'), true, 'post image survives html.sst-busy');
+    assert.equal(seen.get('share-btn'), false, 'our share button is still filtered');
+    assert.equal(
+      filter(env.document.documentElement),
+      true,
+      'html itself is never filtered',
+    );
+    assert.equal(filter(byId('text')), true);
+  } finally {
+    env.cleanup();
+  }
+});
+
+test('the source caption survives the capture filter while our toast does not', async () => {
+  const env = installDom(`
+    <article id="post">
+      <div id="caption" class="sst-capture-caption">Source</div>
+      <div id="hidden" class="sst-capture-hide">chrome</div>
+      <div id="toast" class="sst-toast">Copied</div>
+    </article>
+  `);
+  installFakeImage(env.window);
+  try {
+    const post = env.document.getElementById('post');
+    setOffsetWidth(post, 800);
+    let filter = null;
+
+    await capturePost(post, { scale: 2, maxWidth: 2160, maxHeight: 4000 }, {
+      toPng: async (node, options) => {
+        filter = options.filter;
+        return PNG_DATA_URL;
+      },
+    });
+
+    const byId = (id) => env.document.getElementById(id);
+    assert.equal(filter(byId('caption')), true, 'the source caption is visible content');
+    assert.equal(filter(byId('hidden')), true, 'the hide class is a capture mechanism');
+    assert.equal(filter(byId('toast')), false, 'our toast is still our UI');
+  } finally {
+    env.cleanup();
+  }
+});
+
 test('toPng rejection surfaces as capture-failed', async () => {
   const env = installDom();
   installFakeImage(env.window);

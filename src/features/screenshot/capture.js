@@ -61,32 +61,52 @@ function withTimeout(promise, ms) {
 }
 
 /**
- * Whether the node belongs to our own UI (`.sst-*` class on itself or an
- * ancestor). Every DOM access is guarded: a hostile page must not make the
- * capture filter throw.
+ * Classes the capture mechanism itself puts on the document or the post.
+ * They never mark a node as our UI: `sst-busy` lives on `<html>`, and the
+ * hide/caption classes are the capture's own temporary decoration.
+ */
+const CAPTURE_MECHANISM_CLASSES = new Set([
+  'sst-busy',
+  'sst-capture-hide',
+  'sst-capture-caption',
+]);
+
+/**
+ * Whether this element's own class list marks it as our UI.
  *
  * @param {Element} node
  * @returns {boolean}
  */
-function isOurUi(node) {
+function hasUiClass(node) {
   try {
-    if (typeof node.closest === 'function' && node.closest('.sst-')) return true;
+    const classes = node.classList;
+    if (!classes) return false;
+    for (let index = 0; index < classes.length; index += 1) {
+      const name = String(classes[index]);
+      if (name.startsWith('sst-') && !CAPTURE_MECHANISM_CLASSES.has(name)) return true;
+    }
   } catch {
-    /* fall through to the class walk */
+    /* skip an unreadable class list */
   }
+  return false;
+}
 
+/**
+ * Whether the node belongs to our own UI (a non-mechanism `.sst-*` class on
+ * itself or an ancestor). The ancestor walk is bounded by the capture root:
+ * the root and anything above it can never make the post disappear, which is
+ * what would happen if e.g. `html.sst-busy` counted as our UI. Every DOM
+ * access is guarded: a hostile page must not make the capture filter throw.
+ *
+ * @param {Element} node
+ * @param {Element} root the node being captured
+ * @returns {boolean}
+ */
+function isOurUi(node, root) {
   let current = node;
   while (current && current.nodeType === 1) {
-    try {
-      const classes = current.classList;
-      if (classes) {
-        for (let index = 0; index < classes.length; index += 1) {
-          if (String(classes[index]).startsWith('sst-')) return true;
-        }
-      }
-    } catch {
-      /* skip an unreadable class list */
-    }
+    if (current === root) return false;
+    if (hasUiClass(current)) return true;
     try {
       current = current.parentElement;
     } catch {
@@ -119,15 +139,16 @@ function matchesHideSelector(node, selectors) {
  * Build the `filter` callback passed to `domToPng`. Returning `false` skips
  * the node (and its subtree).
  *
+ * @param {Element} root the node being captured; bounds the UI walk
  * @param {string[]} hideSelectors
  * @param {Function|undefined} extraFilter
  * @returns {(node: Node) => boolean}
  */
-function createFilter(hideSelectors, extraFilter) {
+function createFilter(root, hideSelectors, extraFilter) {
   return function filter(node) {
     try {
       if (!node || node.nodeType !== 1) return true;
-      if (isOurUi(node)) return false;
+      if (isOurUi(node, root)) return false;
       if (matchesHideSelector(node, hideSelectors)) return false;
 
       const tag = typeof node.tagName === 'string' ? node.tagName.toUpperCase() : '';
@@ -196,7 +217,7 @@ export async function capturePost(post, options = {}, deps = {}) {
     const scale = Math.max(MIN_SCALE, width > 0 ? Math.min(requested, widthScale) : 1);
 
     const hideSelectors = Array.isArray(opts.hideSelectors) ? opts.hideSelectors : [];
-    const filter = createFilter(hideSelectors, opts.filter);
+    const filter = createFilter(post, hideSelectors, opts.filter);
     const shadowCss = typeof opts.shadowCss === 'string'
       ? opts.shadowCss
       : safeShadowStyles(post);
