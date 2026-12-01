@@ -1,0 +1,390 @@
+/**
+ * Share button injection.
+ *
+ * A button is mounted next to the adapter's mount point inside each post and
+ * marked on the post with `data-sst-mounted`. Every entry point is total: a
+ * throwing adapter, a detached post or a missing DOM returns `false` instead
+ * of breaking the page.
+ *
+ * Activation has two mutually exclusive paths, chosen when a button is
+ * created:
+ *
+ * - `createShareButton` attaches a direct click listener while no document
+ *   delegate is installed (plain unit tests, early mounts).
+ * - Once `installClickDelegate()` has registered the capture-phase listener
+ *   on `document`, newly created buttons get no direct listener and the
+ *   delegate owns every activation. This keeps re-rendered buttons working
+ *   without doubling activation.
+ *
+ * Buttons created before the delegate installs keep their direct listener;
+ * the delegate's capture listener runs first and stops propagation, so a
+ * later event still activates exactly once.
+ */
+import { t } from '../../i18n/index.js';
+import { getButtonSettings } from '../../core/settings.js';
+import { TELEGRAM_ICON } from '../../ui/icons.js';
+import { Codes, createLogger } from '../../core/logger/index.js';
+import { shadowClosest, shadowQueryAll } from '../../sites/helpers.js';
+import { el } from '../../utils/dom.js';
+
+const log = createLogger('shareButton');
+
+/** Marks a post that already carries our button. */
+export const MARK_ATTR = 'data-sst-mounted';
+
+const BUTTON_SELECTOR = '.sst-share-btn';
+const BUTTON_CLASS = 'sst-share-btn';
+const MONO_CLASS = 'sst-share-btn--mono';
+
+/**
+ * Activation data per button. A WeakMap keeps no reference to removed buttons
+ * and survives host re-renders that reuse the node.
+ *
+ * @type {WeakMap<Element, { adapter: object|null, post: Element|null, onActivate: Function }>}
+ */
+const entries = new WeakMap();
+
+/** Whether the document-level click delegate is active. */
+let delegateInstalled = false;
+/** The document the delegate was registered on (for a clean removal). */
+let delegateDocument = null;
+/** The installed capture-phase listener. */
+let delegateHandler = null;
+
+/** The current document, or null outside a DOM. */
+function currentDocument() {
+  try {
+    return typeof document !== 'undefined' ? document : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The current button settings, or an empty object when unavailable. */
+function buttonSettings() {
+  try {
+    const settings = getButtonSettings();
+    return settings && typeof settings === 'object' ? settings : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Call a function, swallowing (and logging) adapter failures. */
+function safely(code, message, fn, fallback) {
+  try {
+    return fn();
+  } catch (error) {
+    log.warn(code, message, error);
+    return fallback;
+  }
+}
+
+/**
+ * Create the button element for a post. Does not attach it to the DOM.
+ *
+ * @param {object|null} adapter
+ * @param {Element|null} post
+ * @param {(adapter: object|null, post: Element|null, button: Element) => void} onActivate
+ * @returns {HTMLButtonElement}
+ */
+export function createShareButton(adapter, post, onActivate) {
+  const settings = buttonSettings();
+  const button = el('button', BUTTON_CLASS);
+  button.setAttribute('type', 'button');
+  button.setAttribute('aria-label', t('button.label'));
+  if (settings.showTooltip !== false) button.setAttribute('title', t('button.tooltip'));
+  button.setAttribute('aria-haspopup', 'menu');
+  button.setAttribute('aria-expanded', 'false');
+  if (settings.style === 'mono') button.classList.add(MONO_CLASS);
+  const adapterId = adapter && typeof adapter.id === 'string' ? adapter.id : '';
+  if (adapterId) button.setAttribute('data-sst-adapter', adapterId);
+  button.innerHTML = TELEGRAM_ICON;
+
+  if (!delegateInstalled) {
+    button.addEventListener('click', (event) => {
+      const activate = typeof onActivate === 'function' ? onActivate : () => {};
+      safely(Codes.BUTTON_MOUNT, 'button activation failed', () => activate(adapter, post, button));
+      consume(event);
+    });
+  }
+
+  return button;
+}
+
+/**
+ * Mount a share button inside `post`.
+ *
+ * Order: append after `adapter.getMountPoint(post)`, else append into the
+ * post's `footer` / `[data-sst-footer]`, else give up. Idempotent; a stale
+ * marker (marked post whose button was removed by the host) is cleared and a
+ * fresh button mounted.
+ *
+ * @param {object|null} adapter
+ * @param {Element|null} post
+ * @param {(adapter: object|null, post: Element|null, button: Element) => void} onActivate
+ * @returns {boolean} whether the post now contains a `.sst-share-btn`
+ */
+export function mountShareButton(adapter, post, onActivate) {
+  if (!post || post.nodeType !== 1 || typeof post.querySelector !== 'function') return false;
+
+  try {
+    if (post.hasAttribute(MARK_ATTR)) {
+      if (post.querySelector(BUTTON_SELECTOR)) return true;
+      // The host dropped our button but kept the post: start over.
+      post.removeAttribute(MARK_ATTR);
+    }
+
+    const button = createShareButton(adapter, post, onActivate);
+    if (!attachButton(adapter, post, button)) return false;
+
+    post.setAttribute(MARK_ATTR, '1');
+    entries.set(button, {
+      adapter: adapter ?? null,
+      post,
+      onActivate: typeof onActivate === 'function' ? onActivate : () => {},
+    });
+
+    return Boolean(post.querySelector(BUTTON_SELECTOR));
+  } catch (error) {
+    log.warn(Codes.BUTTON_MOUNT, 'mounting the share button failed', error);
+    return false;
+  }
+}
+
+/**
+ * Insert `button` at the adapter's preferred mount point, falling back to the
+ * post footer.
+ *
+ * @param {object|null} adapter
+ * @param {Element} post
+ * @param {Element} button
+ * @returns {boolean}
+ */
+function attachButton(adapter, post, button) {
+  const mountPoint = safely(
+    Codes.BUTTON_MOUNT,
+    'resolving the mount point failed',
+    () => (adapter && typeof adapter.getMountPoint === 'function'
+      ? adapter.getMountPoint(post)
+      : null),
+    null,
+  );
+
+  if (mountPoint && mountPoint.nodeType === 1) {
+    const parent = mountPoint.parentNode;
+    if (parent && typeof parent.insertBefore === 'function') {
+      parent.insertBefore(button, mountPoint.nextSibling);
+      if (containsNode(post, button)) return true;
+      detach(button);
+    }
+    if (typeof mountPoint.appendChild === 'function') {
+      mountPoint.appendChild(button);
+      if (containsNode(post, button)) return true;
+      detach(button);
+    }
+  }
+
+  const fallback = safely(
+    Codes.BUTTON_MOUNT,
+    'querying the post footer failed',
+    () => post.querySelector('footer, [data-sst-footer]'),
+    null,
+  );
+  if (fallback && typeof fallback.appendChild === 'function') {
+    fallback.appendChild(button);
+    if (containsNode(post, button)) return true;
+    detach(button);
+  }
+  return false;
+}
+
+/** Whether `root` contains `node` (never throws). */
+function containsNode(root, node) {
+  try {
+    return typeof root.contains === 'function' && root.contains(node);
+  } catch {
+    return false;
+  }
+}
+
+/** Remove a node without throwing on an already-detached one. */
+function detach(node) {
+  try {
+    if (node && typeof node.remove === 'function') node.remove();
+    else node?.parentNode?.removeChild(node);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Remove every share button under `root` (shadow-aware) and clear the marker
+ * on the posts that carried them.
+ *
+ * @param {Document|Element|ShadowRoot|null|undefined} root
+ */
+export function removeShareButtons(root) {
+  const buttons = shadowQueryAll(root, BUTTON_SELECTOR);
+  for (const button of buttons) {
+    const marked = shadowClosest(button, `[${MARK_ATTR}]`);
+    if (marked) {
+      try {
+        marked.removeAttribute(MARK_ATTR);
+      } catch {
+        /* a hostile element must not stop the sweep */
+      }
+    }
+    entries.delete(button);
+    try {
+      if (typeof button.remove === 'function') button.remove();
+      else button.parentNode?.removeChild(button);
+    } catch {
+      /* already detached */
+    }
+  }
+  return buttons.length;
+}
+
+/**
+ * Register the single capture-phase click delegate on `document`.
+ * Idempotent.
+ */
+export function installClickDelegate() {
+  if (delegateInstalled) return;
+  const doc = currentDocument();
+  if (!doc || typeof doc.addEventListener !== 'function') return;
+
+  delegateInstalled = true;
+  delegateDocument = doc;
+  delegateHandler = (event) => handleDelegateClick(event);
+  try {
+    doc.addEventListener('click', delegateHandler, true);
+  } catch (error) {
+    log.warn(Codes.BUTTON_MOUNT, 'installing the click delegate failed', error);
+    delegateInstalled = false;
+    delegateDocument = null;
+    delegateHandler = null;
+  }
+}
+
+/** Remove the click delegate, if installed. */
+export function uninstallClickDelegate() {
+  const doc = delegateDocument;
+  if (doc && delegateHandler) {
+    try {
+      doc.removeEventListener('click', delegateHandler, true);
+    } catch {
+      /* the document may already be gone */
+    }
+  }
+  delegateInstalled = false;
+  delegateDocument = null;
+  delegateHandler = null;
+}
+
+/**
+ * Handle one delegated click. Clicks that do not land on a button we mounted
+ * are left completely untouched.
+ *
+ * @param {Event} event
+ */
+function handleDelegateClick(event) {
+  const button = pressedButton(event);
+  if (!button) return;
+
+  const entry = entries.get(button);
+  if (!entry) return;
+
+  let { adapter, post, onActivate } = entry;
+
+  // A re-render may have replaced the post while the host kept our button.
+  if (!post || !isConnected(post)) {
+    const resolved = safely(
+      Codes.BUTTON_MOUNT,
+      're-resolving the post failed',
+      () => (adapter && typeof adapter.resolvePost === 'function'
+        ? adapter.resolvePost(button)
+        : null),
+      null,
+    );
+    if (resolved) {
+      post = resolved;
+      entry.post = post;
+    }
+  }
+
+  safely(Codes.BUTTON_MOUNT, 'button activation failed', () => onActivate(adapter, post, button));
+  consume(event);
+}
+
+/**
+ * The mounted `.sst-share-btn` on the event's dispatch path, if any.
+ *
+ * @param {Event} event
+ * @returns {Element|null}
+ */
+function pressedButton(event) {
+  for (const node of eventPath(event)) {
+    if (!node || node.nodeType !== 1) continue;
+
+    let button = null;
+    try {
+      button = typeof node.closest === 'function' ? node.closest(BUTTON_SELECTOR) : null;
+    } catch {
+      button = null;
+    }
+    // `closest` stops at a shadow boundary; walk across it as a fallback.
+    if (!button) button = shadowClosest(node, BUTTON_SELECTOR);
+
+    if (button && entries.has(button)) return button;
+  }
+  return null;
+}
+
+/**
+ * The event's dispatch path, or its target when the path is empty (an event
+ * dispatched on a detached node).
+ *
+ * @param {Event} event
+ * @returns {Array<EventTarget>}
+ */
+function eventPath(event) {
+  try {
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : null;
+    if (Array.isArray(path) && path.length) return path;
+  } catch {
+    /* fall through */
+  }
+  try {
+    return event.target ? [event.target] : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * @param {Element|null|undefined} node
+ * @returns {boolean}
+ */
+function isConnected(node) {
+  try {
+    return Boolean(node && node.isConnected);
+  } catch {
+    return false;
+  }
+}
+
+/** preventDefault + stopPropagation, tolerating synthetic events. */
+function consume(event) {
+  try {
+    event.preventDefault();
+  } catch {
+    /* ignore */
+  }
+  try {
+    event.stopPropagation();
+  } catch {
+    /* ignore */
+  }
+}
