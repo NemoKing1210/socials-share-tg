@@ -11,7 +11,7 @@ First release.
 - Telegram share button next to post action controls on 14 sites: X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr and Medium, plus an opt-in generic adapter for other sites.
 - Share menu with six actions: send link and text, send link only, send screenshot, send image, copy link, copy text; Settings and About entries below them.
 - Telegram Web and desktop-app targets, with a blocked-popup fallback toast.
-- Screenshot pipeline: post rasterisation with `modern-screenshot`, image proxying through the userscript manager, light/dark background, scale and height clamps, optional source caption, and a shadow-DOM style collector for Reddit.
+- Screenshot pipeline: post rasterisation with `modern-screenshot`, image proxying through the userscript manager, an explicit white capture background, scale and height clamps, optional source caption, and a shadow-DOM style collector for Reddit.
 - Clipboard-first screenshot and image sharing: the PNG is written to the clipboard from the click gesture, and Telegram is opened only from a follow-up toast button.
 - Preview modal fallback with Copy and Download when image clipboard writes are unavailable or denied.
 - Draft-based settings panel with General, Sites, Sharing, Screenshot, Backup and About tabs; per-site switches, action switches, template and trim controls, import/export and reset.
@@ -19,6 +19,10 @@ First release.
 - Shadow-aware DOM helpers and a documented site adapter contract.
 - `node --test` + jsdom test suite, fixture-based adapter tests, `npm run ci` artifact build and SHA-256 verification.
 - Documentation set: README translations, architecture, development guide, contributing, security policy, third-party licenses, agent guide and the approved design document.
+
+### Changed
+
+- The minified userscript carries a `/*!` MIT notice for the bundled `modern-screenshot`, which terser keeps (`comments: 'some'`).
 
 ### Security
 

@@ -28,6 +28,39 @@ const DESCRIPTION_KO =
 const DESCRIPTION_PL =
   'Wysyłaj posty z sieci społecznościowych do Telegrama: link, tekst, obraz lub zrzut ekranu';
 
+const LICENSE_BANNER =
+  '/*! modern-screenshot v4.7.0 — MIT © 2021-present wxm — https://github.com/qq15725/modern-screenshot */';
+
+// Inserted after the userscript metadata block so the notice sits at the top of
+// the script body. Rollup's own `output.banner` lands inside the IIFE wrapper
+// that vite-plugin-monkey indents, and renderChunk output is indented with it.
+function licenseBannerPlugin() {
+  return {
+    name: 'license-banner',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        for (const output of Object.values(bundle)) {
+          if (
+            output.type !== 'chunk' ||
+            output.fileName !== 'socials-share-tg.user.js'
+          ) {
+            continue;
+          }
+          const marker = '// ==/UserScript==';
+          const at = output.code.indexOf(marker);
+          const cutoff = at === -1 ? 0 : at + marker.length;
+          output.code =
+            at === -1
+              ? `${LICENSE_BANNER}\n${output.code}`
+              : `${output.code.slice(0, cutoff)}\n\n${LICENSE_BANNER}${output.code.slice(cutoff)}`;
+        }
+      },
+    },
+  };
+}
+
 export default defineConfig({
   build: {
     outDir: 'dist',
@@ -36,7 +69,7 @@ export default defineConfig({
     terserOptions: {
       compress: { passes: 2 },
       mangle: true,
-      format: { comments: false },
+      format: { comments: 'some' },
     },
     target: 'es2018',
   },
@@ -96,5 +129,6 @@ export default defineConfig({
         metaFileName: true,
       },
     }),
+    licenseBannerPlugin(),
   ],
 });

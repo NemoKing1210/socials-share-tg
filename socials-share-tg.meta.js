@@ -14,14 +14,14 @@
 // @author             NemoKing1210
 // @description        Send posts from social networks to Telegram: link, text, image or screenshot
 // @description:ru     Отправляйте посты из соцсетей в Telegram: ссылка, текст, картинка или скриншот
-// @description:de     Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:es     Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:fr     Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:pt-BR  Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:zh-CN  Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:ja     Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:ko     Send posts from social networks to Telegram: link, text, image or screenshot
-// @description:pl     Send posts from social networks to Telegram: link, text, image or screenshot
+// @description:de     Sende Beiträge aus sozialen Netzwerken an Telegram: Link, Text, Bild oder Screenshot
+// @description:es     Envía publicaciones de redes sociales a Telegram: enlace, texto, imagen o captura de pantalla
+// @description:fr     Envoyez des publications de réseaux sociaux vers Telegram : lien, texte, image ou capture d'écran
+// @description:pt-BR  Envie publicações de redes sociais para o Telegram: link, texto, imagem ou captura de tela
+// @description:zh-CN  将社交媒体帖子发送到 Telegram：链接、文字、图片或截图
+// @description:ja     ソーシャルメディアの投稿を Telegram に送信：リンク、テキスト、画像、スクリーンショット
+// @description:ko     소셜 네트워크의 게시물을 Telegram으로 보내기: 링크, 텍스트, 이미지 또는 스크린샷
+// @description:pl     Wysyłaj posty z sieci społecznościowych do Telegrama: link, tekst, obraz lub zrzut ekranu
 // @license            MIT
 // @homepage           https://github.com/NemoKing1210/socials-share-tg
 // @homepageURL        https://github.com/NemoKing1210/socials-share-tg

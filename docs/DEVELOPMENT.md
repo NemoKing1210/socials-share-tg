@@ -143,7 +143,7 @@ The four documentation screenshots — menu over a post, settings panel, toast a
    npm run ci
    ```
 
-3. Confirm the root artifacts `socials-share-tg.user.js` and `socials-share-tg.meta.js` match `dist/`. The release build pins terser comment handling to `comments: 'some'`, so `modern-screenshot`'s MIT banner survives minification.
+3. Confirm the root artifacts `socials-share-tg.user.js` and `socials-share-tg.meta.js` match `dist/`. The release build pins terser comment handling to `comments: 'some'` and prepends a `/*!` MIT banner for the bundled `modern-screenshot`, so the required notice is present in the published userscript.
 4. Commit `package.json`, `CHANGELOG.md` and both root artifacts with the source changes.
 5. Tag the release — for 0.1.0: `git tag v0.1.0` — and push the branch and tag.
 6. Create the GitHub release and attach `socials-share-tg.user.js` and `socials-share-tg.meta.js`.
