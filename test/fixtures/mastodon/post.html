@@ -11,19 +11,17 @@
       <main>
         <div class="status" data-id="123">
           <div class="status__info">
-            <span class="display-name">Ann Example</span>
-            <a
-              class="account__display-name"
-              href="https://mastodon.social/@ann"
-            >
-              <span class="display-name">Ann Example</span>
-              <span class="account__username">@ann@mastodon.social</span>
+            <a class="status__display-name" href="/@ann">
+              <span class="display-name">
+                <bdi>
+                  <strong class="display-name__html">Ann Example</strong>
+                </bdi>
+                <span class="display-name__account">@ann@mastodon.social</span>
+              </span>
             </a>
-            <span class="status__relative-time">
-              <a href="https://mastodon.social/@ann/123">
-                <time datetime="2026-11-30T12:00:00.000Z">Nov 30, 2026</time>
-              </a>
-            </span>
+            <a class="status__relative-time" href="/@ann/123">
+              <time datetime="2026-11-30T12:00:00.000Z">Nov 30, 2026</time>
+            </a>
           </div>
 
           <div class="status__content">
@@ -43,22 +41,51 @@
             />
           </div>
 
+          <div class="status__line"></div>
+
           <div class="status__action-bar">
             <button type="button">Reply</button>
             <button type="button">Boost</button>
             <button type="button">Favourite</button>
           </div>
+        </div>
 
-          <div class="status reblog" data-id="456">
-            <div class="status__content">
-              <p>Nested boost text must be excluded.</p>
-            </div>
-            <div class="media-gallery">
-              <img
-                src="https://files.mastodon.social/media/boost-only.jpg"
-                alt="Boosted image"
-              />
-            </div>
+        <div class="status__prepend">
+          <span>Ann Example boosted</span>
+        </div>
+
+        <div class="status" data-id="456">
+          <div class="status__info">
+            <a class="status__display-name" href="/@bob">
+              <span class="display-name">
+                <bdi>
+                  <strong class="display-name__html">Bob Example</strong>
+                </bdi>
+                <span class="display-name__account">@bob@mastodon.social</span>
+              </span>
+            </a>
+            <a class="status__relative-time" href="/@bob/456">
+              <time datetime="2026-11-30T13:00:00.000Z">Nov 30, 2026</time>
+            </a>
+          </div>
+
+          <div class="status__content">
+            <p>Morning fog over the harbour, again.</p>
+          </div>
+
+          <div class="media-gallery">
+            <img
+              src="https://files.mastodon.social/media/fog.jpg"
+              alt="Fog"
+            />
+          </div>
+
+          <div class="status__line"></div>
+
+          <div class="status__action-bar">
+            <button type="button">Reply</button>
+            <button type="button">Boost</button>
+            <button type="button">Favourite</button>
           </div>
         </div>
       </main>

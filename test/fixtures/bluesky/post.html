@@ -8,35 +8,41 @@
   <body>
     <main>
       <div data-testid="postThread">
-        <article data-testid="feedItem">
+        <article data-testid="feedItem-by-ann.bsky.social">
           <div data-testid="feedItemByline">
-            <a href="/profile/ann.bsky.social">ann.bsky.social</a>
+            <span data-testid="postAuthorDisplayName">Ann Example</span>
+            <span data-testid="userHandle">@ann.bsky.social</span>
             <time datetime="2026-11-30T12:00:00.000Z">Nov 30</time>
           </div>
           <div data-testid="postText">
             The tide pools at low water are the best part of the harbour at
             first light.
           </div>
-          <div data-testid="postActionRow" role="group">
-            <button type="button">Reply</button>
-            <a href="/profile/ann.bsky.social/post/3kabc" aria-label="Nov 30">
-              <time datetime="2026-11-30T12:00:00.000Z">Nov 30</time>
-            </a>
+          <div data-testid="postControls">
+            <button type="button" data-testid="replyBtn">Reply</button>
+            <button type="button" data-testid="likeBtn">Like</button>
+            <button type="button" data-testid="postShareBtn">Share</button>
           </div>
+          <a href="/profile/ann.bsky.social/post/3kabc" aria-label="Nov 30">
+            <time datetime="2026-11-30T12:00:00.000Z">Nov 30</time>
+          </a>
         </article>
 
-        <article data-testid="feedItem">
+        <article data-testid="feedItem-by-bob.example">
           <div data-testid="feedItemByline">
-            <a href="/profile/bob.example">bob.example</a>
+            <span data-testid="postAuthorDisplayName">Bob Example</span>
+            <span data-testid="userHandle">@bob.example</span>
             <time datetime="2026-11-30T12:05:00.000Z">Nov 30</time>
           </div>
           <div data-testid="postText">Those pools are worth the early alarm.</div>
-          <div data-testid="postActionRow" role="group">
-            <button type="button">Reply</button>
-            <a href="/profile/bob.example/post/3kghi" aria-label="Nov 30">
-              <time datetime="2026-11-30T12:05:00.000Z">Nov 30</time>
-            </a>
+          <div data-testid="postControls">
+            <button type="button" data-testid="replyBtn">Reply</button>
+            <button type="button" data-testid="likeBtn">Like</button>
+            <button type="button" data-testid="postShareBtn">Share</button>
           </div>
+          <a href="/profile/bob.example/post/3kghi" aria-label="Nov 30">
+            <time datetime="2026-11-30T12:05:00.000Z">Nov 30</time>
+          </a>
         </article>
       </div>
     </main>

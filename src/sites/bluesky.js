@@ -1,11 +1,14 @@
 /**
  * Bluesky (`bsky.app`) site adapter.
  *
- * Bluesky's web client is a React app without a stable semantic markup, but it
- * exposes `data-testid` hooks: posts are `[data-testid="feedItem"]`, the body
- * text is `[data-testid="postText"]` and the actions bar is
- * `[data-testid="postActionRow"]`. Permalinks are ordinary profile links whose
- * path contains `/post/`.
+ * Bluesky's web client exposes `data-testid` hooks rather than stable semantic
+ * markup. A feed post is the feed-item link (`a[data-testid^="feedItem-by-"]`,
+ * also rendered as an `article` in some views) whose marker carries the
+ * author's handle; the body is `postText` and the action row is the parent of
+ * the `replyBtn`/`likeBtn`/`postShareBtn` controls (`PostControls` has no
+ * action-row test id of its own). A quoted post can carry its own feed-item
+ * marker inside the outer post, so every lookup is scoped to nodes whose
+ * nearest post root is the post being read.
  *
  * Every method is total: a hostile page, a detached node or a missing DOM
  * yields the documented safe default instead of throwing.
@@ -22,39 +25,27 @@ import { toAbsoluteUrl } from '../utils/url.js';
 /** The public Bluesky web origin, used to resolve relative post links. */
 const BASE_URL = 'https://bsky.app';
 
-/** A timeline/permalink post. */
-const FEED_ITEM_SELECTOR = '[data-testid="feedItem"]';
-/** Both observed spellings of a post container. */
-const POST_SELECTOR = '[data-testid="feedItem"], article[data-testid^="feedItem"]';
+/** The feed-item test id prefix; the remainder is the author's handle. */
+const FEED_ITEM_PREFIX = 'feedItem-by-';
+
+/** Post roots: the feed-item link, or an article carrying the same marker. */
+const POST_SELECTOR =
+  'a[data-testid^="feedItem-by-"], article[data-testid^="feedItem"]';
 /** The post body. */
 const TEXT_SELECTOR = '[data-testid="postText"]';
-/** The actions row a share button may be mounted into. */
-const ACTION_ROW_SELECTOR = '[data-testid="postActionRow"], [role="group"]';
+/** The author's display name (absent on accounts that only show a handle). */
+const DISPLAY_NAME_SELECTOR = '[data-testid="postAuthorDisplayName"]';
+/** The author's `@handle` label. */
+const USER_HANDLE_SELECTOR = '[data-testid="userHandle"]';
+/** The three controls of a `PostControls` row; their parent is the mount. */
+const ACTION_CONTROL_SELECTOR =
+  '[data-testid="replyBtn"], [data-testid="likeBtn"], [data-testid="postShareBtn"]';
 /** Avatars appear in feeds and must never be shared as post media. */
 const AVATAR_SELECTOR = '[data-testid="userAvatarImage"]';
-/** Post images: the embed wrapper first, then any CDN-hosted image. */
+/** Embed images: the content hider wrapper first, then any CDN-hosted image. */
 const MEDIA_SELECTOR = '[data-testid="contentHider-post"] img, img[src*="cdn"]';
-/** Links whose path is exactly `/profile/<handle>`. */
-const PROFILE_LINK_SELECTOR = 'a[href^="/profile/"]';
-/** Links to a concrete post. */
+/** Links to a concrete post inside the post's own nodes. */
 const POST_LINK_SELECTOR = 'a[href*="/post/"]';
-
-/**
- * `node`'s first match for `selector`, or null when the query throws.
- *
- * @param {Element|null|undefined} node
- * @param {string} selector
- * @returns {Element|null}
- */
-function safeQuery(node, selector) {
-  try {
-    return node && typeof node.querySelector === 'function'
-      ? node.querySelector(selector)
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * `node`'s matches for `selector` as an array, or [] when the query throws.
@@ -74,73 +65,32 @@ function safeQueryAll(node, selector) {
 }
 
 /**
- * @param {Document|Element|ShadowRoot|null|undefined} root
- * @returns {Element[]} outermost feed items in discovery order
- */
-function findPosts(root) {
-  const candidates = shadowQueryAll(root, POST_SELECTOR);
-  // A quoted post nests a feed item inside another: keep only the outermost.
-  return candidates.filter((post) => !candidates.some(
-    (other) => other !== post && other.contains(post),
-  ));
-}
-
-/**
- * @param {Node|null|undefined} node
- * @returns {Element|null}
- */
-function resolvePost(node) {
-  return shadowClosest(node, FEED_ITEM_SELECTOR);
-}
-
-/**
- * @param {Element|null|undefined} post
- * @returns {string}
- */
-function getUrl(post) {
-  try {
-    for (const link of safeQueryAll(post, POST_LINK_SELECTOR)) {
-      const url = toAbsoluteUrl(link.getAttribute('href'), BASE_URL);
-      if (url !== '') return url;
-    }
-  } catch {
-    /* fall through to the empty URL */
-  }
-  return '';
-}
-
-/**
- * @returns {string} Bluesky has no per-post title.
- */
-function getTitle() {
-  return '';
-}
-
-/**
- * The handle link is the profile link whose path is exactly `/profile/<handle>`
- * (the permalink is `/profile/<handle>/post/<rkey>`). `name` keeps the bare
- * handle and `handle` carries the conventional leading `@`.
+ * Nodes under `post` that belong to the outer post, i.e. whose nearest post
+ * root is `post` itself. Nodes inside a nested quoted post are dropped.
  *
  * @param {Element|null|undefined} post
- * @returns {{ name: string, handle: string }}
+ * @param {string} selector
+ * @returns {Element[]}
  */
-function getAuthor(post) {
-  let name = '';
-  try {
-    for (const link of safeQueryAll(post, PROFILE_LINK_SELECTOR)) {
-      const href = link.getAttribute('href') ?? '';
-      const match = href.match(/^\/profile\/([^/?#]+)\/?$/);
-      if (match) {
-        name = safeDecode(match[1]);
-        break;
-      }
+function ownNodes(post, selector) {
+  return safeQueryAll(post, selector).filter((node) => {
+    try {
+      return node.closest(POST_SELECTOR) === post;
+    } catch {
+      return false;
     }
-  } catch {
-    /* treat a broken author node as absent */
-  }
+  });
+}
 
-  if (name === '') return { name: '', handle: '' };
-  return { name, handle: name.startsWith('@') ? name : `@${name}` };
+/**
+ * First node under `post` that belongs to the outer post.
+ *
+ * @param {Element|null|undefined} post
+ * @param {string} selector
+ * @returns {Element|null}
+ */
+function ownNode(post, selector) {
+  return ownNodes(post, selector)[0] ?? null;
 }
 
 /**
@@ -158,23 +108,148 @@ function safeDecode(value) {
 }
 
 /**
+ * The handle encoded in the feed-item test id, without a leading `@`.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {string}
+ */
+function handleFromTestId(post) {
+  try {
+    const testId = post?.getAttribute?.('data-testid') ?? '';
+    if (!testId.startsWith(FEED_ITEM_PREFIX)) return '';
+    return safeDecode(testId.slice(FEED_ITEM_PREFIX.length));
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Normalise a handle label to a single `@handle` token.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+function normalizeHandle(value) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (text === '') return '';
+  const token = text.match(/@[^\s@]+/);
+  if (token) return token[0];
+  return `@${text}`;
+}
+
+/**
+ * The rkey of the post's own permalink, read from `data-rkey` or the feed-item
+ * link's own `href`. The quote embed's href is never consulted.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {string}
+ */
+function rkeyOf(post) {
+  try {
+    const explicit = post?.getAttribute?.('data-rkey');
+    if (typeof explicit === 'string' && explicit !== '') return explicit;
+
+    const href = toAbsoluteUrl(post?.getAttribute?.('href'), BASE_URL);
+    const match = href.match(/\/post\/([^/?#]+)/);
+    return match ? safeDecode(match[1]) : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * @param {Document|Element|ShadowRoot|null|undefined} root
+ * @returns {Element[]} outermost feed items in discovery order
+ */
+function findPosts(root) {
+  const candidates = shadowQueryAll(root, POST_SELECTOR);
+  // A quoted post nests its own feed item inside the outer one: keep only the
+  // outermost. `findPosts` and `resolvePost` share the same selector set.
+  return candidates.filter((post) => !candidates.some(
+    (other) => other !== post && other.contains(post),
+  ));
+}
+
+/**
+ * @param {Node|null|undefined} node
+ * @returns {Element|null}
+ */
+function resolvePost(node) {
+  return shadowClosest(node, POST_SELECTOR);
+}
+
+/**
+ * The permalink of the post itself: its own timestamp link first, then one
+ * built from its own handle and rkey.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {string}
+ */
+function getUrl(post) {
+  const link = ownNode(post, POST_LINK_SELECTOR);
+  if (link) {
+    const url = toAbsoluteUrl(link.getAttribute('href'), BASE_URL);
+    if (url !== '') return url;
+  }
+
+  const handle = handleFromTestId(post);
+  const rkey = rkeyOf(post);
+  if (handle !== '' && rkey !== '') {
+    return `${BASE_URL}/profile/${handle}/post/${rkey}`;
+  }
+
+  // Last resort: the feed item's own link. It is the post being read, never a
+  // link inside a quoted embed.
+  const href = toAbsoluteUrl(post?.getAttribute?.('href'), BASE_URL);
+  return href.includes('/post/') ? href : '';
+}
+
+/**
+ * @returns {string} Bluesky has no per-post title.
+ */
+function getTitle() {
+  return '';
+}
+
+/**
+ * The byline display name (falling back to the handle) and the separate
+ * `@handle` label.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {{ name: string, handle: string }}
+ */
+function getAuthor(post) {
+  const displayName = textOf(ownNode(post, DISPLAY_NAME_SELECTOR));
+  const idHandle = handleFromTestId(post);
+  const nodeHandle = normalizeHandle(
+    textOf(ownNode(post, USER_HANDLE_SELECTOR)),
+  );
+  const handle = nodeHandle || normalizeHandle(idHandle);
+  const name = displayName || idHandle || handle.replace(/^@/, '');
+  return { name, handle };
+}
+
+/**
  * @param {Element|null|undefined} post
  * @returns {string}
  */
 function getText(post) {
-  return textOf(safeQuery(post, TEXT_SELECTOR));
+  return textOf(ownNode(post, TEXT_SELECTOR));
 }
 
 /**
+ * Embed images of the outer post: avatars and quoted-post images are skipped.
+ *
  * @param {Element|null|undefined} post
  * @returns {Array<{ src: string, alt: string, type: 'image' }>}
  */
 function getMedia(post) {
   const media = [];
   const seen = new Set();
-  for (const image of safeQueryAll(post, MEDIA_SELECTOR)) {
+  for (const image of ownNodes(post, MEDIA_SELECTOR)) {
     try {
-      if (image.matches(AVATAR_SELECTOR) || image.closest(AVATAR_SELECTOR)) continue;
+      // `closest` includes the element itself, so this also catches avatars.
+      if (image.closest(AVATAR_SELECTOR)) continue;
     } catch {
       continue;
     }
@@ -189,11 +264,19 @@ function getMedia(post) {
 }
 
 /**
+ * The action row is the parent of the first control in the post's own nodes.
+ * Controls inside a quoted post are ignored.
+ *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
  */
 function getMountPoint(post) {
-  return safeQuery(post, ACTION_ROW_SELECTOR);
+  const control = ownNode(post, ACTION_CONTROL_SELECTOR);
+  try {
+    return control && control.parentElement ? control.parentElement : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

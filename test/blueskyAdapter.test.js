@@ -10,6 +10,8 @@ const { document, cleanup } = loadFixture('bluesky/feed');
 after(cleanup);
 
 const bluesky = getSiteById('bluesky');
+const POST_SELECTOR =
+  'a[data-testid^="feedItem-by-"], article[data-testid^="feedItem"]';
 
 function feedPosts() {
   return bluesky.findPosts(document);
@@ -29,47 +31,79 @@ test('registers and resolves on bsky.app and www.bsky.app', () => {
   );
 });
 
-test('findPosts returns the two feed items and resolvePost walks up to one', () => {
+test('findPosts returns the two outermost feed items and drops the quoted post', () => {
   const posts = feedPosts();
   assert.equal(posts.length, 2);
   for (const post of posts) {
-    assert.ok(post.matches('[data-testid="feedItem"]'));
+    assert.ok(post.matches(POST_SELECTOR), 'every post must match the shared root selector');
   }
+
+  // Both live spellings of the root are covered: an anchor feed-item Link and
+  // an article carrying the same marker.
+  assert.equal(posts[0].matches('a[data-testid^="feedItem-by-"]'), true);
+  assert.equal(posts[1].matches('article[data-testid^="feedItem"]'), true);
+
+  const quoted = posts[1].querySelector(
+    'article[data-testid="feedItem-by-carol.example"]',
+  );
+  assert.ok(quoted, 'the fixture must contain a nested quoted post');
+  assert.equal(posts.includes(quoted), false);
+});
+
+test('findPosts and resolvePost use the same post roots', () => {
+  const posts = feedPosts();
 
   const text = posts[0].querySelector('[data-testid="postText"]');
   assert.equal(bluesky.resolvePost(text), posts[0]);
+
+  const quoted = posts[1].querySelector(
+    'article[data-testid="feedItem-by-carol.example"]',
+  );
+  const quotedText = quoted.querySelector('[data-testid="postText"]');
+  assert.equal(bluesky.resolvePost(quotedText), quoted);
 });
 
-test('getUrl builds the permalink from the in-post /post/ link', () => {
+test('getUrl prefers the own timestamp link and ignores the quoted permalink', () => {
   const posts = feedPosts();
+
+  // The anchor feed item has no timestamp anchor inside it, so the URL is
+  // built from its own handle and rkey.
   assert.equal(
     bluesky.getUrl(posts[0]),
     'https://bsky.app/profile/ann.bsky.social/post/3kabc',
   );
+  // The article feed item has its own timestamp link plus a quoted post whose
+  // link points at a different author and rkey.
   assert.equal(
     bluesky.getUrl(posts[1]),
     'https://bsky.app/profile/bob.example/post/3kdef',
   );
 });
 
-test('getText reads the postText block', () => {
+test('getText reads the outer postText and never the quoted post', () => {
   const posts = feedPosts();
   assert.equal(
     bluesky.getText(posts[0]),
     'The tide pools at low water are the best part of the harbour at first light.',
   );
   assert.equal(bluesky.getText(posts[1]), 'Morning fog over the harbour, again.');
+  assert.ok(!bluesky.getText(posts[1]).includes('Quoted text'));
 });
 
-test('getAuthor reads the bare handle and adds @ to the handle field', () => {
+test('getAuthor keeps the display name separate from the handle', () => {
   const posts = feedPosts();
   assert.deepEqual(bluesky.getAuthor(posts[0]), {
-    name: 'ann.bsky.social',
+    name: 'Ann Example',
     handle: '@ann.bsky.social',
+  });
+  // No display name in the byline: the handle is the fallback name.
+  assert.deepEqual(bluesky.getAuthor(posts[1]), {
+    name: 'bob.example',
+    handle: '@bob.example',
   });
 });
 
-test('getMedia returns only the absolute embed image, never the avatar', () => {
+test('getMedia returns only the outer embed image, never avatars or quoted images', () => {
   const posts = feedPosts();
   assert.deepEqual(bluesky.getMedia(posts[0]), [
     {
@@ -78,15 +112,31 @@ test('getMedia returns only the absolute embed image, never the avatar', () => {
       type: 'image',
     },
   ]);
+  // The only embed image belongs to the quoted post.
   assert.deepEqual(bluesky.getMedia(posts[1]), []);
+});
+
+test('getMountPoint is the parent of the outer post action controls', () => {
+  const posts = feedPosts();
+
+  assert.equal(
+    bluesky.getMountPoint(posts[0]),
+    posts[0].querySelector('[data-testid="postControls"]'),
+  );
+
+  // The quoted post's controls appear first in document order; the mount point
+  // must still be the outer row.
+  const quoted = posts[1].querySelector(
+    'article[data-testid="feedItem-by-carol.example"]',
+  );
+  assert.ok(quoted.querySelector('[data-testid="replyBtn"]'));
+  const outerRow = posts[1].querySelector(':scope > [data-testid="postControls"]');
+  assert.ok(outerRow);
+  assert.equal(bluesky.getMountPoint(posts[1]), outerRow);
 });
 
 test('mount, capture, title, theme and hidden chrome', () => {
   const posts = feedPosts();
-  assert.equal(
-    bluesky.getMountPoint(posts[0]),
-    posts[0].querySelector('[data-testid="postActionRow"]'),
-  );
   assert.equal(bluesky.getCaptureNode(posts[0]), posts[0]);
   assert.equal(bluesky.getTitle(posts[0]), '');
   assert.equal(bluesky.getTheme(posts[0]), 'light');

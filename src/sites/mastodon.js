@@ -3,9 +3,10 @@
  *
  * Mastodon is federated: there is no hostname list. A page is recognised by its
  * `<meta name="generator" content="Mastodon …">` declaration instead, read from
- * the live document at match time. Posts are `.status` elements; a boost nests
- * another `.status` inside the boosted one, so the nested element is treated as
- * part of its outer post rather than as a separate post.
+ * the live document at match time. Posts are `.status` elements; a detailed
+ * (permalink) page renders the focused post as `.detailed-status`. A boost is a
+ * single `.status` of the boosted post with a `.status__prepend` sibling
+ * *before* it, so there is no nested status to unwrap.
  *
  * Every method is total: a hostile page, a detached node or a missing DOM
  * yields the documented safe default instead of throwing.
@@ -19,36 +20,35 @@ import {
 } from './helpers.js';
 import { toAbsoluteUrl } from '../utils/url.js';
 
-/** A post, including the nested `.status` of a boost. */
-const STATUS_SELECTOR = '.status';
+/** A status, or the focused post of a detailed-status page. */
+const STATUS_SELECTOR = '.status, .detailed-status';
 /** The post body. */
 const CONTENT_SELECTOR = '.status__content';
-/** The permalink anchor lives inside the relative-time wrapper. */
-const PERMALINK_SELECTOR = '.status__relative-time a';
+/** The permalink anchor; `.status__relative-time` is the anchor itself. */
+const PERMALINK_SELECTOR = [
+  'a.status__relative-time',
+  '.status__relative-time a',
+  'a.detailed-status__datetime',
+  '.detailed-status__datetime a',
+].join(', ');
 /** The actions row a share button may be mounted into. */
-const ACTION_BAR_SELECTOR = '.status__action-bar';
-/** Author display name and account handle. */
+const ACTION_BAR_SELECTOR =
+  '.status__action-bar, .detailed-status__action-bar';
+/** The display-name block holds both the name and the `@acct` parts. */
 const DISPLAY_NAME_SELECTOR = '.display-name';
-const ACCOUNT_NAME_SELECTOR = '.account__display-name';
+/** The display-name text part (Mastodon renders it as `strong`/`bdi`). */
+const DISPLAY_NAME_HTML_SELECTOR = '.display-name__html';
+/** Some themes wrap the display name in a `bdi` instead. */
+const DISPLAY_NAME_BDI_SELECTOR = '.display-name bdi';
+/** The `@user@host` account part inside the display-name block. */
+const ACCOUNT_PART_SELECTOR = '.display-name__account';
+/**
+ * `.account__display-name` is account-page markup, not status markup. It is
+ * kept only as a last-resort legacy fallback for pages that reuse it.
+ */
+const LEGACY_ACCOUNT_SELECTOR = '.account__display-name';
 /** Post attachments. */
 const MEDIA_SELECTOR = '.media-gallery img, .status__attachments img';
-
-/**
- * `node`'s first match for `selector`, or null when the query throws.
- *
- * @param {Element|null|undefined} node
- * @param {string} selector
- * @returns {Element|null}
- */
-function safeQuery(node, selector) {
-  try {
-    return node && typeof node.querySelector === 'function'
-      ? node.querySelector(selector)
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * `node`'s matches for `selector` as an array, or [] when the query throws.
@@ -68,7 +68,7 @@ function safeQueryAll(node, selector) {
 }
 
 /**
- * Whether `node` lives in `post`'s own subtree rather than in a nested boost.
+ * Whether `node` lives in `post`'s own subtree rather than a nested status.
  *
  * @param {Node} node
  * @param {Element|null|undefined} post
@@ -90,7 +90,7 @@ function ownQuery(post, selector) {
 }
 
 /**
- * `post`'s own matches for `selector`, excluding nested boosts.
+ * `post`'s own matches for `selector`, excluding nested statuses.
  *
  * @param {Element|null|undefined} post
  * @param {string} selector
@@ -101,12 +101,27 @@ function ownQueryAll(post, selector) {
 }
 
 /**
+ * Normalise a handle label to a single `@user` or `@user@host` token.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+function normalizeHandle(value) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  if (text === '') return '';
+  const candidate = text.startsWith('@') ? text : `@${text}`;
+  const token = candidate.match(/@[^\s@]+(?:@[^\s@]+)?/);
+  return token ? token[0] : candidate;
+}
+
+/**
  * @param {Document|Element|ShadowRoot|null|undefined} root
  * @returns {Element[]} outermost statuses in discovery order
  */
 function findPosts(root) {
   const candidates = shadowQueryAll(root, STATUS_SELECTOR);
-  // A boost nests another status: keep only the outermost post.
+  // Boosts are siblings now, so no status nests another. Keeping the
+  // outermost filter is harmless and still guards older markup.
   return candidates.filter((status) => !candidates.some(
     (other) => other !== status && other.contains(status),
   ));
@@ -121,6 +136,10 @@ function resolvePost(node) {
 }
 
 /**
+ * The status permalink, from the relative-time anchor (or the detailed
+ * status datetime anchor). Relative `/@acct/id` hrefs are resolved against the
+ * current page.
+ *
  * @param {Element|null|undefined} post
  * @returns {string}
  */
@@ -137,20 +156,37 @@ function getTitle() {
 }
 
 /**
+ * The display name and the account handle as separate values.
+ *
+ * `.status__display-name .display-name` contains both parts: the display-name
+ * element and `.display-name__account`. A combined "Ann @ann" string is never
+ * returned as `name`, and the handle is never dropped when the account part is
+ * present.
+ *
  * @param {Element|null|undefined} post
  * @returns {{ name: string, handle: string }}
  */
 function getAuthor(post) {
-  const name = textOf(ownQuery(post, DISPLAY_NAME_SELECTOR));
-  let handle = textOf(ownQuery(post, ACCOUNT_NAME_SELECTOR));
+  const container = ownQuery(post, DISPLAY_NAME_SELECTOR);
+  const accountText = textOf(ownQuery(post, ACCOUNT_PART_SELECTOR));
 
-  // The account element may also wrap the display name; keep only the
-  // `@user@host` token.
-  const token = handle.match(/@[^\s@]+@[^\s@]+/);
-  if (token) {
-    handle = token[0];
-  } else if (handle !== '' && !handle.startsWith('@')) {
-    handle = `@${handle}`;
+  const nameNode = ownQuery(post, DISPLAY_NAME_HTML_SELECTOR)
+    ?? ownQuery(post, DISPLAY_NAME_BDI_SELECTOR)
+    ?? container;
+  let name = textOf(nameNode);
+  if (accountText !== '' && name.includes(accountText)) {
+    name = name.replace(accountText, '').trim();
+  }
+
+  let handle = normalizeHandle(accountText);
+  if (handle === '' && container) {
+    // Defensive split: some themes omit the account part element.
+    const combined = textOf(container);
+    const at = combined.indexOf('@');
+    if (at >= 0) handle = normalizeHandle(combined.slice(at));
+  }
+  if (handle === '') {
+    handle = normalizeHandle(textOf(ownQuery(post, LEGACY_ACCOUNT_SELECTOR)));
   }
 
   return { name, handle };
@@ -211,11 +247,14 @@ function getTheme() {
  * Whether this page is rendered by Mastodon, read from the generator meta.
  *
  * The document is inspected at call time, and a missing DOM (an early import or
- * a sandboxed context) is simply "not Mastodon".
+ * a sandboxed context) is simply "not Mastodon". `loc` is accepted for
+ * signature parity with the adapter typedef; the generator meta is
+ * authoritative even on a federated hostname.
  *
+ * @param {Location} [loc]
  * @returns {boolean}
  */
-export function match() {
+export function match(loc) {
   try {
     if (typeof document === 'undefined' || !document) return false;
     const meta = document.querySelector('meta[name="generator"]');
@@ -244,10 +283,13 @@ export const mastodon = {
   getMedia,
   getCaptureNode,
   getTheme,
+  // Hide the thread line and poll chrome only. `.status__prepend` sits outside
+  // the captured `.status`, and a bare `[class*="poll"]` would remove the whole
+  // poll, so only its footer/actions are hidden.
   hideDuringCapture: [
-    '.status__prepend',
-    '.status__relative-time + [class*="thread"]',
-    '[class*="poll"]',
+    '.status__line',
+    '.poll__footer',
+    '.poll__actions',
   ],
 };
 

@@ -11,8 +11,12 @@ after(cleanup);
 
 const mastodon = getSiteById('mastodon');
 
+function statuses() {
+  return mastodon.findPosts(document);
+}
+
 function topLevelPost() {
-  return mastodon.findPosts(document)[0];
+  return statuses()[0];
 }
 
 test('registers with no host list and a live generator check', () => {
@@ -21,6 +25,8 @@ test('registers with no host list and a live generator check', () => {
   assert.equal(mastodon.name, 'Mastodon');
   assert.deepEqual(mastodon.hosts, []);
   assert.equal(mastodon.containerSelector, '.column main, main, #mastodon');
+  // `match` accepts the location for signature parity with the typedef.
+  assert.equal(mastodon.match.length, 1);
 
   assert.equal(mastodon.match({ hostname: 'mastodon.social' }), true);
   assert.equal(
@@ -52,38 +58,51 @@ test('match never throws when the document is missing', () => {
   assert.equal(globalThis.document, original);
 });
 
-test('findPosts returns the top-level status and drops the nested reblog', () => {
-  const posts = mastodon.findPosts(document);
-  const reblog = document.querySelector('.status.reblog');
-  assert.ok(reblog);
+test('findPosts returns every status once: a boost prepend is a sibling, not a wrapper', () => {
+  const posts = statuses();
+  assert.equal(posts.length, 2);
 
-  assert.equal(posts.length, 1);
+  // v4.2 renders a boost as a single status of the boosted post, preceded by
+  // a sibling `.status__prepend`; nothing nests another `.status`.
+  assert.equal(document.querySelectorAll('.status .status').length, 0);
+
+  const prepend = document.querySelector('.status__prepend');
+  assert.ok(prepend);
+  assert.equal(prepend.closest('.status'), null);
+  assert.ok(prepend.nextElementSibling.matches('.status'));
+
   assert.equal(posts[0], document.querySelector('.column main > .status'));
-  assert.equal(posts[0].contains(reblog), true);
-  assert.equal(posts.includes(reblog), false);
+  assert.equal(posts[1], prepend.nextElementSibling);
 });
 
-test('getUrl reads the relative-time permalink', () => {
-  assert.equal(mastodon.getUrl(topLevelPost()), 'https://mastodon.social/@ann/123');
+test('getUrl resolves relative permalinks to absolute URLs', () => {
+  const posts = statuses();
+  assert.equal(mastodon.getUrl(posts[0]), 'https://mastodon.social/@ann/123');
+  assert.equal(mastodon.getUrl(posts[1]), 'https://mastodon.social/@bob/456');
 });
 
-test('getText reads the status content and ignores the nested boost text', () => {
-  const post = topLevelPost();
+test('getText reads only the status content', () => {
   assert.equal(
-    mastodon.getText(post),
+    mastodon.getText(topLevelPost()),
     'The tide pools were full of small wonders this morning.',
   );
-  assert.ok(!mastodon.getText(post).includes('Nested boost text'));
+  assert.equal(
+    mastodon.getText(statuses()[1]),
+    'Morning fog over the harbour, again.',
+  );
 });
 
-test('getAuthor reads the display name and the @user@host handle', () => {
-  assert.deepEqual(mastodon.getAuthor(topLevelPost()), {
+test('getAuthor separates the display name from the account handle', () => {
+  const author = mastodon.getAuthor(topLevelPost());
+  assert.deepEqual(author, {
     name: 'Ann Example',
     handle: '@ann@mastodon.social',
   });
+  assert.ok(!author.name.includes('@'));
+  assert.notEqual(author.handle, '');
 });
 
-test('getMedia returns absolute gallery images and skips the reblog media', () => {
+test('getMedia returns absolute gallery images only', () => {
   assert.deepEqual(mastodon.getMedia(topLevelPost()), [
     {
       src: 'https://files.mastodon.social/media/tide-pools.jpg',
@@ -99,14 +118,48 @@ test('mount, capture, title, theme and hidden chrome', () => {
   assert.equal(mastodon.getCaptureNode(post), post);
   assert.equal(mastodon.getTitle(post), '');
   assert.equal(mastodon.getTheme(post), 'light');
+  // The thread line is inside `.status`; `.status__prepend` is outside the
+  // capture. Only poll chrome is hidden, never the whole poll.
   assert.deepEqual(mastodon.hideDuringCapture, [
-    '.status__prepend',
-    '.status__relative-time + [class*="thread"]',
-    '[class*="poll"]',
+    '.status__line',
+    '.poll__footer',
+    '.poll__actions',
   ]);
+  assert.ok(post.querySelector('.status__line'));
+});
 
-  const capture = mastodon.getCaptureNode(post);
-  assert.ok(!mastodon.getText(capture).includes('Nested boost text'));
+test('a detailed-status page is found, resolved and read as the focused post', () => {
+  const detailed = loadFixture('mastodon/detailed');
+  try {
+    const posts = mastodon.findPosts(detailed.document);
+    assert.equal(posts.length, 1);
+
+    const [post] = posts;
+    assert.ok(post.matches('.detailed-status'));
+
+    const content = post.querySelector('.status__content p');
+    assert.ok(content);
+    assert.equal(mastodon.resolvePost(content), post);
+
+    assert.equal(
+      mastodon.getUrl(post),
+      'https://mastodon.social/@ann/123',
+    );
+    assert.deepEqual(mastodon.getAuthor(post), {
+      name: 'Ann Example',
+      handle: '@ann@mastodon.social',
+    });
+    assert.equal(
+      mastodon.getText(post),
+      'The tide pools were full of small wonders this morning.',
+    );
+    assert.equal(
+      mastodon.getMountPoint(post),
+      post.querySelector('.detailed-status__action-bar'),
+    );
+  } finally {
+    detailed.cleanup();
+  }
 });
 
 test('methods are total on a missing post', () => {
