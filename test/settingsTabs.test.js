@@ -21,7 +21,7 @@ import { renderGeneral } from '../src/features/settings/tabs/general.js';
 import { renderSites } from '../src/features/settings/tabs/sites.js';
 import { SAMPLE_VARS, renderSharing } from '../src/features/settings/tabs/sharing.js';
 import { renderScreenshot } from '../src/features/settings/tabs/screenshot.js';
-import { renderBackup } from '../src/features/settings/tabs/backup.js';
+import { renderBackup, serializeBackup } from '../src/features/settings/tabs/backup.js';
 import { renderAbout } from '../src/features/settings/tabs/about.js';
 import {
   initSettingsFeature,
@@ -422,6 +422,62 @@ test('Backup tab exports, imports with validation, and resets the draft', async 
     anchorProto.click = originalClick;
     urlApi.createObjectURL = originalCreate;
     urlApi.revokeObjectURL = originalRevoke;
+    teardown();
+  }
+});
+
+test('Backup import rejects unrelated JSON objects and accepts the exported envelope', async () => {
+  setup({ language: 'ru', sites: { twitter: false, pinterest: false } });
+  const { document, window } = env;
+  try {
+    initSettingsFeature();
+    openSettingsPanel('backup');
+    assert.equal(isSettingsPanelOpen(), true);
+    const fileInput = document.querySelector('.sst-panel__body input[type="file"]');
+    assert.ok(fileInput);
+
+    async function importFile(text) {
+      Object.defineProperty(fileInput, 'files', {
+        configurable: true,
+        value: [{ text: async () => text }],
+      });
+      fileInput.dispatchEvent(new window.Event('change', { bubbles: true }));
+      await flush();
+    }
+
+    function expectRejected() {
+      assert.equal(isSettingsPanelOpen(), true, 'panel must stay open on rejection');
+      const toast = document.querySelector('.sst-toast--error');
+      assert.ok(toast, 'rejection must show an error toast');
+      assert.match(toast.querySelector('.sst-toast__title').textContent,
+        new RegExp(t('toast.importFailed')));
+    }
+
+    // A valid JSON object with no known keys and no app marker is not a backup.
+    await importFile(JSON.stringify({ anything: true }));
+    expectRejected();
+    assert.equal(getSettings().language, 'ru', 'settings must not be wiped');
+    assert.equal(getSettings().sites.twitter, false, 'settings must not be wiped');
+    assert.equal(document.querySelector('.sst-toast--success'), null);
+
+    // A backup envelope for another application is rejected too.
+    await importFile(JSON.stringify({ app: 'other-app', settings: { language: 'de' } }));
+    expectRejected();
+    assert.equal(getSettings().language, 'ru');
+    assert.equal(getSettings().sites.twitter, false);
+
+    // The text produced by the export path round-trips.
+    const draft = getDraft();
+    draft.language = 'de';
+    await importFile(serializeBackup(draft));
+    assert.equal(isSettingsPanelOpen(), false, 'a successful import closes the panel');
+    assert.equal(getSettings().language, 'de');
+    assert.equal(getSettings().sites.twitter, false);
+    const successToast = document.querySelector('.sst-toast--success');
+    assert.ok(successToast);
+    assert.match(successToast.querySelector('.sst-toast__title').textContent,
+      new RegExp(t('toast.imported')));
+  } finally {
     teardown();
   }
 });

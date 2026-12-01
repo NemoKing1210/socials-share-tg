@@ -32,12 +32,62 @@ export const BACKUP_APP = 'share-to-telegram';
 /** File name offered to the browser. */
 export const BACKUP_FILENAME = 'share-to-telegram-settings.json';
 
+/** Top-level keys that mark a bare object as a settings record. */
+const SETTINGS_KEYS = [
+  'language',
+  'enabled',
+  'logging',
+  'toasts',
+  'button',
+  'share',
+  'screenshot',
+  'sites',
+];
+
 /**
  * @param {unknown} value
  * @returns {value is Record<string, unknown>}
  */
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * Whether an object carries an application marker and, when it does, whether
+ * the marker names this script.
+ *
+ * @param {Record<string, unknown>} value
+ * @returns {boolean}
+ */
+function hasValidAppMarker(value) {
+  if (!Object.prototype.hasOwnProperty.call(value, 'app')) return true;
+  return value.app === BACKUP_APP;
+}
+
+/**
+ * Whether a bare object looks like a settings record: at least one recognised
+ * top-level settings key must be present.
+ *
+ * @param {Record<string, unknown>} value
+ * @returns {boolean}
+ */
+function hasSettingsShape(value) {
+  return SETTINGS_KEYS.some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
+/**
+ * Validate the object an import would be applied from. An `app` marker must
+ * name this script; without a marker, the object must look like settings.
+ *
+ * @param {Record<string, unknown>} value
+ * @returns {boolean}
+ */
+function isValidImportSource(value) {
+  if (!isPlainObject(value)) return false;
+  if (Object.prototype.hasOwnProperty.call(value, 'app')) {
+    return value.app === BACKUP_APP;
+  }
+  return hasSettingsShape(value);
 }
 
 /**
@@ -110,7 +160,8 @@ export async function readFileText(file) {
 
 /**
  * Parse backup text and normalise it. Returns `null` when the text is not JSON
- * or does not describe a settings object.
+ * or does not describe this script's settings, including a valid JSON object
+ * that merely happens to be an object (for example a `package.json`).
  *
  * @param {unknown} text
  * @returns {object|null}
@@ -123,14 +174,20 @@ export function importSettingsText(text) {
     log.warn(Codes.PANEL_IMPORT, 'backup file is not valid JSON', error);
     return null;
   }
-  if (!isPlainObject(parsed)) return null;
-  const source = isPlainObject(parsed.settings) ? parsed.settings : parsed;
-  try {
-    return normalizeImportedSettings(source);
-  } catch (error) {
-    log.warn(Codes.PANEL_IMPORT, 'backup settings could not be normalised', error);
+  if (!isPlainObject(parsed)) {
+    log.warn(Codes.PANEL_IMPORT, 'backup file is not a settings object');
     return null;
   }
+  if (!hasValidAppMarker(parsed)) {
+    log.warn(Codes.PANEL_IMPORT, 'backup file belongs to another application');
+    return null;
+  }
+  const source = isPlainObject(parsed.settings) ? parsed.settings : parsed;
+  if (!isValidImportSource(source)) {
+    log.warn(Codes.PANEL_IMPORT, 'backup file is not a settings backup');
+    return null;
+  }
+  return normalizeImportedSettings(source);
 }
 
 /**
