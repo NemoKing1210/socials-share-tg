@@ -178,5 +178,5 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 
 - Vite 6, `vite-plugin-monkey` 5 and terser (2 compression passes, `target es2018`) produce `dist/socials-share-tg.user.js` and `.meta.js`.
 - `scripts/copy-dist.mjs` copies both artifacts to the repository root; `scripts/verify-artifacts.mjs` compares them by SHA-256.
-- Userscript metadata: one broad `@match *://*/*`, `@run-at document-idle`, `@noframes`, excludes for Telegram, grants for `GM_addStyle`, `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand`, `GM_xmlhttpRequest`, `GM_info`, and `@connect *` for CDN images. See [SECURITY.md](../SECURITY.md).
+- Userscript metadata: one `@match` per supported site (the union of the adapters' `hosts`, plus `*/@*` for federated Mastodon, which is resolved at run time from `meta[name="generator"]`), `@run-at document-idle`, `@noframes`, excludes for Telegram and the script's own raw URL, grants for `GM_addStyle`, `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand`, `GM_xmlhttpRequest`, `GM_info`, and `@connect *` for CDN images. See [SECURITY.md](../SECURITY.md).
 - The only runtime dependency is `modern-screenshot` 4.7.0 (MIT). Development dependencies are `vite`, `vite-plugin-monkey`, `terser` and `jsdom`.

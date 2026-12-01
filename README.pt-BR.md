@@ -106,7 +106,7 @@ O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, c
 | `screenshot.sourceCaption` | `false` | Desenhar o nome do site e a URL da publicação abaixo da captura |
 | `screenshot.hideSiteChrome` | `true` | Ocultar navegação, barras laterais e outros elementos da página durante a captura |
 | `sites.twitter` … `sites.medium` | `true` | Um interruptor por adaptador de site |
-| `sites.generic` | `false` | Ativar a alternativa heurística em sites sem adaptador |
+| `sites.generic` | `false` | Ativar a alternativa heurística nos sites suportados |
 
 A aba Backup exporta esse mesmo registro como JSON, importa um arquivo salvo antes (valores desconhecidos voltam aos padrões) e redefine tudo após uma confirmação.
 
@@ -117,7 +117,7 @@ A aba Backup exporta esse mesmo registro como JSON, importa um arquivo salvo ant
 - **O acesso à rede se limita a imagens.** As únicas requisições são downloads de imagens da publicação capturada via `GM_xmlhttpRequest`, além da navegação para um deep link do Telegram. As imagens baixadas são convertidas em data URLs na memória e nunca são enviadas.
 - **`@connect *` é necessário porque as imagens das publicações vêm de CDNs arbitrárias.** O proxy aceita apenas URLs de imagem absolutas `http:`/`https:` encontradas na publicação clicada. Nunca lê texto da página, cookies, tokens, senhas ou o armazenamento do site, e nunca executa o conteúdo baixado.
 - **Gravações na área de transferência só acontecem por uma ação explícita do menu.** O script não lê a área de transferência.
-- **`@match` amplo com saída antecipada.** O script corresponde a `*://*/*` para que adicionar um site seja uma mudança apenas de dados e resolve um adaptador imediatamente; em hosts sem adaptador correspondente (e com o modo genérico desativado) ele não adiciona observadores, estilos ou interface. `telegram.org` e `web.telegram.org` são excluídos.
+- **`@match` lista os sites suportados.** O script só roda nos 14 sites com adaptador e no Mastodon (federado: reconhecido pelas páginas `/@usuário` e pela tag `meta[name="generator"]`). Em qualquer outro host ele nem é carregado. Ficam de fora `telegram.org`, `web.telegram.org` e a própria URL raw do script.
 - **A interface injetada mostra apenas rótulos e um botão.** Ela não pode ser usada para ler ou exfiltrar dados da página.
 
 A declaração completa de tratamento de dados e o processo de relato de vulnerabilidades estão em [SECURITY.md](SECURITY.md).

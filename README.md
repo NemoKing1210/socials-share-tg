@@ -106,7 +106,7 @@ Settings are stored by the userscript manager under `sst_settings_v1` with a `lo
 | `screenshot.sourceCaption` | `false` | Draw the site name and post URL below the screenshot |
 | `screenshot.hideSiteChrome` | `true` | Hide navigation, sidebars and other page chrome during capture |
 | `sites.twitter` … `sites.medium` | `true` | One switch per site adapter |
-| `sites.generic` | `false` | Enable the heuristic fallback on sites without an adapter |
+| `sites.generic` | `false` | Enable the heuristic fallback inside the sites the script runs on |
 
 The Backup tab exports the same record as JSON, imports a previously saved file (unknown values fall back to defaults) and resets everything after a confirmation.
 
@@ -117,7 +117,7 @@ The Backup tab exports the same record as JSON, imports a previously saved file 
 - **Network access is limited to images.** The only requests are image fetches for the post being captured, made with `GM_xmlhttpRequest`, plus the navigation to a Telegram deep link. Fetched images are converted to data URLs in memory and never uploaded.
 - **`@connect *` is required because post images come from arbitrary CDNs.** The proxy accepts only absolute `http:`/`https:` image URLs discovered in the clicked post. It never reads page text, cookies, tokens, passwords or site storage, and it never executes fetched content.
 - **Clipboard writes happen only from an explicit menu action.** The script does not read the clipboard.
-- **Broad `@match` with an early bail.** The script matches `*://*/*` so adding a site is a data-only change, then resolves an adapter immediately; on hosts without a matching adapter (and with generic mode off) it adds no observers, styles or UI. `telegram.org` and `web.telegram.org` are excluded.
+- **`@match` lists the supported sites.** The script runs only on the 14 sites it has adapters for, plus Mastodon (federated, so it is matched by its `/@username` pages and recognised by its `meta[name="generator"]` tag). A host outside that list never loads the script. `telegram.org`, `web.telegram.org` and the script's own raw-file URL are excluded.
 - **Injected UI only renders labels and a button.** It cannot be used to read or exfiltrate page data.
 
 See [SECURITY.md](SECURITY.md) for the full data-handling statement and the vulnerability-reporting process.

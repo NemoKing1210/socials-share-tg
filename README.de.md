@@ -106,7 +106,7 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `screenshot.sourceCaption` | `false` | Websitename und Beitrags-URL unter dem Screenshot zeichnen |
 | `screenshot.hideSiteChrome` | `true` | Navigation, Seitenleisten und andere Seitenelemente während der Aufnahme ausblenden |
 | `sites.twitter` … `sites.medium` | `true` | Ein Schalter pro Website-Adapter |
-| `sites.generic` | `false` | Den heuristischen Ersatz auf Websites ohne Adapter aktivieren |
+| `sites.generic` | `false` | Den heuristischen Ersatz innerhalb der unterstützten Websites aktivieren |
 
 Der Tab „Sicherung“ exportiert denselben Datensatz als JSON, importiert eine zuvor gespeicherte Datei (unbekannte Werte fallen auf die Standardwerte zurück) und setzt nach einer Bestätigung alles zurück.
 
@@ -117,7 +117,7 @@ Der Tab „Sicherung“ exportiert denselben Datensatz als JSON, importiert eine
 - **Netzwerkzugriff beschränkt sich auf Bilder.** Die einzigen Anfragen sind Bildabrufe für den aufgenommenen Beitrag über `GM_xmlhttpRequest` sowie die Navigation zu einem Telegram-Deep-Link. Abgerufene Bilder werden im Arbeitsspeicher in Data-URLs umgewandelt und niemals hochgeladen.
 - **`@connect *` ist nötig, weil Beitragsbilder von beliebigen CDNs stammen.** Der Proxy akzeptiert nur absolute `http:`/`https:`-Bild-URLs, die im angeklickten Beitrag gefunden wurden. Er liest keine Seitentexte, Cookies, Tokens, Passwörter oder Website-Speicher und führt abgerufene Inhalte nicht aus.
 - **Schreibzugriffe auf die Zwischenablage erfolgen nur durch eine ausdrückliche Menüaktion.** Das Skript liest die Zwischenablage nicht.
-- **Breites `@match` mit frühem Abbruch.** Das Skript passt auf `*://*/*`, damit das Hinzufügen einer Website eine reine Datenänderung ist, und löst sofort einen Adapter auf; auf Hosts ohne passenden Adapter (und bei ausgeschaltetem generischem Modus) fügt es keine Observer, Stile oder Benutzeroberfläche hinzu. `telegram.org` und `web.telegram.org` sind ausgeschlossen.
+- **`@match` listet die unterstützten Websites.** Das Skript läuft nur auf den 14 Websites mit eigenem Adapter sowie auf Mastodon (föderiert: erkannt über die `/@username`-Seiten und das `meta[name="generator"]`-Tag). Auf anderen Hosts wird es gar nicht geladen. Ausgenommen sind `telegram.org`, `web.telegram.org` und die eigene Raw-URL des Skripts.
 - **Eingeblendete Oberfläche zeigt nur Beschriftungen und eine Schaltfläche.** Sie kann nicht zum Lesen oder Ausleiten von Seitendaten verwendet werden.
 
 Die vollständige Erklärung zur Datenverarbeitung und der Prozess zur Meldung von Sicherheitslücken stehen in [SECURITY.md](SECURITY.md).

@@ -106,7 +106,7 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `screenshot.sourceCaption` | `false` | Rysuj nazwę witryny i adres wpisu pod zrzutem |
 | `screenshot.hideSiteChrome` | `true` | Ukrywaj nawigację, paski boczne i inne elementy strony podczas zrzutu |
 | `sites.twitter` … `sites.medium` | `true` | Jeden przełącznik na adapter witryny |
-| `sites.generic` | `false` | Włącz heurystyczne rozwiązanie zapasowe w witrynach bez adaptera |
+| `sites.generic` | `false` | Włącz heurystyczne rozwiązanie zapasowe w witrynach obsługiwanych przez skrypt |
 
 Karta „Kopia zapasowa” eksportuje ten sam rekord jako JSON, importuje wcześniej zapisany plik (nieznane wartości wracają do domyślnych) i po potwierdzeniu resetuje wszystko.
 
@@ -117,7 +117,7 @@ Karta „Kopia zapasowa” eksportuje ten sam rekord jako JSON, importuje wcześ
 - **Dostęp sieciowy ogranicza się do obrazów.** Jedyne żądania to pobieranie obrazów przechwytywanego wpisu przez `GM_xmlhttpRequest` oraz przejście do deep linku Telegrama. Pobrane obrazy są konwertowane na data URL w pamięci i nigdy nie są wysyłane.
 - **`@connect *` jest wymagane, ponieważ obrazy wpisów pochodzą z dowolnych CDN.** Proxy akceptuje tylko bezwzględne adresy obrazów `http:`/`https:` znalezione w klikniętym wpisie. Nigdy nie czyta tekstu strony, plików cookie, tokenów, haseł ani pamięci witryny i nigdy nie wykonuje pobranej treści.
 - **Zapis do schowka następuje wyłącznie w wyniku jawnej akcji w menu.** Skrypt nie czyta schowka.
-- **Szeroki `@match` z wczesnym wyjściem.** Skrypt pasuje do `*://*/*`, aby dodanie witryny było zmianą wyłącznie danych, i od razu wybiera adapter; na hostach bez pasującego adaptera (i przy wyłączonym trybie ogólnym) nie dodaje obserwatorów, stylów ani interfejsu. `telegram.org` i `web.telegram.org` są wykluczone.
+- **`@match` wylicza obsługiwane witryny.** Skrypt działa tylko na 14 witrynach z adapterem oraz na Mastodon (federacyjny: dopasowany po stronach `/@użytkownik` i rozpoznawany po tagu `meta[name="generator"]`). Na innych hostach w ogóle się nie ładuje. Wykluczone są `telegram.org`, `web.telegram.org` oraz własny adres raw skryptu.
 - **Wstrzyknięty interfejs pokazuje tylko etykiety i przycisk.** Nie można go użyć do odczytu ani wycieku danych strony.
 
 Pełne oświadczenie o przetwarzaniu danych i procedura zgłaszania luk bezpieczeństwa znajdują się w [SECURITY.md](SECURITY.md).

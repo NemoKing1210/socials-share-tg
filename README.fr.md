@@ -106,7 +106,7 @@ Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_setti
 | `screenshot.sourceCaption` | `false` | Dessiner le nom du site et l’URL de la publication sous la capture |
 | `screenshot.hideSiteChrome` | `true` | Masquer la navigation, les barres latérales et les autres éléments de la page pendant la capture |
 | `sites.twitter` … `sites.medium` | `true` | Un interrupteur par adaptateur de site |
-| `sites.generic` | `false` | Activer la solution heuristique sur les sites sans adaptateur |
+| `sites.generic` | `false` | Activer la solution heuristique sur les sites pris en charge |
 
 L’onglet Sauvegarde exporte cet enregistrement en JSON, importe un fichier enregistré auparavant (les valeurs inconnues reviennent aux valeurs par défaut) et réinitialise tout après confirmation.
 
@@ -117,7 +117,7 @@ L’onglet Sauvegarde exporte cet enregistrement en JSON, importe un fichier enr
 - **L’accès réseau se limite aux images.** Les seules requêtes sont la récupération d’images de la publication capturée via `GM_xmlhttpRequest`, plus la navigation vers un lien profond Telegram. Les images récupérées sont converties en data URLs en mémoire et ne sont jamais envoyées.
 - **`@connect *` est nécessaire car les images des publications proviennent de CDN arbitraires.** Le proxy n’accepte que des URL d’image absolues `http:`/`https:` découvertes dans la publication cliquée. Il ne lit jamais le texte de la page, les cookies, les jetons, les mots de passe ni le stockage du site, et n’exécute jamais le contenu récupéré.
 - **Les écritures dans le presse-papiers n’ont lieu que sur une action explicite du menu.** Le script ne lit pas le presse-papiers.
-- **`@match` large avec sortie précoce.** Le script correspond à `*://*/*` pour qu’ajouter un site soit un simple changement de données, puis résout immédiatement un adaptateur ; sur les hôtes sans adaptateur correspondant (et avec le mode générique désactivé), il n’ajoute ni observateurs, ni styles, ni interface. `telegram.org` et `web.telegram.org` sont exclus.
+- **`@match` énumère les sites pris en charge.** Le script ne s'exécute que sur les 14 sites dotés d'un adaptateur, plus Mastodon (fédéré : détecté par ses pages `/@utilisateur` et sa balise `meta[name="generator"]`). Sur tout autre hôte, il n'est pas chargé. Sont exclus `telegram.org`, `web.telegram.org` et l'URL raw du script lui-même.
 - **L’interface injectée n’affiche que des libellés et un bouton.** Elle ne peut pas servir à lire ou à exfiltrer les données de la page.
 
 La déclaration complète sur le traitement des données et la procédure de signalement des vulnérabilités se trouvent dans [SECURITY.md](SECURITY.md).

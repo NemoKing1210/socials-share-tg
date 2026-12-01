@@ -136,8 +136,37 @@ export default defineConfig({
         updateURL: `${RAW_BASE}/socials-share-tg.user.js`,
         downloadURL: `${RAW_BASE}/socials-share-tg.user.js`,
         license: 'MIT',
-        match: ['*://*/*'],
-        exclude: ['*://web.telegram.org/*', '*://*.telegram.org/*'],
+        // Only the sites this script implements an adapter for. The list is
+        // the union of every adapter's `hosts` array in `src/sites/`, with
+        // `www.` and `m.` variants because adapters match by host suffix.
+        // Mastodon is federated: it has no fixed host, and `mastodon.js`
+        // recognises an instance by `meta[name="generator"]`. Its pages are
+        // covered by the `*/@*` paths every Mastodon-compatible server uses
+        // for profiles and statuses. Turning on the opt-in generic adapter
+        // does not run on other sites, because the match is this list.
+        match: [
+          '*://*.x.com/*',
+          '*://*.twitter.com/*',
+          '*://*.reddit.com/*',
+          '*://*.vk.com/*',
+          '*://*.linkedin.com/*',
+          '*://*.facebook.com/*',
+          '*://*.instagram.com/*',
+          '*://*.youtube.com/*',
+          '*://*.tiktok.com/*',
+          '*://*.threads.com/*',
+          '*://*.threads.net/*',
+          '*://*.bsky.app/*',
+          '*://*.pinterest.com/*',
+          '*://*.habr.com/*',
+          '*://*.medium.com/*',
+          '*://*/@*',
+        ],
+        exclude: [
+          '*://web.telegram.org/*',
+          '*://*.telegram.org/*',
+          '*://raw.githubusercontent.com/NemoKing1210/socials-share-tg/*',
+        ],
         grant: [
           'GM_addStyle',
           'GM_getValue',

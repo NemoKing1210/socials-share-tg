@@ -52,7 +52,7 @@ There are exactly two kinds of network activity:
 
 | Metadata | Why |
 |----------|-----|
-| `@match *://*/*` | The script supports many sites and decides per host at run time. On an unmatched host (with generic mode off) it adds no observers, styles or UI. |
+| `@match` for the 14 supported sites plus `/@*` paths (Mastodon is federated and recognised at run time by `meta[name="generator"]`) | The browser loads the script only on domains it is meant for. `telegram.org`, `web.telegram.org` and the script's own raw URL are excluded. |
 | `@exclude *://*.telegram.org/*`, `@exclude *://web.telegram.org/*` | The script must not run inside Telegram Web |
 | `@grant GM_getValue`, `GM_setValue` | Read and write settings in manager storage |
 | `@grant GM_addStyle` | Inject the `sst-`-scoped stylesheet |

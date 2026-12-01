@@ -106,7 +106,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `screenshot.sourceCaption` | `false` | 在截图下方绘制站点名称和帖子 URL |
 | `screenshot.hideSiteChrome` | `true` | 截图期间隐藏导航、侧边栏和其他页面元素 |
 | `sites.twitter` … `sites.medium` | `true` | 每个站点适配器一个开关 |
-| `sites.generic` | `false` | 在无适配器的站点启用启发式后备方案 |
+| `sites.generic` | `false` | 在脚本支持的站点内启用启发式后备方案 |
 
 “备份”标签页会把同一条记录导出为 JSON、导入之前保存的文件（未知值回退到默认值），并在确认后重置所有内容。
 
@@ -117,7 +117,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 - **网络访问仅用于图片。** 唯一的请求是通过 `GM_xmlhttpRequest` 获取正在截取的帖子的图片，以及跳转到 Telegram 深链接。获取的图片会在内存中转换为 data URL，绝不会被上传。
 - **需要 `@connect *`，因为帖子图片来自任意 CDN。** 代理只接受在所点击帖子中发现的绝对 `http:`/`https:` 图片 URL。它从不读取页面文字、Cookie、令牌、密码或站点存储，也从不执行获取的内容。
 - **只有明确的菜单操作才会写入剪贴板。** 脚本不会读取剪贴板。
-- **宽泛的 `@match` 并提前退出。** 脚本匹配 `*://*/*`，使添加站点成为纯数据更改，然后立即解析适配器；在没有匹配适配器的主机上（且通用模式关闭时），它不会添加观察器、样式或界面。`telegram.org` 和 `web.telegram.org` 被排除。
+- **`@match` 列出支持的站点。** 脚本仅在带适配器的 14 个站点运行，另外还有 Mastodon（联邦式：通过 `/@用户名` 页面匹配，并用 `meta[name="generator"]` 标签识别）。其他域名不会加载脚本。排除 `telegram.org`、`web.telegram.org` 以及脚本自身的 raw 地址。
 - **注入的界面只显示标签和一个按钮。** 它不能被用来读取或窃取页面数据。
 
 完整的数据处理说明和漏洞报告流程见 [SECURITY.md](SECURITY.md)。

@@ -22,12 +22,13 @@ First release.
 
 ### Changed
 
+- `@match` now enumerates the supported sites instead of matching `*://*/*`; the script no longer loads on unrelated hosts.
 - The minified userscript carries a `/*!` MIT notice for the bundled `modern-screenshot`, inserted after minification immediately following the userscript metadata block by the build plugin (terser is configured with `comments: 'some'`).
 
 ### Security
 
 - No backend, telemetry or account. Network access is limited to image fetches for the clicked post and Telegram deep-link navigation.
-- Broad `@match` with an early host bail; no observers, styles or UI on unsupported hosts.
+- `@match` lists the 14 supported sites plus Mastodon's `/@*` pages; no observers, styles or UI anywhere else, because the script does not load there.
 
 ### Known limitations
 
