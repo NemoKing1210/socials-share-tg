@@ -17,7 +17,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 | Site | At a glance |
 |------|-------------|
 | X (Twitter) | Signed-in timeline, permalink timestamp and show-more link; details below. |
-| Reddit | Open-shadow action bar; details below. |
+| Reddit | Open-shadow action bar and traversal, including the `[slot="post-actions"]` mount fallback; details below. |
 | VK | Wall/feed/mobile selectors; detail below. |
 | LinkedIn | Description wrapper and show-more button; detail below. |
 | Facebook | `data-ad-preview="message"` and author header; detail below. |
@@ -43,7 +43,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 
 ### Reddit
 
-- [ ] Verify the real shadow structure of `shreddit-post` and `shreddit-post-share-button`, whether the share button is reachable through the open shadow root, and the actual `[slot="text-body"]` / `[slot="post-media-container"]` slot names.
+- [ ] Verify the real shadow structure of `shreddit-post` and `shreddit-post-share-button`, the open-shadow traversal and whether the share button is reachable through the open shadow root, the actual `[slot="text-body"]` / `[slot="post-media-container"]` slot names, and the `[slot="post-actions"]` mount fallback used by `getMountPoint`.
 - [ ] Replace the inert shadow-root test setup: jsdom does not execute Reddit's custom-element code, so the test attaches the open shadow root itself and a light-DOM duplicate can satisfy the assertion. Exercise shadow traversal against live markup instead.
 - [ ] Manually confirm a `shreddit-post` capture (`getCaptureNode`) is styled once shadow styles are collected. If the capture path cannot style it, fall back to a reduced light-DOM text-plus-thumbnail card and record that limitation here.
 
@@ -53,7 +53,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 
 ### Threads
 
-- [ ] `followsSiblingPost` (`src/sites/threads.js:101-110,136-138`) treats a later sibling article with its own `time` as a reply. Confirm both failure modes live: replies rendered as direct siblings of a nested thread can leak as posts, and feed posts that share one wrapper div after the first are dropped as replies. Also verify outermost `article` with its own `time`, caption/username containers, the `time` permalink and the action `[role="group"]` mount.
+- [ ] `followsSiblingPost` (`src/sites/threads.js:101-110,136-138`) treats a later sibling article with its own `time` as a reply. Confirm both failure modes live: replies rendered as direct siblings of a nested thread can leak as posts, and feed posts that share one wrapper div after the first are dropped as replies. Also verify closest-article ownership (`belongsToPost`, `src/sites/threads.js:77-79`), reply siblings, outermost `article` with its own `time`, caption/username containers, the `time` permalink and the action `[role="group"]` mount.
 
 ### Other adapters
 
