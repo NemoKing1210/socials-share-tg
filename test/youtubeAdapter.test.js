@@ -12,6 +12,15 @@ after(() => watchPage.cleanup());
 
 const youtube = getSiteById('youtube');
 
+/** @param {string} id @returns {{ src: string, alt: string, type: 'image' }} */
+function maxres(id) {
+  return {
+    src: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+    alt: '',
+    type: 'image',
+  };
+}
+
 /**
  * Run `fn` against a freshly loaded fixture and clean the globals up after.
  *
@@ -70,22 +79,34 @@ test('watch: title, author and text', () => {
 
 test('watch: getMedia returns the player poster as an image entry', () => {
   const post = youtube.findPosts(watchPage.document)[0];
-  assert.deepEqual(youtube.getMedia(post), [
-    {
-      src: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
-      alt: '',
-      type: 'image',
-    },
-  ]);
+  assert.deepEqual(youtube.getMedia(post), [maxres('dQw4w9WgXcQ')]);
 });
 
-test('watch: mount point sits in #actions and the capture node is the container', () => {
+test('watch: getMedia falls back to the maxres thumbnail without a poster', () => {
+  withFixture('youtube/watch', ({ document }) => {
+    document.querySelector('#player video').removeAttribute('poster');
+    const post = youtube.findPosts(document)[0];
+
+    // Canonical link first.
+    assert.deepEqual(youtube.getMedia(post), [maxres('dQw4w9WgXcQ')]);
+
+    // Then a watch anchor, then the current page URL.
+    document.querySelector('link[rel="canonical"]').remove();
+    assert.deepEqual(youtube.getMedia(post), [maxres('aaaaaaaaaaa')]);
+    document.querySelector('#secondary').remove();
+    assert.deepEqual(youtube.getMedia(post), [maxres('dQw4w9WgXcQ')]);
+  });
+});
+
+test('watch: mount point sits in #actions and the capture node is #primary', () => {
   const post = youtube.findPosts(watchPage.document)[0];
   const actions = watchPage.document.querySelector('#actions');
   const mount = youtube.getMountPoint(post);
   assert.ok(mount, 'a mount point is required');
   assert.ok(actions.contains(mount), 'the mount point must live inside #actions');
-  assert.equal(youtube.getCaptureNode(post), post);
+  const capture = youtube.getCaptureNode(post);
+  assert.equal(capture, watchPage.document.querySelector('#primary'));
+  assert.equal(capture.contains(watchPage.document.querySelector('#secondary')), false);
   assert.equal(youtube.getTheme(post), 'light');
 });
 

@@ -4,8 +4,9 @@
  * Handles the watch page (`ytd-watch-flexy`) and home/feed cards
  * (`ytd-rich-item-renderer`). The watch post text is the video title; the
  * description is intentionally not treated as post text. Media is the player's
- * poster frame, or the card thumbnail. Every method is total: a missing post or
- * a hostile DOM yields the documented safe default instead of throwing.
+ * poster frame, falling back to the video's maxres thumbnail, or the card
+ * thumbnail. Every method is total: a missing post or a hostile DOM yields the
+ * documented safe default instead of throwing.
  */
 import { registerSite } from './index.js';
 import {
@@ -91,6 +92,53 @@ function handleOf(link) {
   } catch {
     return match[1];
   }
+}
+
+/**
+ * Video id from a watch URL's `v` query parameter, or '' when absent.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+function videoIdOf(value) {
+  const absolute = toAbsoluteUrl(value);
+  if (absolute === '') return '';
+  try {
+    return new URL(absolute).searchParams.get('v')?.trim() ?? '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The watch page's video id, derived from the canonical link, a watch anchor or
+ * the current page URL, in that order.
+ *
+ * @param {Element} post
+ * @returns {string}
+ */
+function watchVideoId(post) {
+  const canonical = queryFirst(post, [CANONICAL_SELECTOR])
+    ?? queryFirst(globalThis.document ?? null, [CANONICAL_SELECTOR]);
+  const canonicalId = videoIdOf(canonical?.getAttribute('href'));
+  if (canonicalId !== '') return canonicalId;
+
+  for (const anchor of shadowQueryAll(post, 'a[href*="v="]')) {
+    const id = videoIdOf(anchor.getAttribute('href'));
+    if (id !== '') return id;
+  }
+
+  return videoIdOf(currentHref());
+}
+
+/**
+ * @param {string} videoId
+ * @returns {string} the maxres thumbnail URL, or '' without an id
+ */
+function maxresThumbnail(videoId) {
+  return videoId === ''
+    ? ''
+    : `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/maxresdefault.jpg`;
 }
 
 /**
@@ -187,7 +235,8 @@ function getMedia(post) {
 
   if (isWatch(post)) {
     const video = queryFirst(post, ['video[poster]']);
-    const src = toAbsoluteUrl(video?.getAttribute('poster'));
+    const poster = toAbsoluteUrl(video?.getAttribute('poster'));
+    const src = poster !== '' ? poster : maxresThumbnail(watchVideoId(post));
     return src === '' ? [] : [{ src, alt: '', type: 'image' }];
   }
 
@@ -214,7 +263,8 @@ function getMountPoint(post) {
 }
 
 /**
- * The watch page's player (inside the watch container) or the card itself.
+ * The watch page's primary column (without the recommendations sidebar), else
+ * its player container, else the post. Feed cards capture themselves.
  *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
@@ -223,8 +273,9 @@ function getCaptureNode(post) {
   if (!post) return null;
 
   if (isWatch(post)) {
-    const player = queryFirst(post, ['#player']);
-    return (player && shadowClosest(player, WATCH_SELECTOR)) ?? post;
+    const primary = queryFirst(post, ['#primary']);
+    if (primary) return primary;
+    return queryFirst(post, ['#player']) ?? post;
   }
   return post;
 }
