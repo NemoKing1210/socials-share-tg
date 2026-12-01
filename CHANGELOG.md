@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] — 2026-12-01
+
+First release.
+
+### Added
+
+- Telegram share button next to post action controls on 14 sites: X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr and Medium, plus an opt-in generic adapter for other sites.
+- Share menu with six actions: send link and text, send link only, send screenshot, send image, copy link, copy text; Settings and About entries below them.
+- Telegram Web and desktop-app targets, with a blocked-popup fallback toast.
+- Screenshot pipeline: post rasterisation with `modern-screenshot`, image proxying through the userscript manager, light/dark background, scale and height clamps, optional source caption, and a shadow-DOM style collector for Reddit.
+- Clipboard-first screenshot and image sharing: the PNG is written to the clipboard from the click gesture, and Telegram is opened only from a follow-up toast button.
+- Preview modal fallback with Copy and Download when image clipboard writes are unavailable or denied.
+- Draft-based settings panel with General, Sites, Sharing, Screenshot, Backup and About tabs; per-site switches, action switches, template and trim controls, import/export and reset.
+- Ten locales (`en`, `ru`, `de`, `es`, `fr`, `pt-BR`, `zh-CN`, `ja`, `ko`, `pl`) with localised userscript name and description metadata.
+- Shadow-aware DOM helpers and a documented site adapter contract.
+- `node --test` + jsdom test suite, fixture-based adapter tests, `npm run ci` artifact build and SHA-256 verification.
+- Documentation set: README translations, architecture, development guide, contributing, security policy, third-party licenses, agent guide and the approved design document.
+
+### Security
+
+- No backend, telemetry or account. Network access is limited to image fetches for the clicked post and Telegram deep-link navigation.
+- Broad `@match` with an early host bail; no observers, styles or UI on unsupported hosts.
+
+### Known limitations
+
+- Some adapters are verified against hand-reduced public markup, not live signed-in pages; the per-site verification list is in [TODO.md](TODO.md).
+- Custom Medium publication domains are not supported.
+- Safari userscript hosts are best-effort because image clipboard support varies.
+
+[0.1.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.0

@@ -11,6 +11,22 @@ const DESCRIPTION_EN =
   'Send posts from social networks to Telegram: link, text, image or screenshot';
 const DESCRIPTION_RU =
   'Отправляйте посты из соцсетей в Telegram: ссылка, текст, картинка или скриншот';
+const DESCRIPTION_DE =
+  'Sende Beiträge aus sozialen Netzwerken an Telegram: Link, Text, Bild oder Screenshot';
+const DESCRIPTION_ES =
+  'Envía publicaciones de redes sociales a Telegram: enlace, texto, imagen o captura de pantalla';
+const DESCRIPTION_FR =
+  "Envoyez des publications de réseaux sociaux vers Telegram : lien, texte, image ou capture d'écran";
+const DESCRIPTION_PT_BR =
+  'Envie publicações de redes sociais para o Telegram: link, texto, imagem ou captura de tela';
+const DESCRIPTION_ZH_CN =
+  '将社交媒体帖子发送到 Telegram：链接、文字、图片或截图';
+const DESCRIPTION_JA =
+  'ソーシャルメディアの投稿を Telegram に送信：リンク、テキスト、画像、スクリーンショット';
+const DESCRIPTION_KO =
+  '소셜 네트워크의 게시물을 Telegram으로 보내기: 링크, 텍스트, 이미지 또는 스크린샷';
+const DESCRIPTION_PL =
+  'Wysyłaj posty z sieci społecznościowych do Telegrama: link, tekst, obraz lub zrzut ekranu';
 
 export default defineConfig({
   build: {
@@ -45,14 +61,14 @@ export default defineConfig({
         description: {
           '': DESCRIPTION_EN,
           ru: DESCRIPTION_RU,
-          de: DESCRIPTION_EN,
-          es: DESCRIPTION_EN,
-          fr: DESCRIPTION_EN,
-          'pt-BR': DESCRIPTION_EN,
-          'zh-CN': DESCRIPTION_EN,
-          ja: DESCRIPTION_EN,
-          ko: DESCRIPTION_EN,
-          pl: DESCRIPTION_EN,
+          de: DESCRIPTION_DE,
+          es: DESCRIPTION_ES,
+          fr: DESCRIPTION_FR,
+          'pt-BR': DESCRIPTION_PT_BR,
+          'zh-CN': DESCRIPTION_ZH_CN,
+          ja: DESCRIPTION_JA,
+          ko: DESCRIPTION_KO,
+          pl: DESCRIPTION_PL,
         },
         author: 'NemoKing1210',
         tag: ['telegram', 'share', 'social'],

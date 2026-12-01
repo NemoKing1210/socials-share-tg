@@ -1,0 +1,182 @@
+# Architecture
+
+Share to Telegram is a single userscript built from small, dependency-free ES modules. This document describes the layers, the module map, the site adapter contract, the two main run-time sequences (site lifecycle and screenshot capture) and the invariants every change must preserve.
+
+The product design is in [DESIGN.md](../DESIGN.md); per-site selector verification and manual QA are in [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Layers and import direction
+
+```text
+                      main.js  (composition root: styles + boot)
+                         │
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+    features ──────► sites ──────► core ──────► utils
+        │                                             ▲
+        ├────────────────► ui ──────► core/i18n ──────┘
+        └────────────────► i18n
+```
+
+- `utils/` imports nothing from the project.
+- `core/` imports only `utils/`.
+- `sites/` imports only `utils/`, `core/` and other `sites/` modules.
+- `features/` may import `sites/`, `ui/`, `core/`, `i18n/` and `utils/`.
+- `ui/` may import `utils/`, `core/` and `i18n/`; it never imports a feature.
+- `main.js` imports the stylesheets and calls `init()` from `app.js`. `app.js` is the composition root and the only place that wires features together; it stays CSS-free so Node tests can import it.
+
+These rules keep the page-facing, network-facing and persistence-facing code apart. A broken adapter cannot take down settings, and a UI module cannot reach into capture code.
+
+## Module map
+
+| Path | Responsibility |
+|------|----------------|
+| `src/main.js` | Entry point: imports `styles/tokens.css`, `styles/app.css`, calls `init()` on DOM ready |
+| `src/app.js` | Composition root; registers adapters and boots features. Stays free of CSS |
+| `src/core/constants.js` | `DEFAULT_SETTINGS`, `SETTINGS_KEY`, site ids, locale list, limits, Telegram endpoints |
+| `src/core/settings.js` | Persistence and normalisation: load/save/import, defaults on unknown values, clamping |
+| `src/core/bus.js` | Tiny pub/sub for `settings:*`, `menu:*`, `screenshot:*` events |
+| `src/core/logger/` | `SST-####` diagnostic codes, sanitisation, 300-entry ring buffer, off by default |
+| `src/i18n/meta.js` | Supported locales, browser-tag aliases, native display names |
+| `src/i18n/index.js` | `configureLocale()`, `t(key, vars)` with `{name}` interpolation, English fallback |
+| `src/i18n/locales/*.js` | One translation table per locale, identical key order |
+| `src/sites/index.js` | Adapter registry (`registerSite`), resolution order (`resolveSite`), `SiteAdapter` typedef |
+| `src/sites/helpers.js` | Total, shadow-aware helpers: `shadowQueryAll`, `shadowClosest`, `textOf`, media/theme/url helpers |
+| `src/sites/<id>.js` | One adapter per site, pure DOM extraction and selectors, registered on import |
+| `src/sites/generic.js` | Opt-in heuristic fallback; resolved only when `sites.generic` is enabled |
+| `src/features/shareButton/index.js` | Lifecycle: resolve adapter, observe containers, mount buttons, navigation handling |
+| `src/features/shareButton/inject.js` | Button creation, idempotent mount, delegated click listener |
+| `src/features/share/payload.js` | Pure payload builder: URL, title, text, author, handle, site, template, trim |
+| `src/features/share/telegram.js` | `buildShareUrl()`, `openShare()` for `web` and `desktop`, blocked-popup toast |
+| `src/features/share/actions.js` | Menu item construction and link/text copy actions; late-bound screenshot actions |
+| `src/features/screenshot/prepare.js` | Font readiness, lazy-media forcing, image settle, `sst-busy` state |
+| `src/features/screenshot/proxy.js` | `GM_xmlhttpRequest` image fetch, 10 s timeout, 60-entry data-URL cache, http(s) only |
+| `src/features/screenshot/shadowStyles.js` | Collect open shadow-root and adopted stylesheets for capture |
+| `src/features/screenshot/capture.js` | `modern-screenshot` wrapper: scale/width clamp, filter, background, shadow CSS, height clamp |
+| `src/features/screenshot/index.js` | Orchestration: pending `ClipboardItem`, toasts, preview-modal fallback, page restore |
+| `src/features/settings/panel.js` | Modal shell, draft editing, search, page registration, import/reset |
+| `src/features/settings/controls.js` | Section/row/field/switch/select/input/textarea/button factories |
+| `src/features/settings/confirm.js` | Confirmation dialog for destructive actions |
+| `src/features/settings/index.js` | Registers the six pages and exposes the panel opener and diagnosis hook |
+| `src/features/settings/tabs/*.js` | General, Sites, Sharing, Screenshot, Backup and About page renderers |
+| `src/ui/shareMenu.js` | Popover menu: ARIA, keyboard, viewport clamping, theme classes |
+| `src/ui/toast.js` | Notifications with optional persistent actions |
+| `src/ui/previewModal.js` | Screenshot fallback with Copy and Download |
+| `src/ui/icons.js` | Telegram mark and action glyphs |
+| `src/utils/dom.js` | `el`, `escapeHtml`, `append`, `debounce`, `eachNode`, `isOwnUi` |
+| `src/utils/clipboard.js` | `isSecure`, `canWriteImages`, `writePng`, `writeText` with `execCommand` fallback |
+| `src/utils/http.js` | Header normalisation and `GM_xmlhttpRequest`/`fetch` transport |
+| `src/utils/image.js` | Blob/data-URL conversion, image loading, canvas fitting, PNG encoding |
+| `src/utils/navigation.js` | `watchNavigation()` for pushState/popstate/turbo/pjax |
+| `src/utils/scrollLock.js` | Body scroll lock used by modal UI |
+| `src/utils/text.js` | `trimShareText()` and `applyTemplate()` |
+| `src/utils/url.js` | `toAbsoluteUrl()`, `isHttpUrl()` |
+| `src/styles/tokens.css` | `--sst-*` design tokens, light/dark values |
+| `src/styles/app.css` | Injected stylesheet; every selector is `sst-` scoped |
+
+## Site adapter contract
+
+An adapter is a plain object. It is pure extraction: no network, storage, clipboard or UI calls.
+
+```js
+/**
+ * @typedef {Object} SiteAdapter
+ * @property {string} id                  // stable id, also the settings key
+ * @property {string} name                // English name for settings
+ * @property {string[]} hosts             // hostname suffixes: ['x.com', 'twitter.com']
+ * @property {(loc: Location) => boolean} [match]  // federated hosts, e.g. Mastodon
+ * @property {boolean} [shadow]           // posts live in open shadow roots
+ * @property {string} containerSelector   // feed/timeline containers to observe
+ * @property {(root: Document|Element|ShadowRoot) => Element[]} findPosts
+ * @property {(node: Element) => Element|null} resolvePost
+ * @property {(post: Element) => Element|null} getMountPoint
+ * @property {(post: Element) => string} getUrl
+ * @property {(post: Element) => string} getTitle
+ * @property {(post: Element) => { name: string, handle: string, avatarUrl?: string }} getAuthor
+ * @property {(post: Element) => string} getText
+ * @property {(post: Element) => Array<{ src: string, alt?: string, type: 'image' }>} getMedia
+ * @property {(post: Element) => Element} getCaptureNode
+ * @property {(post: Element) => 'light'|'dark'|null} getTheme
+ * @property {string[]} [hideDuringCapture] // site chrome inside the post
+ */
+```
+
+Rules:
+
+- `findPosts` receives the observed container (or a shadow root) and returns post roots only. No document-wide `querySelectorAll`.
+- Posts must be deduplicated outermost-first. A nested quoted, boosted or reply element must not be returned as a second post.
+- `getCaptureNode` is the tightest element that represents the post without sticky headers, navigation, pressed states or the injected button.
+- `getMedia` returns absolute URLs in display order and must not fetch anything. A video poster is an ordinary image entry.
+- `getMountPoint` returns the element next to which the button is inserted; if missing, the lifecycle falls back to the post footer.
+- `getTheme` reports the site's current theme so the menu and capture background match it.
+- Every method must be total: bad input, a detached node or a changed selector yields the documented safe default instead of throwing.
+
+Resolution order in `sites/index.js`: host-suffix match, then `match(loc)` predicate, then the generic adapter if `sites.generic` is enabled. A named adapter is resolved even when its site setting is off; the share-button lifecycle tears it down.
+
+### Adding a site
+
+1. Create `src/sites/<id>.js` and define the adapter object.
+2. Call `registerSite(adapter)` at module scope and export the adapter as default.
+3. Import the module from `src/app.js`.
+4. Add `test/fixtures/<id>/*.html` and `test/<id>Adapter.test.js`.
+5. Add the site to `SITE_IDS` and `DEFAULT_SETTINGS.sites` in `src/core/constants.js` (default `true`).
+6. Add the site row to the READMEs and the QA matrix in `docs/DEVELOPMENT.md`; record unverified selectors in `TODO.md`.
+
+## Site lifecycle
+
+1. `main.js` calls `init()` after DOM ready.
+2. The composition root registers every adapter.
+3. `initShareButtonFeature()` calls `resolveSite(location)`. If no adapter resolves, or the resolved site is disabled, it tears down and returns before touching the DOM.
+4. It finds containers matching `adapter.containerSelector` (shadow-aware when `adapter.shadow` is set).
+5. One `MutationObserver` is attached per container, debounced at 120 ms. There is no document-wide observer and no scan loop.
+6. On each batch, `syncPosts()` rescans posts and mounts missing buttons. Mounting is idempotent: a `data-sst-mounted` marker plus a `WeakSet` guarantee one button per post.
+7. A bounded settle window (20 × 250 ms) retries the container query after navigation, because SPA shells mount posts late.
+8. `watchNavigation()` re-resolves the adapter and rebuilds observers on pushState/popstate/turbo/pjax events; it also watches `<body>` replacement and direct `<html>` children.
+9. A single capture-phase delegated `click` listener on `document` handles `.sst-share-btn`, so re-rendered posts can never leave dead listeners.
+10. Navigation closes the share menu, preview modal and settings panel.
+
+## Screenshot pipeline
+
+1. The user clicks **Send screenshot**. That click supplies the user activation.
+2. Synchronously, before any `await`: add `html.sst-busy` (hides every `.sst-*` element) and start a clipboard write with a pending PNG `ClipboardItem`.
+3. `beginCapture(post)` waits for `document.fonts.ready` (capped), forces lazy media (`loading="eager"`, resolves `srcset`/`data-src`), and waits up to `screenshot.waitForImagesMs`.
+4. Every image URL is loaded through `proxy.js` (`GM_xmlhttpRequest`, blob → data URL, 10 s timeout, 60-entry LRU, http(s) only), so the canvas is not tainted.
+5. `capture.js` calls `modern-screenshot`'s `domToPng(node, { scale, backgroundColor, filter, fetchFn, style, onCloneNode })`:
+   - `filter(el)` returning `false` skips that node; it drops `.sst-*`, `[data-sst-ignore]`, adapter `hideDuringCapture` selectors, videos, iframes and foreign canvases.
+   - `fetchFn(url)` resolves remote images through the proxy. The option named `fetch` is request-init configuration and is not used as an image loader.
+   - scale is clamped so output width ≤ 2160 px; the background follows the adapter theme.
+   - for shadow-DOM sites, `collectShadowStyles()` output is injected as a `<style data-sst-shadow>` node into the capture root during capture.
+6. The capture is downscaled to `screenshot.maxHeight` if needed; an optional caption strip with the site name and URL is drawn before capture when `screenshot.sourceCaption` is on.
+7. The pending `ClipboardItem` resolves with the PNG. On success, a persistent toast offers **Open Telegram**; nothing navigates automatically.
+8. On failure (unsupported clipboard, insecure context, denied permission), `previewModal.js` opens with **Copy** and **Download**.
+9. `html.sst-busy` is removed in `finally`; the page is restored on every path.
+
+The post-image action reuses the same clipboard and fallback machinery: it proxies the first `getMedia` entry, decodes it, caps the long edge to 2160 px, converts it to PNG and copies it.
+
+## Settings lifecycle
+
+1. `DEFAULT_SETTINGS` in `core/constants.js` is the single source of truth for keys, defaults and site switches. `getDefaults()` returns a deep copy.
+2. `getSettings()` reads `sst_settings_v1` through `GM_getValue`, falling back to `localStorage`, parses JSON and runs `normalizeSettings()`.
+3. Normalisation is total: unknown values fall back to defaults; numbers are clamped to the documented ranges; action and site keys are kept to exactly the known set.
+4. `saveSettings()` normalises and writes; it never emits events. The caller emits the `settings:*` bus events after a successful save.
+5. The settings panel edits a draft (`getDraft()`), renders registered pages through `registerPage()`, and writes only on Save. Import runs through `normalizeImportedSettings()` so a malformed or older backup cannot inject unknown values.
+6. Convenience getters (`getToastsSettings`, `getButtonSettings`, `getShareSettings`, `getScreenshotSettings`, `isSiteEnabled`, `getLanguage`) read through the same store.
+
+## Invariants
+
+- No document-wide observer, scan loop or timer runs on unmatched or disabled hosts.
+- Adapters never touch the network, storage, clipboard or UI.
+- The screenshot never leaves the browser; there is no upload path in the code.
+- All injected classes and ids are `sst-`-prefixed; the script does not restyle page classes.
+- Storage key is `sst_settings_v1`; injected CSS prefix is `sst-`.
+- Every locale has the same keys in the same order; English is the reference and fallback.
+- Clipboard writes happen only from a user gesture.
+- Button mounting is idempotent per post.
+- Boundary modules are total: a thrown adapter getter, a corrupt settings record or a blocked storage API degrades gracefully and never breaks the page.
+- `src/` is the source of truth; `socials-share-tg.user.js` and `.meta.js` at the repo root are build outputs and must not be edited by hand.
+
+## Build and runtime
+
+- Vite 6, `vite-plugin-monkey` 5 and terser (2 compression passes, `target es2018`) produce `dist/socials-share-tg.user.js` and `.meta.js`.
+- `scripts/copy-dist.mjs` copies both artifacts to the repository root; `scripts/verify-artifacts.mjs` compares them by SHA-256.
+- Userscript metadata: one broad `@match *://*/*`, `@run-at document-idle`, `@noframes`, excludes for Telegram, grants for `GM_addStyle`, `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand`, `GM_xmlhttpRequest`, `GM_info`, and `@connect *` for CDN images. See [SECURITY.md](../SECURITY.md).
+- The only runtime dependency is `modern-screenshot` 4.7.0 (MIT). Development dependencies are `vite`, `vite-plugin-monkey`, `terser` and `jsdom`.
