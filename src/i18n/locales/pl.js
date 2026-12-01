@@ -91,6 +91,7 @@ export default Object.freeze({
   'share.template': 'Szablon tekstu',
   'share.templateDesc': 'Tekst wysyłany do Telegrama. {text} zostanie zastąpione tekstem wpisu.',
   'share.templateHint': 'Dostępne: {text}, {url}, {title}',
+  'share.preview': 'Podgląd',
   'share.trim': 'Limit tekstu wpisu (znaki)',
   'share.trimDesc': 'Dłuższy tekst zostanie skrócony do tej długości',
   'share.actions': 'Akcje menu',

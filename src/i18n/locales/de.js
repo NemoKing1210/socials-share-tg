@@ -91,6 +91,7 @@ export default Object.freeze({
   'share.template': 'Textvorlage',
   'share.templateDesc': 'An Telegram gesendeter Text. {text} wird durch den Beitragstext ersetzt.',
   'share.templateHint': 'Verfügbar: {text}, {url}, {title}',
+  'share.preview': 'Vorschau',
   'share.trim': 'Textlimit für Beiträge (Zeichen)',
   'share.trimDesc': 'Längerer Text wird auf diese Länge gekürzt',
   'share.actions': 'Menüeinträge',

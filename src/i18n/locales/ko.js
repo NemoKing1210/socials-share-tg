@@ -90,6 +90,7 @@ export default Object.freeze({
   'share.template': '텍스트 템플릿',
   'share.templateDesc': 'Telegram으로 보낼 텍스트입니다. {text}는 게시물 텍스트로 바뀝니다.',
   'share.templateHint': '사용 가능: {text}, {url}, {title}',
+  'share.preview': '미리보기',
   'share.trim': '게시물 텍스트 제한(문자)',
   'share.trimDesc': '더 긴 텍스트는 이 길이로 잘립니다',
   'share.actions': '메뉴 작업',

@@ -1,0 +1,242 @@
+/**
+ * Backup settings tab: export the current settings as JSON, import a backup
+ * and reset the draft to defaults.
+ *
+ * Export/import round-trip is self-contained: the file carries an application
+ * marker, the script version and the full settings record. Import accepts both
+ * that envelope and a bare settings object, because users hand-edit backups.
+ */
+import { getDefaults } from '../../../core/constants.js';
+import { Codes, createLogger } from '../../../core/logger/index.js';
+import { normalizeImportedSettings } from '../../../core/settings.js';
+import { t } from '../../../i18n/index.js';
+import { showToast } from '../../../ui/toast.js';
+import { el } from '../../../utils/dom.js';
+import { downloadText } from '../../../utils/download.js';
+import { confirmDialog } from '../confirm.js';
+import {
+  createButton,
+  createRow,
+  createSection,
+} from '../controls.js';
+import {
+  applyImportedSettings,
+  getDraft,
+  getScriptVersion,
+} from '../panel.js';
+
+const log = createLogger('settings-backup');
+
+/** Marker written into every exported file. */
+export const BACKUP_APP = 'share-to-telegram';
+/** File name offered to the browser. */
+export const BACKUP_FILENAME = 'share-to-telegram-settings.json';
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * The backup envelope for a draft.
+ *
+ * @param {object} [draft]
+ * @returns {{ app: string, version: string, settings: object }}
+ */
+export function buildBackup(draft = getDraft()) {
+  return {
+    app: BACKUP_APP,
+    version: getScriptVersion(),
+    settings: draft,
+  };
+}
+
+/**
+ * Serialise a backup to the text written into the downloaded file.
+ *
+ * @param {object} [draft]
+ * @returns {string}
+ */
+export function serializeBackup(draft = getDraft()) {
+  return JSON.stringify(buildBackup(draft), null, 2);
+}
+
+/**
+ * Download the current draft as a settings backup.
+ *
+ * @param {object} [draft]
+ * @returns {boolean} whether the download was triggered
+ */
+export function exportBackup(draft = getDraft()) {
+  return downloadText(serializeBackup(draft), BACKUP_FILENAME);
+}
+
+/**
+ * Read a `File` as text, preferring `Blob.text` and falling back to
+ * `FileReader` for browsers (and older jsdom) that lack it.
+ *
+ * @param {Blob|{ text?: () => Promise<string> }} file
+ * @returns {Promise<string>}
+ */
+export async function readFileText(file) {
+  try {
+    if (file && typeof file.text === 'function') {
+      const text = await file.text();
+      if (typeof text === 'string') return text;
+    }
+  } catch {
+    /* fall through to FileReader */
+  }
+
+  return new Promise((resolve) => {
+    try {
+      const Reader = globalThis.FileReader || globalThis.window?.FileReader;
+      if (typeof Reader !== 'function') {
+        resolve('');
+        return;
+      }
+      const reader = new Reader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => resolve('');
+      reader.readAsText(file);
+    } catch {
+      resolve('');
+    }
+  });
+}
+
+/**
+ * Parse backup text and normalise it. Returns `null` when the text is not JSON
+ * or does not describe a settings object.
+ *
+ * @param {unknown} text
+ * @returns {object|null}
+ */
+export function importSettingsText(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(String(text));
+  } catch (error) {
+    log.warn(Codes.PANEL_IMPORT, 'backup file is not valid JSON', error);
+    return null;
+  }
+  if (!isPlainObject(parsed)) return null;
+  const source = isPlainObject(parsed.settings) ? parsed.settings : parsed;
+  try {
+    return normalizeImportedSettings(source);
+  } catch (error) {
+    log.warn(Codes.PANEL_IMPORT, 'backup settings could not be normalised', error);
+    return null;
+  }
+}
+
+/**
+ * Import one file: read, validate, persist and report. A successful import
+ * closes the panel through `applyImportedSettings`.
+ *
+ * @param {Blob|{ text?: () => Promise<string> }} file
+ * @returns {Promise<boolean>}
+ */
+export async function importBackupFile(file) {
+  const text = await readFileText(file);
+  const settings = importSettingsText(text);
+  if (!settings) {
+    showToast({
+      type: 'error',
+      title: t('toast.importFailed'),
+      message: t('backup.importFailed'),
+    });
+    return false;
+  }
+  applyImportedSettings(settings);
+  showToast({ type: 'success', title: t('toast.imported') });
+  return true;
+}
+
+/**
+ * Replace the draft's contents with defaults in place, so the panel's
+ * reference to the same object sees the reset when another tab renders.
+ *
+ * @param {object} draft
+ */
+export function resetDraft(draft) {
+  const defaults = getDefaults();
+  for (const key of Object.keys(draft)) delete draft[key];
+  Object.assign(draft, defaults);
+  return draft;
+}
+
+/**
+ * @param {HTMLElement} container
+ * @param {object} [draft]
+ */
+export function renderBackup(container, draft = getDraft()) {
+  const section = createSection({
+    title: t('tab.backup'),
+    hint: t('tab.backup.desc'),
+  });
+  container.appendChild(section);
+
+  section.appendChild(createRow({
+    label: t('backup.export'),
+    hint: t('backup.exportDesc'),
+    control: createButton({
+      label: t('backup.export'),
+      onClick: () => {
+        exportBackup(draft);
+      },
+    }),
+  }));
+
+  const fileInput = el('input', 'sst-backup__file');
+  fileInput.type = 'file';
+  fileInput.accept = 'application/json,.json';
+  fileInput.hidden = true;
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    await importBackupFile(file);
+    try {
+      fileInput.value = '';
+    } catch {
+      /* clearing a file input is best-effort */
+    }
+  });
+
+  section.appendChild(createRow({
+    label: t('backup.import'),
+    hint: t('backup.importDesc'),
+    control: createButton({
+      label: t('backup.import'),
+      onClick: () => {
+        try {
+          fileInput.click();
+        } catch {
+          /* opening the picker is best-effort */
+        }
+      },
+    }),
+  }));
+  section.appendChild(fileInput);
+
+  section.appendChild(createRow({
+    label: t('backup.reset'),
+    control: createButton({
+      label: t('backup.reset'),
+      tone: 'danger',
+      onClick: async () => {
+        const confirmed = await confirmDialog({
+          title: t('settings.confirmReset'),
+          message: t('settings.confirmResetDesc'),
+          confirmLabel: t('settings.reset'),
+        });
+        if (!confirmed) return;
+        resetDraft(draft);
+        showToast({ type: 'success', title: t('toast.resetDone') });
+      },
+    }),
+  }));
+}

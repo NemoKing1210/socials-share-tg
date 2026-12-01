@@ -92,6 +92,7 @@ export default Object.freeze({
   'share.template': 'Text template',
   'share.templateDesc': 'Text sent to Telegram. {text} is replaced with the post text.',
   'share.templateHint': 'Available: {text}, {url}, {title}',
+  'share.preview': 'Preview',
   'share.trim': 'Post text limit (characters)',
   'share.trimDesc': 'Longer text is trimmed to this length',
   'share.actions': 'Menu actions',
