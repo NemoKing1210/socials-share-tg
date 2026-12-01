@@ -227,6 +227,32 @@ test('no matching adapter leaves the page untouched and reports zeros', () => {
   }
 });
 
+test('syncPosts removes mounted buttons when no adapter resolves anymore', () => {
+  const restore = installStorage();
+  const { document, cleanup } = installDom(
+    '<main><article><div class="actions"></div></article></main>',
+    { url: SITE_URL },
+  );
+  let active = true;
+  try {
+    // A match predicate lets this test turn resolution off on the same URL.
+    registerSite(siteAdapter({ hosts: [], match: () => active }));
+    syncPosts();
+    assert.equal(document.querySelectorAll('.sst-share-btn').length, 1);
+
+    active = false;
+    syncPosts();
+
+    assert.equal(document.querySelectorAll('.sst-share-btn').length, 0);
+    assert.equal(document.querySelector(`[${MARK_ATTR}]`), null);
+    assert.deepEqual(getMountStats(), { containers: 0, posts: 0, mounted: 0 });
+  } finally {
+    teardownFeature();
+    restore();
+    cleanup();
+  }
+});
+
 test('a re-render that drops the button re-mounts exactly one', () => {
   const restore = installStorage();
   const { document, cleanup } = installDom(

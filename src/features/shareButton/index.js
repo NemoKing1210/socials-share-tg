@@ -297,10 +297,12 @@ export function syncPosts() {
     }
 
     if (!adapter) {
-      // No supported site here: report zeros and do not touch the DOM.
+      // No supported site here (e.g. the SPA navigated away): clear anything
+      // mounted while another adapter was active and stop observing.
       currentAdapter = null;
-      disconnectContainerObservers();
+      teardownAll();
       resetSettle();
+      removeShareButtons(currentDocument());
       stats = zeroStats();
       return getMountStats();
     }
