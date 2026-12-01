@@ -77,16 +77,15 @@ function hasSettingsShape(value) {
 
 /**
  * Validate the object an import would be applied from. An `app` marker must
- * name this script; without a marker, the object must look like settings.
+ * name this script, and the object must always look like settings; the marker
+ * alone is not enough.
  *
  * @param {Record<string, unknown>} value
  * @returns {boolean}
  */
 function isValidImportSource(value) {
   if (!isPlainObject(value)) return false;
-  if (Object.prototype.hasOwnProperty.call(value, 'app')) {
-    return value.app === BACKUP_APP;
-  }
+  if (!hasValidAppMarker(value)) return false;
   return hasSettingsShape(value);
 }
 
@@ -182,7 +181,12 @@ export function importSettingsText(text) {
     log.warn(Codes.PANEL_IMPORT, 'backup file belongs to another application');
     return null;
   }
-  const source = isPlainObject(parsed.settings) ? parsed.settings : parsed;
+  const isWrapped = parsed.settings !== undefined;
+  if (isWrapped && !isPlainObject(parsed.settings)) {
+    log.warn(Codes.PANEL_IMPORT, 'backup settings must be a JSON object');
+    return null;
+  }
+  const source = isWrapped ? parsed.settings : parsed;
   if (!isValidImportSource(source)) {
     log.warn(Codes.PANEL_IMPORT, 'backup file is not a settings backup');
     return null;

@@ -433,15 +433,15 @@ test('Backup import rejects unrelated JSON objects and accepts the exported enve
     initSettingsFeature();
     openSettingsPanel('backup');
     assert.equal(isSettingsPanelOpen(), true);
-    const fileInput = document.querySelector('.sst-panel__body input[type="file"]');
-    assert.ok(fileInput);
 
     async function importFile(text) {
-      Object.defineProperty(fileInput, 'files', {
+      const input = document.querySelector('.sst-panel__body input[type="file"]');
+      assert.ok(input, 'the open backup tab should render a file input');
+      Object.defineProperty(input, 'files', {
         configurable: true,
         value: [{ text: async () => text }],
       });
-      fileInput.dispatchEvent(new window.Event('change', { bubbles: true }));
+      input.dispatchEvent(new window.Event('change', { bubbles: true }));
       await flush();
     }
 
@@ -453,22 +453,59 @@ test('Backup import rejects unrelated JSON objects and accepts the exported enve
         new RegExp(t('toast.importFailed')));
     }
 
+    function expectSettingsUntouched() {
+      assert.equal(getSettings().language, 'ru', 'settings must not be wiped');
+      assert.equal(getSettings().sites.twitter, false, 'settings must not be wiped');
+    }
+
     // A valid JSON object with no known keys and no app marker is not a backup.
     await importFile(JSON.stringify({ anything: true }));
     expectRejected();
-    assert.equal(getSettings().language, 'ru', 'settings must not be wiped');
-    assert.equal(getSettings().sites.twitter, false, 'settings must not be wiped');
+    expectSettingsUntouched();
     assert.equal(document.querySelector('.sst-toast--success'), null);
 
     // A backup envelope for another application is rejected too.
     await importFile(JSON.stringify({ app: 'other-app', settings: { language: 'de' } }));
     expectRejected();
-    assert.equal(getSettings().language, 'ru');
-    assert.equal(getSettings().sites.twitter, false);
+    expectSettingsUntouched();
+
+    // A marked envelope whose settings payload is not an object is rejected.
+    await importFile(JSON.stringify({ app: 'share-to-telegram', settings: 'nope' }));
+    expectRejected();
+    expectSettingsUntouched();
+
+    await importFile(JSON.stringify({ app: 'share-to-telegram', settings: [1, 2] }));
+    expectRejected();
+    expectSettingsUntouched();
+
+    // The app marker alone is not enough; settings keys are required.
+    await importFile(JSON.stringify({ app: 'share-to-telegram' }));
+    expectRejected();
+    expectSettingsUntouched();
+
+    // The marker itself must be the expected string.
+    await importFile(JSON.stringify({ app: 123 }));
+    expectRejected();
+    expectSettingsUntouched();
+
+    await importFile(JSON.stringify({ app: '' }));
+    expectRejected();
+    expectSettingsUntouched();
+
+    // A bare partial record with one recognised key is a valid legacy backup.
+    await importFile(JSON.stringify({ language: 'fr' }));
+    assert.equal(isSettingsPanelOpen(), false, 'a successful import closes the panel');
+    assert.equal(getSettings().language, 'fr');
+    const partialToast = document.querySelector('.sst-toast--success');
+    assert.ok(partialToast);
+    assert.match(partialToast.querySelector('.sst-toast__title').textContent,
+      new RegExp(t('toast.imported')));
 
     // The text produced by the export path round-trips.
+    openSettingsPanel('backup');
     const draft = getDraft();
     draft.language = 'de';
+    draft.sites.twitter = false;
     await importFile(serializeBackup(draft));
     assert.equal(isSettingsPanelOpen(), false, 'a successful import closes the panel');
     assert.equal(getSettings().language, 'de');
