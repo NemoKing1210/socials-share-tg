@@ -405,13 +405,16 @@ function handleKeyDown(current, event) {
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
   const active = document.activeElement;
+  // The overlay itself is focusable (`tabindex="-1"`) but is not part of the
+  // cycle, so it counts as "outside" and Tab always lands on a real control.
+  const inside = active && active !== current.overlay && current.overlay.contains(active);
 
   if (event.shiftKey) {
-    if (active === first || !current.overlay.contains(active)) {
+    if (!inside || active === first) {
       event.preventDefault();
       last.focus();
     }
-  } else if (active === last || !current.overlay.contains(active)) {
+  } else if (!inside || active === last) {
     event.preventDefault();
     first.focus();
   }
