@@ -448,3 +448,161 @@
     transition: none;
   }
 }
+
+/*
+ * Screenshot preview fallback modal, shown when the clipboard image write
+ * fails. The overlay dims the page; the dialog keeps the preview readable at
+ * 80vh and exposes a retry-copy button next to a plain download link.
+ */
+.sst-preview {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sst-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .6);
+  color: var(--sst-text);
+  font-family: var(--sst-font);
+}
+
+.sst-preview__dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 16px;
+  overflow: auto;
+  background: var(--sst-surface);
+  border: 1px solid var(--sst-border);
+  border-radius: var(--sst-radius);
+  box-shadow: var(--sst-shadow);
+}
+
+.sst-preview__image {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  object-fit: contain;
+  background: var(--sst-surface-raised);
+  border-radius: calc(var(--sst-radius) - 4px);
+}
+
+.sst-preview__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-right: 32px;
+  font-size: 13px;
+  color: var(--sst-text-muted);
+}
+
+.sst-preview__filename {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--sst-text);
+}
+
+.sst-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.sst-preview__actions button,
+.sst-preview__actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--sst-text);
+  text-decoration: none;
+  background: var(--sst-surface-raised);
+  border: 1px solid var(--sst-border);
+  border-radius: calc(var(--sst-radius) - 4px);
+  cursor: pointer;
+}
+
+.sst-preview__actions button:hover,
+.sst-preview__actions a:hover {
+  background: var(--sst-surface);
+}
+
+.sst-preview__actions button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.sst-preview__actions svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.sst-preview__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--sst-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.sst-preview__close:hover {
+  color: var(--sst-text);
+  background: var(--sst-surface-raised);
+}
+
+.sst-preview__actions button:focus-visible,
+.sst-preview__actions a:focus-visible,
+.sst-preview__close:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 2px;
+}
+
+/* --- Screenshot capture ------------------------------------------------- */
+
+/*
+ * While a post is being rasterised, our own UI must stay out of the image.
+ * `visibility` (not `display`) keeps the layout stable so the capture does
+ * not shift halfway through.
+ */
+html.sst-busy .sst-menu,
+html.sst-busy .sst-toasts,
+html.sst-busy .sst-share-btn {
+  visibility: hidden !important;
+}
+
+.sst-capture-hide {
+  visibility: hidden !important;
+}
+
+.sst-capture-caption {
+  margin-top: 12px;
+  padding-top: 8px;
+  color: var(--sst-text-muted);
+  border-top: 1px solid var(--sst-border);
+  font-family: var(--sst-font);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
