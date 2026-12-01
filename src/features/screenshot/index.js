@@ -1,0 +1,373 @@
+/**
+ * Screenshot and image copy orchestration.
+ *
+ * The clipboard is written with the *pending* capture promise, so
+ * `ClipboardItem` is created synchronously inside the click gesture while the
+ * capture finishes in the background. Every branch restores the page and
+ * clears `html.sst-busy`; the Telegram action is only ever a toast button, so
+ * nothing navigates on its own.
+ *
+ * `screenshotDeps` is a mutable seam: production code reads every collaborator
+ * through it, so tests can substitute them without module mocking.
+ */
+import { DEFAULT_SETTINGS, SCREENSHOT_MAX_WIDTH } from '../../core/constants.js';
+import {
+  getScreenshotSettings,
+  getShareSettings,
+} from '../../core/settings.js';
+import { t } from '../../i18n/index.js';
+import { openPreviewModal } from '../../ui/previewModal.js';
+import { closeShareMenu } from '../../ui/shareMenu.js';
+import { showToast } from '../../ui/toast.js';
+import { writePng, writeText } from '../../utils/clipboard.js';
+import {
+  canvasToBlob,
+  fitCanvas,
+  loadImage,
+} from '../../utils/image.js';
+import {
+  copyLink,
+  copyText,
+  registerScreenshotActions,
+} from '../share/actions.js';
+import { buildSharePayload } from '../share/payload.js';
+import { openShare } from '../share/telegram.js';
+import { capturePost } from './capture.js';
+import { beginCapture, setCaptureBusy } from './prepare.js';
+import { fetchImageDataUrl } from './proxy.js';
+
+/**
+ * Collaborators used by the orchestration. Pre-filled with the real modules;
+ * tests overwrite properties and restore them afterwards.
+ */
+export const screenshotDeps = {
+  capture: capturePost,
+  writePng,
+  writeText,
+  openPreviewModal,
+  showToast,
+  openShare,
+  closeMenu: closeShareMenu,
+  fetchImage: fetchImageDataUrl,
+  loadImage,
+  fitCanvas,
+  canvasToBlob,
+  proxy: fetchImageDataUrl,
+  beginCapture,
+  setCaptureBusy,
+  t,
+};
+
+/** Whether `initScreenshotFeature` has registered the handlers. */
+let initialized = false;
+
+/**
+ * Read screenshot settings, falling back to the defaults when the store fails.
+ *
+ * @returns {object}
+ */
+function readScreenshotSettings() {
+  try {
+    const value = getScreenshotSettings();
+    if (value && typeof value === 'object') return value;
+  } catch {
+    /* fall through to the defaults */
+  }
+  return DEFAULT_SETTINGS.screenshot;
+}
+
+/**
+ * Read share settings, falling back to the defaults when the store fails.
+ *
+ * @returns {object}
+ */
+function readShareSettings() {
+  try {
+    const value = getShareSettings();
+    if (value && typeof value === 'object') return value;
+  } catch {
+    /* fall through to the defaults */
+  }
+  return DEFAULT_SETTINGS.share;
+}
+
+/**
+ * Call an adapter getter defensively.
+ *
+ * @param {unknown} adapter
+ * @param {string} method
+ * @param {unknown} post
+ * @returns {unknown}
+ */
+function callGetter(adapter, method, post) {
+  try {
+    const fn = adapter && typeof adapter === 'object' ? adapter[method] : null;
+    return typeof fn === 'function' ? fn.call(adapter, post) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The adapter's media list as an array; `[]` for a missing or throwing getter.
+ *
+ * @param {unknown} adapter
+ * @param {unknown} post
+ * @returns {Array<unknown>}
+ */
+function readMedia(adapter, post) {
+  const value = callGetter(adapter, 'getMedia', post);
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === 'object' && typeof value.length === 'number') {
+    try {
+      return Array.from(value);
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+/**
+ * The first media entry's URL, or `''`.
+ *
+ * @param {unknown} entry
+ * @returns {string}
+ */
+function mediaUrl(entry) {
+  if (typeof entry === 'string') return entry;
+  try {
+    if (entry && typeof entry.src === 'string') return entry.src;
+  } catch {
+    /* a hostile entry is treated as missing */
+  }
+  return '';
+}
+
+/**
+ * Build the share payload for the context, never throwing.
+ *
+ * @param {unknown} adapter
+ * @param {unknown} post
+ * @returns {{ url: string, text: string }}
+ */
+function shareUrl(adapter, post) {
+  const share = readShareSettings();
+  try {
+    return buildSharePayload({
+      adapter,
+      post,
+      template: share.textTemplate,
+      trim: share.textTrim,
+    });
+  } catch {
+    return { url: '', text: '' };
+  }
+}
+
+/**
+ * The sticky "Open Telegram" toast action. Nothing navigates until it is
+ * clicked — the click is a fresh user gesture, so a popup blocker cannot
+ * consume the original capture click.
+ *
+ * @param {string} url
+ * @returns {{ label: string, tone: string, onClick: Function }}
+ */
+function openTelegramAction(url) {
+  return {
+    label: screenshotDeps.t('toast.openTelegram'),
+    tone: 'primary',
+    onClick: () => {
+      let target = 'web';
+      try {
+        target = getShareSettings().target || 'web';
+      } catch {
+        /* fall back to Telegram Web */
+      }
+      screenshotDeps.openShare({ target, url });
+    },
+  };
+}
+
+/**
+ * Capture the post screenshot and copy it, falling back to the preview modal
+ * when the clipboard rejects. Never throws.
+ *
+ * @param {{ adapter?: unknown, post?: unknown }} [ctx]
+ * @returns {Promise<void>}
+ */
+export async function copyPostScreenshot(ctx = {}) {
+  const { adapter = null, post = null } = ctx || {};
+  const deps = screenshotDeps;
+  let blobPromise = null;
+
+  try {
+    deps.setCaptureBusy(true);
+    try {
+      deps.closeMenu();
+    } catch {
+      /* closing the menu is cosmetic */
+    }
+
+    if (!post || !post.isConnected) {
+      throw Object.assign(new Error('capture-failed'), { code: 'capture-failed' });
+    }
+
+    const screenshot = readScreenshotSettings();
+    const { url } = shareUrl(adapter, post);
+
+    const hideSelectors = screenshot.hideSiteChrome && adapter
+      && Array.isArray(adapter.hideDuringCapture)
+      ? adapter.hideDuringCapture
+      : [];
+    const caption = screenshot.sourceCaption
+      ? { site: adapter && typeof adapter.name === 'string' ? adapter.name : '', url }
+      : null;
+
+    blobPromise = (async () => {
+      const restore = await deps.beginCapture(post, {
+        waitForImagesMs: screenshot.waitForImagesMs,
+        hideSelectors,
+        caption,
+      });
+      try {
+        const shot = await deps.capture(post, {
+          scale: screenshot.scale,
+          maxWidth: SCREENSHOT_MAX_WIDTH,
+          maxHeight: screenshot.maxHeight,
+          background: '#fff',
+          hideSelectors,
+        });
+        return shot && shot.blob ? shot.blob : shot;
+      } finally {
+        try {
+          restore();
+        } catch {
+          /* restoring is best-effort */
+        }
+        deps.setCaptureBusy(false);
+      }
+    })();
+
+    // Issued inside the click gesture; the item resolves when capture ends.
+    await deps.writePng(blobPromise);
+
+    try {
+      deps.showToast({
+        type: 'success',
+        title: deps.t('toast.screenshotCopied'),
+        duration: 0,
+        key: 'sst-shot',
+        actions: [openTelegramAction(url)],
+      });
+    } catch {
+      /* a toast failure does not undo a successful copy */
+    }
+  } catch {
+    const blob = blobPromise ? await blobPromise.catch(() => null) : null;
+    try {
+      if (blob) {
+        deps.openPreviewModal({
+          blob,
+          filename: 'post.png',
+          onCopy: () => deps.writePng(blob),
+        });
+      } else {
+        deps.showToast({
+          type: 'error',
+          title: deps.t('toast.captureFailed'),
+          actions: [
+            { label: deps.t('menu.copyLink'), onClick: () => copyLink(ctx) },
+            { label: deps.t('menu.copyText'), onClick: () => copyText(ctx) },
+          ],
+        });
+      }
+    } catch {
+      /* never throw to the caller */
+    }
+  } finally {
+    deps.setCaptureBusy(false);
+  }
+}
+
+/**
+ * Copy the post's first image. The clipboard gets a fully loaded blob (there
+ * is no pending-promise gesture constraint here), and a rejection opens the
+ * preview modal instead. Never throws.
+ *
+ * @param {{ adapter?: unknown, post?: unknown }} [ctx]
+ * @returns {Promise<void>}
+ */
+export async function copyPostImage(ctx = {}) {
+  const { adapter = null, post = null } = ctx || {};
+  const deps = screenshotDeps;
+
+  try {
+    const media = readMedia(adapter, post);
+    const source = media.length > 0 ? mediaUrl(media[0]) : '';
+    if (!source) {
+      deps.showToast({ type: 'warning', title: deps.t('toast.noMedia') });
+      return;
+    }
+
+    const screenshot = readScreenshotSettings();
+    const { url } = shareUrl(adapter, post);
+
+    let blob;
+    try {
+      const dataUrl = await deps.fetchImage(source);
+      const image = await deps.loadImage(dataUrl);
+      const canvas = deps.fitCanvas(image, {
+        maxWidth: SCREENSHOT_MAX_WIDTH,
+        maxHeight: screenshot.maxHeight,
+      });
+      blob = await deps.canvasToBlob(canvas, 'image/png');
+    } catch {
+      deps.showToast({
+        type: 'error',
+        title: deps.t('toast.imageFailed'),
+        actions: [{
+          label: deps.t('menu.screenshot'),
+          onClick: () => copyPostScreenshot(ctx),
+        }],
+      });
+      return;
+    }
+
+    try {
+      await deps.writePng(blob);
+      try {
+        deps.showToast({
+          type: 'success',
+          title: deps.t('toast.imageCopied', { index: 1, total: media.length }),
+          actions: [openTelegramAction(url)],
+        });
+      } catch {
+        /* the copy already succeeded */
+      }
+    } catch {
+      deps.openPreviewModal({
+        blob,
+        filename: 'image.png',
+        onCopy: () => deps.writePng(blob),
+      });
+    }
+  } catch {
+    /* never throw to the caller */
+  }
+}
+
+/**
+ * Register the screenshot handlers with the share menu. Idempotent: calling it
+ * again re-registers the same functions.
+ *
+ * @returns {boolean} whether the handlers are registered
+ */
+export function initScreenshotFeature() {
+  registerScreenshotActions({
+    screenshot: copyPostScreenshot,
+    image: copyPostImage,
+  });
+  initialized = true;
+  return initialized;
+}
