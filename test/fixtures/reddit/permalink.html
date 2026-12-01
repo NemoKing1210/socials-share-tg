@@ -1,0 +1,39 @@
+<!-- fixture-url: https://www.reddit.com/r/example/comments/abc123/a_post/ -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A post title : r/example</title>
+  </head>
+  <body>
+    <main>
+      <shreddit-post
+        permalink="/r/example/comments/abc123/a_post/"
+        author="ann_dev"
+        post-title="A post title"
+        created-timestamp="2026-11-01T10:00:00Z"
+        id="t3_abc123"
+      >
+        <div slot="text-body">
+          <p>The post body.</p>
+        </div>
+        <shreddit-post-share-button slot="post-actions">
+          <share-button></share-button>
+        </shreddit-post-share-button>
+        <shreddit-comment-tree>
+          <div class="comment" id="comment-1">
+            <div slot="comment">
+              <p>A comment on the post.</p>
+            </div>
+          </div>
+        </shreddit-comment-tree>
+      </shreddit-post>
+    </main>
+
+    <div id="outside-post">
+      <div class="comment" id="comment-orphan">
+        <p>A comment outside any post.</p>
+      </div>
+    </div>
+  </body>
+</html>

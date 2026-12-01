@@ -1,0 +1,48 @@
+<!-- fixture-url: https://www.reddit.com/ -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reddit - Dive into anything</title>
+  </head>
+  <body>
+    <shreddit-feed>
+      <shreddit-post
+        permalink="/r/example/comments/abc123/a_post/"
+        author="ann_dev"
+        post-title="A post title"
+        created-timestamp="2026-11-01T10:00:00Z"
+        id="t3_abc123"
+      >
+        <div slot="post-media-container">
+          <img src="https://i.redd.it/abc.jpg" alt="" />
+        </div>
+        <div slot="text-body">
+          <p>Hello <strong>world</strong>.</p>
+          <p>  Second   paragraph.  </p>
+        </div>
+        <shreddit-post-share-button slot="post-actions">
+          <share-button></share-button>
+        </shreddit-post-share-button>
+      </shreddit-post>
+
+      <shreddit-post
+        permalink="/r/example/comments/def456/another_post/"
+        author="bob_ops"
+        post-title="Another post title"
+        created-timestamp="2026-11-01T11:30:00Z"
+        id="t3_def456"
+      >
+        <div slot="post-media-container">
+          <img src="https://i.redd.it/def.png" alt="Second image" />
+        </div>
+        <div slot="text-body">
+          <p>Second post body.</p>
+        </div>
+        <shreddit-post-share-button slot="post-actions">
+          <share-button></share-button>
+        </shreddit-post-share-button>
+      </shreddit-post>
+    </shreddit-feed>
+  </body>
+</html>

@@ -1,4 +1,44 @@
+# TODO
 
-## VK selectors to verify
+Tracked follow-ups for Social Share for Telegram. Task 28 folds this file into
+the full documentation set.
 
-- The VK fixtures (`test/fixtures/vk/wall.html`, `feed.html`, `mobile.html`) are hand-built from reduced, realistic public markup for this run; they were not captured from live VK pages. Verify selectors against live desktop VK (`.wall_item[data-post-id]`, `.wall_post_text`, `.page_post_sized_thumbs img`, `.like_btns`, `.post_ad_mark`) and live mobile VK (`.feed_wall [data-post-id]`, `.wall_text`, `.like_wr`).
+## X (Twitter) adapter — selectors to verify against live X markup
+
+The fixtures in `test/fixtures/twitter/` were reduced by hand from the public,
+logged-out X DOM; no signed-in browser capture was available for this run. The
+timeline variant is therefore **unverified** against a signed-in session.
+Re-check each selector below before release and update the fixtures if X's
+markup has moved.
+
+- **Timeline** (`https://x.com/home`): `article[data-testid="tweet"]` cells,
+  `[data-testid="User-Name"]` name/handle split, `[data-testid="tweetText"]`,
+  the actions `[role="group"]` and its `a[href*="/status/"] > time` timestamp,
+  plus `[data-testid="socialContext"]` and `[data-testid="placementTracking"]`
+  chrome. Confirm the nested quoted `article[data-testid="tweet"]` is still a
+  descendant of the outer article so `findPosts` keeps only the outer post.
+- **Permalink** (`https://x.com/<user>/status/<id>`): the outer article's
+  `User-Name`, `tweetText`, `tweetPhoto img` and the action group timestamp.
+  Confirm the permalink `<a>` still wraps a `<time>` element.
+- **Quote** (a permalink whose post quotes another): confirm the quoted
+  `article[data-testid="tweet"]` is nested inside the outer article, that the
+  outer timestamp link is the only one with a `<time>`, and that the quoted
+  card does not expose a second action group that the mount-point lookup could
+  mistake for the outer one.
+
+## Reddit shadow DOM: verify against live markup
+
+The Reddit fixtures (`test/fixtures/reddit/feed.html`, `permalink.html`,
+`old.html`) were reduced by hand from public markup; jsdom does not execute
+Reddit's custom-element code, so `test/redditAdapter.test.js` attaches the open
+shadow root itself (`shreddit-post` → `<div slot="post-actions"><share-button></share-button></div>`)
+to represent the live action bar.
+
+- Verify against live Reddit: the real shadow structure of `shreddit-post` and
+  `shreddit-post-share-button`, whether the share button is reachable through
+  the open shadow root, and the actual `[slot="text-body"]` /
+  `[slot="post-media-container"]` slot names.
+- Manually confirm a `shreddit-post` capture (`getCaptureNode`) is styled once
+  shadow styles are collected (Task 15). If the capture path cannot style it,
+  fall back to a reduced light-DOM text-plus-thumbnail card and record that
+  limitation here.
