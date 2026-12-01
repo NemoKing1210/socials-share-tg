@@ -1,0 +1,31 @@
+/*
+ * Share to Telegram — design tokens.
+ *
+ * The `:root` block is the light palette; `.sst-theme-dark` redefines the
+ * surface/text/border tokens for dark host sites. Every injected UI element
+ * gets its values from here.
+ */
+:root {
+  --sst-brand: #229ED9;
+  --sst-brand-strong: #1a8bc4;
+  --sst-surface: #ffffff;
+  --sst-surface-raised: #f6f8fa;
+  --sst-border: rgba(0, 0, 0, .14);
+  --sst-text: #1f2328;
+  --sst-text-muted: #656d76;
+  --sst-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  --sst-radius: 10px;
+  --sst-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sst-z-menu: 2147483000;
+  --sst-z-toast: 2147483001;
+  --sst-z-modal: 2147483002;
+}
+
+.sst-theme-dark {
+  --sst-surface: #1c1f24;
+  --sst-surface-raised: #262a31;
+  --sst-border: rgba(255, 255, 255, .16);
+  --sst-text: #e6edf3;
+  --sst-text-muted: #9aa4b0;
+  --sst-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}

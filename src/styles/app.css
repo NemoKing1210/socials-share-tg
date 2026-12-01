@@ -1,0 +1,7 @@
+/*
+ * Share to Telegram — component styles.
+ *
+ * Every rule is `sst-`-prefixed. The only page-level rule is the screenshot
+ * busy-hide rule, added with the capture feature.
+ */
+.sst-ui {}
