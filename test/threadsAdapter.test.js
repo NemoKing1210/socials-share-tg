@@ -31,15 +31,20 @@ test('resolves threads.com, threads.net and the www subdomain', () => {
   assert.notEqual(resolveSite({ hostname: 'example.com', href: 'https://example.com/' })?.id, 'threads');
 });
 
-test('feed: findPosts returns the outer posts and not the nested reply', () => {
+test('feed: findPosts returns the root posts and not the sibling replies', () => {
   withFixture('threads/feed', ({ document }) => {
     const posts = threads.findPosts(document);
     assert.equal(posts.length, 2);
-    assert.equal(posts[0], document.querySelector('main > article'));
-    assert.equal(posts[1].querySelector('[dir="auto"]').textContent, 'A second post from someone else.');
+    const root = document.querySelector('.thread > article');
+    assert.equal(posts[0], root);
+    assert.equal(
+      posts[1].querySelector('.post-body [dir="auto"]').textContent,
+      'A second post from someone else.',
+    );
 
-    const reply = document.querySelector('main > article article');
-    assert.ok(reply, 'fixture must contain a nested reply article');
+    const reply = document.querySelector('.thread > article + article');
+    assert.ok(reply, 'fixture must contain a sibling reply article');
+    assert.equal(reply.parentElement, root.parentElement, 'reply must be a sibling of the post');
     assert.ok(!posts.includes(reply));
   });
 });
@@ -51,11 +56,12 @@ test('feed: getUrl comes from the time permalink', () => {
   });
 });
 
-test('feed: getText joins post text blocks and excludes replies', () => {
+test('feed: getText joins post text blocks and excludes the username and replies', () => {
   withFixture('threads/feed', ({ document }) => {
     const post = threads.findPosts(document)[0];
     const text = threads.getText(post);
     assert.equal(text, 'First line of the post. Second line with some detail.');
+    assert.ok(!text.includes('ann.dev'), 'the header username must not leak into the text');
     assert.ok(!text.includes('This is the reply text.'));
   });
 });
@@ -83,20 +89,26 @@ test('feed: getMountPoint is the post action bar, not the reply one', () => {
   withFixture('threads/feed', ({ document }) => {
     const post = threads.findPosts(document)[0];
     const ownGroup = post.querySelector(':scope > .post-body > [role="group"]');
+    const reply = document.querySelector('.thread > article + article');
+    const replyGroup = reply.querySelector('[role="group"]');
     assert.ok(ownGroup, 'fixture must contain the post action bar');
+    assert.ok(replyGroup, 'fixture must contain the sibling reply action bar');
     assert.equal(threads.getMountPoint(post), ownGroup);
-    assert.ok(!ownGroup.closest('article article'));
+    assert.notEqual(threads.getMountPoint(post), replyGroup);
   });
 });
 
-test('feed: capture node is the outer article and its text excludes replies', () => {
+test('feed: capture node is the outer article and contains only itself', () => {
   withFixture('threads/feed', ({ document }) => {
     const post = threads.findPosts(document)[0];
     const capture = threads.getCaptureNode(post);
     assert.equal(capture, post);
+    assert.equal(capture.tagName, 'ARTICLE');
+    assert.equal(capture.querySelectorAll('article').length, 0, 'capture holds only the post itself');
     assert.ok(capture.textContent.includes('First line of the post.'));
-    // The nested reply is physically inside the article, but the text the
-    // adapter reports for the capture never includes it.
+    // Replies are sibling articles, so the captured post's raw text never
+    // includes them either.
+    assert.ok(!capture.textContent.includes('This is the reply text.'));
     assert.ok(!threads.getText(capture).includes('This is the reply text.'));
     assert.equal(threads.getTitle(post), '');
     assert.equal(threads.getTheme(post), 'light');
@@ -104,18 +116,23 @@ test('feed: capture node is the outer article and its text excludes replies', ()
       '[class*="Suggested"]',
       '[aria-label*="More"]',
       'svg[aria-label*="More"]',
+      'article article',
     ]);
   });
 });
 
-test('post: findPosts returns only the outer post from a reply chain', () => {
+test('post: findPosts returns only the root post from a thread of siblings', () => {
   withFixture('threads/post', ({ document }) => {
     const posts = threads.findPosts(document);
     assert.equal(posts.length, 1);
-    assert.equal(posts[0], document.querySelector('main > article'));
-    const reply = document.querySelector('main > article article');
-    assert.ok(reply, 'fixture must contain a reply article');
-    assert.ok(!posts.includes(reply));
+    const root = document.querySelector('.thread > article');
+    assert.equal(posts[0], root);
+    const replies = document.querySelectorAll('.thread > article + article');
+    assert.equal(replies.length, 2, 'fixture must contain sibling reply articles');
+    for (const reply of replies) {
+      assert.equal(reply.parentElement, root.parentElement, 'replies must be siblings of the post');
+      assert.ok(!posts.includes(reply));
+    }
     assert.ok(!threads.getText(posts[0]).includes('First reply in the chain.'));
   });
 });

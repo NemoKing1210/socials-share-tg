@@ -7,67 +7,69 @@
   </head>
   <body>
     <main role="main">
-      <article>
-        <header>
-          <a href="/@ann.dev">
-            <img
-              src="https://cdn.example/avatar.jpg"
-              alt="ann.dev profile picture"
-              width="36"
-              height="36"
-            />
-          </a>
-          <a href="/@ann.dev">ann.dev</a>
-          <a href="/@ann.dev/post/abc"><time datetime="2026-12-01T10:00:00Z">2h</time></a>
-        </header>
-        <div class="post-body">
-          <div dir="auto">The original post, with an image.</div>
-          <img src="https://cdn.example/threads-post.jpg" alt="A photo of the sea" />
-          <div role="group">
-            <button type="button">Like</button>
-            <button type="button">Reply</button>
-            <button type="button">Repost</button>
-          </div>
-          <article>
-            <header>
-              <a href="/@bob.dev">
-                <img
-                  src="https://cdn.example/bob-avatar.jpg"
-                  alt="bob.dev profile picture"
-                  width="36"
-                  height="36"
-                />
-              </a>
-              <a href="/@bob.dev">bob.dev</a>
-              <a href="/@bob.dev/post/reply1"><time datetime="2026-12-01T10:30:00Z">1h</time></a>
-            </header>
-            <div class="post-body">
-              <div dir="auto">First reply in the chain.</div>
-              <div role="group">
-                <button type="button">Like</button>
-                <button type="button">Reply</button>
-              </div>
-              <article>
-                <header>
-                  <a href="/@ann.dev">
-                    <img
-                      src="https://cdn.example/avatar.jpg"
-                      alt="ann.dev profile picture"
-                      width="36"
-                      height="36"
-                    />
-                  </a>
-                  <a href="/@ann.dev">ann.dev</a>
-                  <a href="/@ann.dev/post/reply2"><time datetime="2026-12-01T10:45:00Z">45m</time></a>
-                </header>
-                <div class="post-body">
-                  <div dir="auto">Second reply, nested deeper.</div>
-                </div>
-              </article>
+      <div class="thread">
+        <article>
+          <header>
+            <a href="/@ann.dev">
+              <img
+                src="https://cdn.example/avatar.jpg"
+                alt="ann.dev profile picture"
+                width="36"
+                height="36"
+              />
+            </a>
+            <a href="/@ann.dev"><span dir="auto">ann.dev</span></a>
+            <a href="/@ann.dev/post/abc"><time datetime="2026-12-01T10:00:00Z">2h</time></a>
+          </header>
+          <div class="post-body">
+            <div dir="auto">The original post, with an image.</div>
+            <img src="https://cdn.example/threads-post.jpg" alt="A photo of the sea" />
+            <div role="group">
+              <button type="button">Like</button>
+              <button type="button">Reply</button>
+              <button type="button">Repost</button>
             </div>
-          </article>
-        </div>
-      </article>
+          </div>
+        </article>
+        <article>
+          <header>
+            <a href="/@bob.dev">
+              <img
+                src="https://cdn.example/bob-avatar.jpg"
+                alt="bob.dev profile picture"
+                width="36"
+                height="36"
+              />
+            </a>
+            <a href="/@bob.dev"><span dir="auto">bob.dev</span></a>
+            <a href="/@bob.dev/post/reply1"><time datetime="2026-12-01T10:30:00Z">1h</time></a>
+          </header>
+          <div class="post-body">
+            <div dir="auto">First reply in the chain.</div>
+            <div role="group">
+              <button type="button">Like</button>
+              <button type="button">Reply</button>
+            </div>
+          </div>
+        </article>
+        <article>
+          <header>
+            <a href="/@ann.dev">
+              <img
+                src="https://cdn.example/avatar.jpg"
+                alt="ann.dev profile picture"
+                width="36"
+                height="36"
+              />
+            </a>
+            <a href="/@ann.dev"><span dir="auto">ann.dev</span></a>
+            <a href="/@ann.dev/post/reply2"><time datetime="2026-12-01T10:45:00Z">45m</time></a>
+          </header>
+          <div class="post-body">
+            <div dir="auto">Second reply, nested deeper.</div>
+          </div>
+        </article>
+      </div>
     </main>
   </body>
 </html>

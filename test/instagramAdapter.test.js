@@ -52,9 +52,11 @@ test('feed: getUrl comes from the /p/ permalink link', () => {
   });
 });
 
-test('feed: getText is the caption and excludes the author', () => {
+test('feed: getText is the caption and excludes the author profile anchor', () => {
   withFixture('instagram/feed', ({ document }) => {
     const post = instagram.findPosts(document)[0];
+    const caption = post.querySelector('.caption');
+    assert.ok(caption.querySelector('a[href="/ann.dev/"]'), 'fixture caption must link the author');
     const text = instagram.getText(post);
     assert.equal(text, 'A calm morning by the sea.');
     assert.ok(!text.includes('ann.dev'));

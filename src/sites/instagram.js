@@ -104,7 +104,41 @@ function getUrl(post) {
 }
 
 /**
+ * Whether `anchor` points at the post author's own profile.
+ *
+ * @param {Element} anchor
+ * @param {string} authorName
+ * @returns {boolean}
+ */
+function isAuthorAnchor(anchor, authorName) {
+  if (authorName === '') return false;
+  const href = anchor.getAttribute('href');
+  if (typeof href !== 'string' || !href.startsWith('/')) return false;
+  return usernameFromHref(href) === authorName;
+}
+
+/**
+ * The caption's text with the author's own profile anchor removed, so a
+ * caption like `<a href="/ann.dev/">ann.dev</a> A calm morning…` yields only
+ * the body.
+ *
+ * @param {Element} candidate
+ * @param {string} authorName
+ * @returns {string}
+ */
+function captionText(candidate, authorName) {
+  const copy = candidate.cloneNode(true);
+  for (const anchor of safeQueryAll(copy, 'a[href]')) {
+    if (isAuthorAnchor(anchor, authorName)) {
+      anchor.parentNode?.removeChild(anchor);
+    }
+  }
+  return textOf(copy);
+}
+
+/**
  * The caption block (`h1` or a `[class*="caption"]`), outside the `header`.
+ * The author's profile link is stripped before the text is read.
  *
  * @param {Element|null|undefined} post
  * @returns {string}
@@ -112,9 +146,10 @@ function getUrl(post) {
 function getText(post) {
   try {
     if (!post || typeof post.querySelectorAll !== 'function') return '';
+    const authorName = getAuthor(post).name;
     for (const candidate of safeQueryAll(post, 'h1, [class*="caption"]')) {
       if (shadowClosest(candidate, 'header')) continue;
-      const text = textOf(candidate);
+      const text = captionText(candidate, authorName);
       if (text !== '') return text;
     }
   } catch {

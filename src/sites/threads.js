@@ -2,9 +2,11 @@
  * Threads site adapter.
  *
  * A Threads post is an `article` whose header carries a `time` permalink and a
- * profile link. Replies are `article` elements nested inside the post body, so
- * every accessor walks only the nodes that belong to the post itself (the
- * closest `article` ancestor must be the post) and never includes a reply.
+ * profile link. Live Threads renders replies as sibling `article` elements in
+ * the thread container (never inside the root post's article), so discovery
+ * keeps the root post, text walks only the post's own nodes, and the capture
+ * node never contains a reply. Nested articles are hidden during capture as
+ * defence in depth for layouts that do nest replies.
  *
  * Every method is total: a hostile page, a detached node or a missing DOM
  * yields the documented safe default instead of throwing.
@@ -77,6 +79,50 @@ function belongsToPost(node, post) {
 }
 
 /**
+ * Whether `article` carries its own `time` permalink rather than inheriting a
+ * reply's.
+ *
+ * @param {Element} article
+ * @returns {boolean}
+ */
+function hasOwnTime(article) {
+  return safeQueryAll(article, 'time').some((time) => belongsToPost(time, article));
+}
+
+/**
+ * Whether `article` is a reply that follows its thread's root post inside a
+ * nested thread container. Direct children of the feed container are
+ * independent posts.
+ *
+ * @param {Element} article
+ * @param {Element} container
+ * @returns {boolean}
+ */
+function followsSiblingPost(article, container) {
+  const parent = article.parentElement;
+  if (!parent || parent === container) return false;
+  let sibling = article.previousElementSibling;
+  while (sibling) {
+    if (sibling.tagName === 'ARTICLE' && hasOwnTime(sibling)) return true;
+    sibling = sibling.previousElementSibling;
+  }
+  return false;
+}
+
+/**
+ * Compare two URLs ignoring the query, fragment and a trailing slash, so a
+ * permalink still matches the page when live Threads adds them.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {boolean}
+ */
+function samePage(a, b) {
+  const normalize = (value) => String(value).split(/[?#]/, 1)[0].replace(/\/+$/, '');
+  return normalize(a) === normalize(b);
+}
+
+/**
  * @param {Document|Element|ShadowRoot|null|undefined} root
  * @returns {Element[]} outermost posts in discovery order
  */
@@ -86,15 +132,23 @@ function findPosts(root) {
   for (const container of containerRoots(root)) {
     for (const article of safeQueryAll(container, 'article')) {
       if (seen.has(article)) continue;
-      // A post carries its own permalink time; a reply article does too, but
-      // it is nested and will be dropped by the containment pass below.
-      const hasOwnTime = safeQueryAll(article, 'time').some((time) => belongsToPost(time, article));
-      if (!hasOwnTime) continue;
+      if (!hasOwnTime(article)) continue;
+      // A reply is a later sibling of the root post inside the same thread
+      // container, so it carries its own `time` but is not a post of its own.
+      if (followsSiblingPost(article, container)) continue;
       seen.add(article);
       articles.push(article);
     }
   }
-  return articles.filter((article) => !articles.some(
+  // On a post permalink the root article's own `time` points at the page;
+  // sibling replies point elsewhere, so only the page's post survives.
+  const page = currentHref();
+  const pinned = page
+    ? articles.filter((article) => samePage(getUrl(article), page))
+    : [];
+  const posts = pinned.length > 0 ? pinned : articles;
+  // A nested article (a quoted/nested post) is part of its ancestor's content.
+  return posts.filter((article) => !posts.some(
     (other) => other !== article && other.contains(article),
   ));
 }
@@ -132,6 +186,9 @@ function getText(post) {
     const texts = [];
     for (const node of safeQueryAll(post, '[dir="auto"]')) {
       if (!belongsToPost(node, post)) continue;
+      // The header carries the username in a `[dir="auto"]` span; it is
+      // chrome, not post text.
+      if (shadowClosest(node, 'header')) continue;
       // Keep only the outermost text block; nested wrappers repeat the text.
       if (shadowClosest(node, '[dir="auto"]') !== node) continue;
       const text = textOf(node);
@@ -264,6 +321,7 @@ export const threads = {
     '[class*="Suggested"]',
     '[aria-label*="More"]',
     'svg[aria-label*="More"]',
+    'article article',
   ],
 };
 
