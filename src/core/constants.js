@@ -1,0 +1,140 @@
+/**
+ * Core constants shared by every layer.
+ *
+ * This module is dependency-free: it imports nothing, so `core`, `sites`,
+ * `features` and `ui` can all read it without risking a cycle. The locale list
+ * is kept literal here until `i18n/meta.js` exists (Task 4); the two lists are
+ * deliberately identical.
+ */
+
+export const SCRIPT_NAME = 'Share to Telegram';
+export const AUTHOR_NAME = 'NemoKing1210';
+export const AUTHOR_URL = 'https://github.com/NemoKing1210';
+export const REPO_URL = 'https://github.com/NemoKing1210/socials-share-tg';
+
+/** Storage key for the persisted settings record. */
+export const SETTINGS_KEY = 'sst_settings_v1';
+
+/** Locale ids in display order; English is the reference and fallback. */
+export const SUPPORTED_LOCALES = Object.freeze([
+  'en',
+  'ru',
+  'de',
+  'es',
+  'fr',
+  'pt-BR',
+  'zh-CN',
+  'ja',
+  'ko',
+  'pl',
+]);
+
+/** Values accepted by the `language` setting: automatic plus every locale. */
+export const SUPPORTED_LANGUAGES = Object.freeze(['auto', ...SUPPORTED_LOCALES]);
+
+/** Site adapter ids in registration order. */
+export const SITE_IDS = Object.freeze([
+  'twitter',
+  'reddit',
+  'vk',
+  'linkedin',
+  'facebook',
+  'instagram',
+  'youtube',
+  'tiktok',
+  'threads',
+  'bluesky',
+  'mastodon',
+  'pinterest',
+  'habr',
+  'medium',
+]);
+
+/** Screenshot width cap in CSS pixels. */
+export const SCREENSHOT_MAX_WIDTH = 2160;
+
+/** Longest post text kept by the share payload. */
+export const SHARE_TEXT_TRIM_MAX = 2000;
+
+/** Default post-text length kept by the share payload. */
+export const SHARE_TEXT_TRIM_DEFAULT = 1000;
+
+/** Number of proxied image data URLs kept in memory. */
+export const PROXY_CACHE_ENTRIES = 60;
+
+/** Timeout for a proxied image request. */
+export const PROXY_TIMEOUT_MS = 10000;
+
+/** Timeout for rasterising a post. */
+export const CAPTURE_TIMEOUT_MS = 8000;
+
+/** Toast anchor positions, best first. */
+export const TOAST_POSITIONS = Object.freeze([
+  'bottom-right',
+  'bottom-left',
+  'top-right',
+  'top-left',
+]);
+
+/** Upper bound for a toast's on-screen lifetime. */
+export const TOAST_MAX_DURATION_MS = 120000;
+
+/** Number of diagnostic log entries retained. */
+export const LOG_MAX_ENTRIES = 300;
+
+export const TELEGRAM_WEB_SHARE = 'https://t.me/share/url';
+export const TELEGRAM_DESKTOP_SHARE = 'tg://msg_url';
+
+/** Deep-freeze plain data so no layer can mutate a shared default. */
+function deepFreeze(value) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const key of Object.keys(value)) deepFreeze(value[key]);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/** Default settings, exactly as spec §11 (sites built from `SITE_IDS`). */
+export const DEFAULT_SETTINGS = deepFreeze({
+  language: 'auto',
+  enabled: true,
+  logging: { enabled: false },
+  toasts: { enabled: true, position: 'bottom-right', duration: 4000 },
+  button: { style: 'brand', showTooltip: true },
+  share: {
+    target: 'web',
+    textTemplate: '{text}',
+    textTrim: SHARE_TEXT_TRIM_DEFAULT,
+    actions: {
+      linkText: true,
+      linkOnly: true,
+      screenshot: true,
+      image: true,
+      copyLink: true,
+      copyText: true,
+    },
+  },
+  screenshot: {
+    scale: 2,
+    maxHeight: 4000,
+    waitForImagesMs: 3000,
+    sourceCaption: false,
+    hideSiteChrome: true,
+  },
+  sites: {
+    ...Object.fromEntries(SITE_IDS.map((id) => [id, true])),
+    generic: false,
+  },
+});
+
+/**
+ * Return a fresh, mutable copy of the defaults.
+ *
+ * The record is plain JSON data, so a JSON round-trip is a safe deep clone and
+ * keeps callers from mutating the shared constant.
+ *
+ * @returns {typeof DEFAULT_SETTINGS}
+ */
+export function getDefaults() {
+  return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+}
