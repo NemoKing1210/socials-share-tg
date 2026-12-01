@@ -32,20 +32,17 @@ function define(name, value) {
 }
 
 /**
- * Install a fresh jsdom window as the test's global environment.
+ * Install an existing window as the test's global environment.
  *
  * The previous globals (and their property descriptors) are snapshotted so
- * `cleanup()` restores the process exactly as it was found. Tests that load
- * browser modules must call this before the module's functions touch the
- * DOM; the modules themselves only read globals at call time.
+ * `cleanup()` restores the process exactly as it was found. Shared by
+ * `installDom` and the fixture loader so both use one mechanism.
  *
- * @param {string} [html]
- * @param {{ url?: string }} [options]
+ * @param {Window} window
  * @returns {{ window: Window, document: Document, cleanup: () => void }}
  */
-export function installDom(html = '', { url = 'https://example.com/' } = {}) {
-  const dom = new JSDOM(html, { url, pretendToBeVisual: true });
-  const { window } = dom;
+export function installWindow(window) {
+  if (!window) throw new TypeError('installWindow requires a window');
   const snapshot = new Map(GLOBALS.map((name) => [
     name,
     Object.getOwnPropertyDescriptor(globalThis, name),
@@ -63,7 +60,10 @@ export function installDom(html = '', { url = 'https://example.com/' } = {}) {
     Event: window.Event,
     CustomEvent: window.CustomEvent,
     MutationObserver: window.MutationObserver,
-    getComputedStyle: window.getComputedStyle.bind(window),
+    getComputedStyle:
+      typeof window.getComputedStyle === 'function'
+        ? window.getComputedStyle.bind(window)
+        : undefined,
   };
 
   for (const name of GLOBALS) define(name, values[name]);
@@ -84,4 +84,19 @@ export function installDom(html = '', { url = 'https://example.com/' } = {}) {
   }
 
   return { window, document: window.document, cleanup };
+}
+
+/**
+ * Install a fresh jsdom window as the test's global environment.
+ *
+ * Tests that load browser modules must call this before the module's functions
+ * touch the DOM; the modules themselves only read globals at call time.
+ *
+ * @param {string} [html]
+ * @param {{ url?: string }} [options]
+ * @returns {{ window: Window, document: Document, cleanup: () => void }}
+ */
+export function installDom(html = '', { url = 'https://example.com/' } = {}) {
+  const dom = new JSDOM(html, { url, pretendToBeVisual: true });
+  return installWindow(dom.window);
 }
