@@ -1,0 +1,67 @@
+<!-- fixture-url: https://mastodon.social/@ann/123 -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="generator" content="Mastodon v4.2.0" />
+    <title>Ann Example: "Tide pools" - Mastodon</title>
+  </head>
+  <body>
+    <div class="column">
+      <main>
+        <div class="status" data-id="123">
+          <div class="status__info">
+            <span class="display-name">Ann Example</span>
+            <a
+              class="account__display-name"
+              href="https://mastodon.social/@ann"
+            >
+              <span class="display-name">Ann Example</span>
+              <span class="account__username">@ann@mastodon.social</span>
+            </a>
+            <span class="status__relative-time">
+              <a href="https://mastodon.social/@ann/123">
+                <time datetime="2026-11-30T12:00:00.000Z">Nov 30, 2026</time>
+              </a>
+            </span>
+          </div>
+
+          <div class="status__content">
+            <p>The tide pools were full of small wonders this morning.</p>
+            <p>
+              <img
+                src="https://files.mastodon.social/media/hermit-crab.png"
+                alt="A hermit crab"
+              />
+            </p>
+          </div>
+
+          <div class="media-gallery">
+            <img
+              src="https://files.mastodon.social/media/tide-pools.jpg"
+              alt="Tide pool"
+            />
+          </div>
+
+          <div class="status__action-bar">
+            <button type="button">Reply</button>
+            <button type="button">Boost</button>
+            <button type="button">Favourite</button>
+          </div>
+
+          <div class="status reblog" data-id="456">
+            <div class="status__content">
+              <p>Nested boost text must be excluded.</p>
+            </div>
+            <div class="media-gallery">
+              <img
+                src="https://files.mastodon.social/media/boost-only.jpg"
+                alt="Boosted image"
+              />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
