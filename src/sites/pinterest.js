@@ -29,6 +29,7 @@ const ACTION_BAR_SELECTOR = '[data-test-id="pin-action-bar"]';
 const FOOTER_SELECTOR =
   '[data-test-id="pin-footer"], [data-test-id="pin-closeup-footer"], footer';
 /** A generic action/footer container inside the pin root. */
+// unverified: kept as a low-confidence fallback; confirm against live markup
 const ACTION_CONTAINER_SELECTOR = '[class*="action"], [class*="footer"]';
 /** Permalink to the pin. */
 const PIN_LINK_SELECTOR = 'a[href*="/pin/"]';
@@ -193,8 +194,9 @@ function getMedia(post) {
  * @returns {Element|null}
  */
 function getMountPoint(post) {
-  if (!post) return null;
   try {
+    if (!post || post.nodeType !== 1) return null;
+
     return query(post, ACTION_BAR_SELECTOR)
       ?? query(post, FOOTER_SELECTOR)
       ?? query(post, ACTION_CONTAINER_SELECTOR)
@@ -209,7 +211,8 @@ function getMountPoint(post) {
  * @returns {Element|null}
  */
 function getCaptureNode(post) {
-  return post ?? null;
+  if (!post || post.nodeType !== 1) return null;
+  return post;
 }
 
 /**

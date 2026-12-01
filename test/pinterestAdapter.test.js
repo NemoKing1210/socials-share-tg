@@ -124,3 +124,18 @@ test('pinterest methods are total on missing or hostile input', () => {
   assert.equal(pinterest.getCaptureNode(null), null);
   assert.equal(collapse(pinterest.getText(null)), '');
 });
+
+test('pinterest accessors return null for non-element input instead of echoing it', () => {
+  for (const post of [{}, 'x', null, undefined]) {
+    assert.equal(
+      pinterest.getMountPoint(post),
+      null,
+      `getMountPoint(${String(post)}) must return null`,
+    );
+    assert.equal(
+      pinterest.getCaptureNode(post),
+      null,
+      `getCaptureNode(${String(post)}) must return null`,
+    );
+  }
+});
