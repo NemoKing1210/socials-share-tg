@@ -101,7 +101,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `share.actions.copyLink` | `true` | 在菜单中显示“复制链接” |
 | `share.actions.copyText` | `true` | 在菜单中显示“复制文字” |
 | `screenshot.scale` | `2` | 像素密度：`1` 或 `2`；输出宽度上限为 2160 px |
-| `screenshot.maxHeight` | `4000` | 最大截取高度（像素，500–8000）；更高的帖子会被裁剪 |
+| `screenshot.maxHeight` | `4000` | 最大截取高度（像素，500–8000）；更高的帖子会按比例缩小以适应 |
 | `screenshot.waitForImagesMs` | `3000` | 截图前等待帖子图片加载的时间（毫秒，0–10000） |
 | `screenshot.sourceCaption` | `false` | 在截图下方绘制站点名称和帖子 URL |
 | `screenshot.hideSiteChrome` | `true` | 截图期间隐藏导航、侧边栏和其他页面元素 |

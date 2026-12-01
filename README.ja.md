@@ -101,7 +101,7 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 | `share.actions.copyLink` | `true` | メニューに「リンクをコピー」を表示 |
 | `share.actions.copyText` | `true` | メニューに「テキストをコピー」を表示 |
 | `screenshot.scale` | `2` | ピクセル密度: `1` または `2`。出力幅は 2160 px に制限 |
-| `screenshot.maxHeight` | `4000` | 最大撮影高さ（ピクセル、500–8000）。より高い投稿は切り詰め |
+| `screenshot.maxHeight` | `4000` | 最大撮影高さ（ピクセル、500–8000）。より高い投稿は縮小して収める |
 | `screenshot.waitForImagesMs` | `3000` | 撮影前に投稿画像を待つ時間（ミリ秒、0–10000） |
 | `screenshot.sourceCaption` | `false` | スクリーンショットの下にサイト名と投稿 URL を描画する |
 | `screenshot.hideSiteChrome` | `true` | 撮影中にナビゲーション、サイドバー、その他のページ要素を隠す |

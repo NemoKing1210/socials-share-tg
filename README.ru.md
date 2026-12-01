@@ -101,7 +101,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `share.actions.copyLink` | `true` | Показывать «Копировать ссылку» в меню |
 | `share.actions.copyText` | `true` | Показывать «Копировать текст» в меню |
 | `screenshot.scale` | `2` | Плотность пикселей: `1` или `2`; ширина результата ограничена 2160 px |
-| `screenshot.maxHeight` | `4000` | Максимальная высота снимка в пикселях (500–8000); более высокие посты обрезаются |
+| `screenshot.maxHeight` | `4000` | Максимальная высота снимка в пикселях (500–8000); более высокие посты уменьшаются, чтобы уместиться |
 | `screenshot.waitForImagesMs` | `3000` | Ожидание загрузки картинок поста перед снимком в миллисекундах (0–10000) |
 | `screenshot.sourceCaption` | `false` | Добавлять название сайта и URL поста под скриншотом |
 | `screenshot.hideSiteChrome` | `true` | Скрывать навигацию, панели и другие элементы страницы во время съёмки |

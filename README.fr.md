@@ -101,7 +101,7 @@ Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_setti
 | `share.actions.copyLink` | `true` | Afficher « Copier le lien » dans le menu |
 | `share.actions.copyText` | `true` | Afficher « Copier le texte » dans le menu |
 | `screenshot.scale` | `2` | Densité de pixels : `1` ou `2` ; la largeur de sortie est plafonnée à 2160 px |
-| `screenshot.maxHeight` | `4000` | Hauteur capturée maximale en pixels (500–8000) ; les publications plus hautes sont rognées |
+| `screenshot.maxHeight` | `4000` | Hauteur capturée maximale en pixels (500–8000) ; les publications plus hautes sont réduites pour tenir |
 | `screenshot.waitForImagesMs` | `3000` | Attente des images de la publication avant la capture, en millisecondes (0–10000) |
 | `screenshot.sourceCaption` | `false` | Dessiner le nom du site et l’URL de la publication sous la capture |
 | `screenshot.hideSiteChrome` | `true` | Masquer la navigation, les barres latérales et les autres éléments de la page pendant la capture |

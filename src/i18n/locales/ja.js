@@ -90,7 +90,7 @@ export default Object.freeze({
   'share.targetDesktop': 'デスクトップアプリ',
   'share.template': 'テキストテンプレート',
   'share.templateDesc': 'Telegram に送信するテキスト。{text} は投稿のテキストに置き換えられます。',
-  'share.templateHint': '使用可能: {text}、{url}、{title}',
+  'share.templateHint': '使用可能: {text}、{title}、{author}、{handle}、{site}',
   'share.preview': 'プレビュー',
   'share.trim': '投稿テキストの上限（文字数）',
   'share.trimDesc': 'これより長いテキストはこの長さに切り詰められます',

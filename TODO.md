@@ -12,29 +12,25 @@ Open follow-ups for Share to Telegram. Completed implementation tasks are not li
 
 ## Live marker verification
 
-Confirm each item against the real signed-in page, not against a fixture. Record the markup version and what changed.
+Confirm each item against the real signed-in page, not against a fixture. Record the markup version and what changed. The table is the at-a-glance row per site; the detail bullets below it carry the full checklist.
 
-| Site | Must be confirmed live |
-|------|------------------------|
-| X (Twitter) | Signed-in timeline discovery; permalink action-group timestamp wrapping a `<time>`; show-more link present in the live DOM; nested quote remains inside the outer article. |
-| Reddit | The real shadow action bar: `shreddit-post`, `shreddit-post-share-button`, open-shadow traversal, `[slot="post-actions"]`. |
-| VK | `.wall_item, [data-post-id]` discovery (modern feed `.feed_row > .post[data-post-id]`), author order, `.wall_post_text`/`.wall_text` markers, `.like_btns` mount, `.post_ad_mark`. |
-| LinkedIn | Description wrapper and the show-more button; `[data-urn*="urn:li:activity"]` roots and social action bar. |
-| Facebook | `[data-ad-preview="message"]` and the author header; `role="article"` discovery and share-button parent. |
-| Instagram | Caption container and username container outside `header`; outermost `article` and action `section`. |
-| Threads | Caption/username containers and reply siblings; outermost `article` with its own `time`; reply exclusion. |
-| YouTube | Watch `#primary`, the `#secondary` sidebar (must not be captured or mounted into), and the poster/thumbnail media. |
-| TikTok | `[data-e2e="browse-video"]` / feed cards, description and author, poster media, share-bar mount. |
-| Pinterest | Action bar versus footer: confirm which element is the live pin action bar and which is the footer fallback. |
-| Medium | Canonical URL and the paywall overlay; `article`, `h1`, author and read-time mount. |
-| Bluesky | `[data-testid="feedItem"]`, `/post/` links, handle convention and embed images. |
-| Mastodon | `meta[name="generator"]` on real instances, outermost `.status`, own-status filtering and action-bar mount. |
-| Habr | Article root `article.tm-article-presenter__content`, body `.article-formatted-body`, feed action row `.tm-articles-list__item-footer`. The current adapter is known broken on live article pages. |
-| Generic (opt-in) | Media thresholds (200 collapsed characters, 120 px images), caps and mount fallbacks on unusual page shapes. |
-
-## Selector verification against live markup
-
-All adapter fixtures under `test/fixtures/` are hand-reduced snapshots of public markup. No signed-in browser capture was performed while the adapters were built. Each adapter must be checked against the live signed-in page before release; replace the fixtures with live-derived markup and update the table above.
+| Site | At a glance |
+|------|-------------|
+| X (Twitter) | Signed-in timeline, permalink timestamp and show-more link; details below. |
+| Reddit | Open-shadow action bar; details below. |
+| VK | Wall/feed/mobile selectors; detail below. |
+| LinkedIn | Description wrapper and show-more button; detail below. |
+| Facebook | `data-ad-preview="message"` and author header; detail below. |
+| Instagram | Caption and username containers; detail below. |
+| Threads | `followsSiblingPost` heuristic: replies rendered as direct siblings of a nested thread can leak as posts, and feed posts sharing one wrapper div after the first are dropped as replies; details below. |
+| YouTube | Watch `#primary`, `#secondary` sidebar and poster; detail below. |
+| TikTok | Video/feed/post markers; detail below. |
+| Pinterest | Hover action bar versus footer; the low-confidence fallback `[class*="action"], [class*="footer"]` is unverified and can match unrelated footer or profile chrome; detail below. |
+| Medium | Canonical URL and paywall overlay; detail below. |
+| Bluesky | Feed item, handle and embed markers; detail below. |
+| Mastodon | `generator` probe and status markers; detail below. |
+| Habr | Known broken live. Use `article.tm-article-presenter__content`, `.article-formatted-body`, `.tm-articles-list__item-footer`; the low-confidence fallbacks `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` are unverified and can match profile chrome or unrelated article controls; detail below. |
+| Generic (opt-in) | Media thresholds and mount fallbacks; detail below. |
 
 ### X (Twitter)
 
@@ -55,23 +51,27 @@ All adapter fixtures under `test/fixtures/` are hand-reduced snapshots of public
 
 - [ ] The VK fixtures (`test/fixtures/vk/wall.html`, `feed.html`, `mobile.html`) are hand-built reduced markup. Verify against live VK: `.wall_item, [data-post-id]` post discovery (the modern desktop feed uses `.feed_row > .post[data-post-id]`), the `a.author` / `.post_author a` author order, `.wall_post_text` / `.wall_text` with the "Показать полностью"/"Show more" markers, the `.like_btns` mount, and the `.post_ad_mark` ad label.
 
+### Threads
+
+- [ ] `followsSiblingPost` (`src/sites/threads.js:101-110,136-138`) treats a later sibling article with its own `time` as a reply. Confirm both failure modes live: replies rendered as direct siblings of a nested thread can leak as posts, and feed posts that share one wrapper div after the first are dropped as replies. Also verify outermost `article` with its own `time`, caption/username containers, the `time` permalink and the action `[role="group"]` mount.
+
 ### Other adapters
 
 - [ ] Replace the hand-built fixtures with captures of live signed-in markup for YouTube (`watch`, `feed`), TikTok (`video`, `feed`) and every other adapter: LinkedIn, Facebook, Instagram, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium and the generic adapter.
 - [ ] LinkedIn: verify the description wrapper, the show-more button, `[data-urn*="urn:li:activity"]` roots, author, image area and social action bar.
 - [ ] Facebook: verify `[role="article"]` discovery, `[data-ad-preview="message"]`, the author header, `/posts/` and `story_fbid` permalinks and the share-button parent (highest churn risk).
 - [ ] Instagram: verify outermost `article` discovery, the caption and username containers outside `header`, carousel order (largest `srcset`), the action `section` mount and `/reel/` links.
-- [ ] Threads: verify outermost `article` with its own `time`, caption/username containers, reply siblings and closest-article ownership, the `time` permalink and the action `[role="group"]` mount.
 - [ ] YouTube: verify watch-page and card discovery, canonical URL, poster/thumbnail media, the `#primary` column mount, and that the `#secondary` sidebar is neither captured nor used as a mount point.
 - [ ] TikTok: verify `[data-e2e="browse-video"]` and feed card discovery, the description/alt fallback, author, poster media and share-bar mount.
 - [ ] Bluesky: verify `[data-testid="feedItem"]` discovery, `/post/` links, the bare-handle/`@handle` author convention, embed images and avatar exclusion.
 - [ ] Mastodon: verify the `meta[name="generator"]` probe on real instances, outermost `.status` selection, own-status filtering, `.account__display-name` handle parsing and the action-bar mount.
-- [ ] Pinterest: verify `[data-testid="pin"]` discovery, `/pin/` links, `/564x/` image URLs, and whether the live action bar or the footer is the correct mount point.
+- [ ] Pinterest: verify `[data-testid="pin"]` discovery, `/pin/` links, `/564x/` image URLs, and whether the live action bar or the footer is the correct mount point. Explicitly test the low-confidence `[class*="action"], [class*="footer"]` fallback and confirm it cannot match unrelated footer or profile chrome.
 - [ ] Medium: verify outermost `article`, canonical URL, `h1`, `a[rel="author"]`, paragraph text, images ≥ 200 px, the read-time mount and the paywall overlay hide list.
+- [ ] Habr: confirm the live article root `article.tm-article-presenter__content`, body `.article-formatted-body` and feed action row `.tm-articles-list__item-footer`, then rework the adapter. Explicitly test the low-confidence `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` fallbacks and confirm they cannot match profile chrome or unrelated article controls.
+- [ ] Generic: verify the 200 collapsed-character minimum, 120 px image minimum, five-post and eight-image caps and mount fallbacks on unusual page shapes.
 
 ## Feature follow-ups
 
-- [ ] **Generic adapter media thresholds:** the heuristic (at least 200 collapsed characters, images ≥ 120 px, five-post and eight-image caps) and its mount fallbacks are unverified on unusual page shapes.
 - [ ] **YouTube Shorts:** the adapter does not handle Shorts URL shapes yet.
 - [ ] **TikTok `/photo/` posts:** the adapter does not handle photo-post URL shapes yet.
 - [ ] **Web Share API action:** add an optional action using `navigator.share` with files. It was considered and deferred from 0.1.0 because it adds a second, platform-dependent path next to the clipboard flow.

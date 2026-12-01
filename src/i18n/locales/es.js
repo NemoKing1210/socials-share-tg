@@ -90,7 +90,7 @@ export default Object.freeze({
   'share.targetDesktop': 'Aplicación de escritorio',
   'share.template': 'Plantilla de texto',
   'share.templateDesc': 'Texto enviado a Telegram. {text} se sustituye por el texto de la publicación.',
-  'share.templateHint': 'Disponible: {text}, {url}, {title}',
+  'share.templateHint': 'Disponible: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Vista previa',
   'share.trim': 'Límite de texto (caracteres)',
   'share.trimDesc': 'El texto más largo se recorta a esta longitud',

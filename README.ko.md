@@ -101,7 +101,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 | `share.actions.copyLink` | `true` | 메뉴에 "링크 복사" 표시 |
 | `share.actions.copyText` | `true` | 메뉴에 "텍스트 복사" 표시 |
 | `screenshot.scale` | `2` | 픽셀 밀도: `1` 또는 `2`. 출력 너비는 2160 px로 제한 |
-| `screenshot.maxHeight` | `4000` | 최대 캡처 높이(픽셀, 500–8000). 더 높은 게시물은 잘림 |
+| `screenshot.maxHeight` | `4000` | 최대 캡처 높이(픽셀, 500–8000). 더 높은 게시물은 맞게 축소됨 |
 | `screenshot.waitForImagesMs` | `3000` | 캡처 전 게시물 이미지를 기다리는 시간(밀리초, 0–10000) |
 | `screenshot.sourceCaption` | `false` | 스크린샷 아래에 사이트 이름과 게시물 URL을 그리기 |
 | `screenshot.hideSiteChrome` | `true` | 캡처 중 탐색, 사이드바 및 기타 페이지 요소 숨기기 |

@@ -101,7 +101,7 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `share.actions.copyLink` | `true` | „Link kopieren“ im Menü anzeigen |
 | `share.actions.copyText` | `true` | „Text kopieren“ im Menü anzeigen |
 | `screenshot.scale` | `2` | Pixeldichte: `1` oder `2`; die Ausgabebreite ist auf 2160 px begrenzt |
-| `screenshot.maxHeight` | `4000` | Maximale Aufnahmehöhe in Pixeln (500–8000); höhere Beiträge werden zugeschnitten |
+| `screenshot.maxHeight` | `4000` | Maximale Aufnahmehöhe in Pixeln (500–8000); höhere Beiträge werden verkleinert, um zu passen |
 | `screenshot.waitForImagesMs` | `3000` | Wartezeit auf Beitragsbilder vor der Aufnahme in Millisekunden (0–10000) |
 | `screenshot.sourceCaption` | `false` | Websitename und Beitrags-URL unter dem Screenshot zeichnen |
 | `screenshot.hideSiteChrome` | `true` | Navigation, Seitenleisten und andere Seitenelemente während der Aufnahme ausblenden |

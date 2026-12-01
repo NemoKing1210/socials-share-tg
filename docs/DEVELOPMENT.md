@@ -116,13 +116,14 @@ Also check on every run: the button does not shift the site layout; no observers
 
 ## Screenshot pipeline notes
 
-The runtime dependency is pinned to `modern-screenshot` 4.7.0. Its API is:
+The runtime dependency is pinned to `modern-screenshot` 4.7.0. The library documents this signature:
 
 ```js
 domToPng(node, { scale, backgroundColor, filter, fetchFn, style, onCloneNode })
 ```
 
-- `filter(el)` returning `false` skips that node in the clone.
+- The app passes only `scale`, `backgroundColor` (always `#fff`), `filter` and `fetchFn`; `style` and `onCloneNode` are documented library options the app does not use.
+- `filter(el)` returning `false` skips that node in the clone. Our filter skips non-mechanism `.sst-*` UI (bounded at the capture root, with `sst-busy`, `sst-capture-hide` and `sst-capture-caption` exempt), adapter hide selectors, and all video, iframe and canvas elements.
 - Remote images are loaded through `fetchFn(url) => Promise<string | false>`. The option named `fetch` is request-init configuration, **not** an image loader.
 - Shadow-DOM CSS is gathered with `collectShadowStyles(root)` and injected as a `<style data-sst-shadow>` node into the capture root during capture.
 - All image URLs must go through `features/screenshot/proxy.js`; a direct browser fetch would taint the canvas.

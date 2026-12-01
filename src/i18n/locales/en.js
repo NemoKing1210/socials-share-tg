@@ -91,7 +91,7 @@ export default Object.freeze({
   'share.targetDesktop': 'Desktop app',
   'share.template': 'Text template',
   'share.templateDesc': 'Text sent to Telegram. {text} is replaced with the post text.',
-  'share.templateHint': 'Available: {text}, {url}, {title}',
+  'share.templateHint': 'Available: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Preview',
   'share.trim': 'Post text limit (characters)',
   'share.trimDesc': 'Longer text is trimmed to this length',

@@ -90,7 +90,7 @@ export default Object.freeze({
   'share.targetDesktop': 'Приложение',
   'share.template': 'Шаблон текста',
   'share.templateDesc': 'Текст, отправляемый в Telegram. {text} заменяется текстом поста.',
-  'share.templateHint': 'Доступно: {text}, {url}, {title}',
+  'share.templateHint': 'Доступно: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Предпросмотр',
   'share.trim': 'Лимит текста поста (символов)',
   'share.trimDesc': 'Более длинный текст обрезается до этой длины',

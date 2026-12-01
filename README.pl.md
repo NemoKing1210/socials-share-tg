@@ -101,7 +101,7 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `share.actions.copyLink` | `true` | Pokazuj „Kopiuj link” w menu |
 | `share.actions.copyText` | `true` | Pokazuj „Kopiuj tekst” w menu |
 | `screenshot.scale` | `2` | Gęstość pikseli: `1` lub `2`; szerokość wyniku jest ograniczona do 2160 px |
-| `screenshot.maxHeight` | `4000` | Maksymalna wysokość zrzutu w pikselach (500–8000); wyższe wpisy są przycinane |
+| `screenshot.maxHeight` | `4000` | Maksymalna wysokość zrzutu w pikselach (500–8000); wyższe wpisy są zmniejszane |
 | `screenshot.waitForImagesMs` | `3000` | Czas oczekiwania na obrazy wpisu przed zrzutem w milisekundach (0–10000) |
 | `screenshot.sourceCaption` | `false` | Rysuj nazwę witryny i adres wpisu pod zrzutem |
 | `screenshot.hideSiteChrome` | `true` | Ukrywaj nawigację, paski boczne i inne elementy strony podczas zrzutu |

@@ -137,13 +137,13 @@ Resolution order in `sites/index.js`: host-suffix match, then `match(loc)` predi
 ## Screenshot pipeline
 
 1. The user clicks **Send screenshot**. That click supplies the user activation.
-2. Synchronously, before any `await`: add `html.sst-busy` (hides every `.sst-*` element) and start a clipboard write with a pending PNG `ClipboardItem`.
+2. Synchronously, before any `await`: add `html.sst-busy` (its CSS hides only our share button, menu and toasts with `visibility`, keeping layout stable) and start a clipboard write with a pending PNG `ClipboardItem`.
 3. `beginCapture(post)` waits for `document.fonts.ready` (capped), forces lazy media (`loading="eager"`, resolves `srcset`/`data-src`), and waits up to `screenshot.waitForImagesMs`.
 4. Every image URL is loaded through `proxy.js` (`GM_xmlhttpRequest`, blob → data URL, 10 s timeout, 60-entry LRU, http(s) only), so the canvas is not tainted.
-5. `capture.js` calls `modern-screenshot`'s `domToPng(node, { scale, backgroundColor, filter, fetchFn, style, onCloneNode })`:
-   - `filter(el)` returning `false` skips that node; it drops `.sst-*`, `[data-sst-ignore]`, adapter `hideDuringCapture` selectors, videos, iframes and foreign canvases.
+5. `capture.js` calls `modern-screenshot`'s `domToPng`. The library documents the signature `domToPng(node, { scale, backgroundColor, filter, fetchFn, style, onCloneNode })`; the app passes only `scale`, `backgroundColor`, `filter` and `fetchFn` — `style` and `onCloneNode` are library options the app does not use.
+   - `filter(el)` returning `false` skips that node and its subtree. Our filter skips an element that carries a non-mechanism `.sst-*` class on itself or an ancestor; the ancestor walk stops at the capture root, so the root and everything above it never count as our UI (otherwise `html.sst-busy` would erase the post). The mechanism classes `sst-busy`, `sst-capture-hide` and `sst-capture-caption` are exempt. The filter also skips adapter `hideDuringCapture` selectors and **all** `VIDEO`, `IFRAME` and `CANVAS` elements.
    - `fetchFn(url)` resolves remote images through the proxy. The option named `fetch` is request-init configuration and is not used as an image loader.
-   - scale is clamped so output width ≤ 2160 px; the background follows the adapter theme.
+   - scale is clamped so output width ≤ 2160 px; the background is always `#fff` (`index.js` passes `background: '#fff'`).
    - for shadow-DOM sites, `collectShadowStyles()` output is injected as a `<style data-sst-shadow>` node into the capture root during capture.
 6. The capture is downscaled to `screenshot.maxHeight` if needed; an optional caption strip with the site name and URL is drawn before capture when `screenshot.sourceCaption` is on.
 7. The pending `ClipboardItem` resolves with the PNG. On success, a persistent toast offers **Open Telegram**; nothing navigates automatically.

@@ -90,7 +90,7 @@ export default Object.freeze({
   'share.targetDesktop': 'Aplikacja desktopowa',
   'share.template': 'Szablon tekstu',
   'share.templateDesc': 'Tekst wysyłany do Telegrama. {text} zostanie zastąpione tekstem wpisu.',
-  'share.templateHint': 'Dostępne: {text}, {url}, {title}',
+  'share.templateHint': 'Dostępne: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Podgląd',
   'share.trim': 'Limit tekstu wpisu (znaki)',
   'share.trimDesc': 'Dłuższy tekst zostanie skrócony do tej długości',

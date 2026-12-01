@@ -101,7 +101,7 @@ Settings are stored by the userscript manager under `sst_settings_v1` with a `lo
 | `share.actions.copyLink` | `true` | Show "Copy link" in the menu |
 | `share.actions.copyText` | `true` | Show "Copy text" in the menu |
 | `screenshot.scale` | `2` | Pixel density: `1` or `2`; the output width is capped at 2160 px |
-| `screenshot.maxHeight` | `4000` | Maximum captured height in pixels (500–8000); taller posts are cropped |
+| `screenshot.maxHeight` | `4000` | Maximum captured height in pixels (500–8000); taller posts are scaled down to fit |
 | `screenshot.waitForImagesMs` | `3000` | Wait for post images before capture in milliseconds (0–10000) |
 | `screenshot.sourceCaption` | `false` | Draw the site name and post URL below the screenshot |
 | `screenshot.hideSiteChrome` | `true` | Hide navigation, sidebars and other page chrome during capture |

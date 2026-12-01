@@ -90,7 +90,7 @@ export default Object.freeze({
   'share.targetDesktop': '桌面应用',
   'share.template': '文字模板',
   'share.templateDesc': '发送到 Telegram 的文字。{text} 会替换为帖子文字。',
-  'share.templateHint': '可用：{text}、{url}、{title}',
+  'share.templateHint': '可用：{text}、{title}、{author}、{handle}、{site}',
   'share.preview': '预览',
   'share.trim': '帖子文字上限（字符）',
   'share.trimDesc': '更长的文字会被裁剪到此长度',

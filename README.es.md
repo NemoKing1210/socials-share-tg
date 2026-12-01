@@ -101,7 +101,7 @@ El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localSt
 | `share.actions.copyLink` | `true` | Mostrar «Copiar enlace» en el menú |
 | `share.actions.copyText` | `true` | Mostrar «Copiar texto» en el menú |
 | `screenshot.scale` | `2` | Densidad de píxeles: `1` o `2`; el ancho de salida se limita a 2160 px |
-| `screenshot.maxHeight` | `4000` | Altura máxima capturada en píxeles (500–8000); las publicaciones más altas se recortan |
+| `screenshot.maxHeight` | `4000` | Altura máxima capturada en píxeles (500–8000); las publicaciones más altas se reducen para ajustarse |
 | `screenshot.waitForImagesMs` | `3000` | Espera a las imágenes de la publicación antes de capturar, en milisegundos (0–10000) |
 | `screenshot.sourceCaption` | `false` | Dibujar el nombre del sitio y la URL de la publicación bajo la captura |
 | `screenshot.hideSiteChrome` | `true` | Ocultar navegación, barras laterales y otros elementos de la página durante la captura |

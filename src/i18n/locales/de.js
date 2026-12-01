@@ -90,7 +90,7 @@ export default Object.freeze({
   'share.targetDesktop': 'Desktop-App',
   'share.template': 'Textvorlage',
   'share.templateDesc': 'An Telegram gesendeter Text. {text} wird durch den Beitragstext ersetzt.',
-  'share.templateHint': 'Verfügbar: {text}, {url}, {title}',
+  'share.templateHint': 'Verfügbar: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Vorschau',
   'share.trim': 'Textlimit für Beiträge (Zeichen)',
   'share.trimDesc': 'Längerer Text wird auf diese Länge gekürzt',
