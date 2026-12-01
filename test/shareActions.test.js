@@ -1,0 +1,246 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { installDom } from './helpers/dom.js';
+import {
+  buildMenuItems,
+  copyLink,
+  copyText,
+  registerScreenshotActions,
+  setPanelOpener,
+} from '../src/features/share/actions.js';
+import { ACTION_ICONS } from '../src/ui/icons.js';
+import { t } from '../src/i18n/index.js';
+
+const POST = {};
+
+function makeAdapter(overrides = {}) {
+  return {
+    id: 'twitter',
+    name: 'X (Twitter)',
+    getUrl: () => 'https://x.com/a/status/1',
+    getTitle: () => 'Hello title',
+    getAuthor: () => ({ name: 'Ann', handle: '@ann' }),
+    getText: () => 'Hello world',
+    getMedia: () => ['https://x.com/a.jpg'],
+    ...overrides,
+  };
+}
+
+function stubSettings(share = {}) {
+  globalThis.localStorage = {
+    getItem: (key) => (key === 'sst_settings_v1' ? JSON.stringify({ share }) : null),
+    setItem() {},
+    removeItem() {},
+  };
+}
+
+function restoreSettings() {
+  delete globalThis.localStorage;
+}
+
+function ids(items) {
+  return items.map((item) => (item ? item.id : null));
+}
+
+// Must stay first: module state has no screenshot handlers yet.
+test('menu order before screenshot handlers are registered', () => {
+  stubSettings();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    assert.deepEqual(ids(items), [
+      'linkText',
+      'linkOnly',
+      'copyLink',
+      'copyText',
+      null,
+      'settings',
+      'about',
+    ]);
+    assert.equal(items[0].label, t('menu.linkText'));
+    assert.equal(items[0].icon, ACTION_ICONS.link);
+    assert.equal(items[1].icon, ACTION_ICONS.link);
+    assert.equal(items[2].icon, ACTION_ICONS.copy);
+    assert.equal(items[3].icon, ACTION_ICONS.text);
+    assert.equal(items[5].icon, ACTION_ICONS.settings);
+    assert.equal(items[6].icon, ACTION_ICONS.info);
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('registered screenshot handlers insert both items after link only', () => {
+  const screenshot = () => {};
+  const image = () => {};
+  registerScreenshotActions({ screenshot, image });
+  stubSettings();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    assert.deepEqual(ids(items), [
+      'linkText',
+      'linkOnly',
+      'screenshot',
+      'image',
+      'copyLink',
+      'copyText',
+      null,
+      'settings',
+      'about',
+    ]);
+    assert.equal(items[2].icon, ACTION_ICONS.screenshot);
+    assert.equal(items[2].hint, t('menu.screenshotHint'));
+    assert.equal(items[3].icon, ACTION_ICONS.image);
+    assert.equal(items[3].hint, t('menu.imageHint'));
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('copyText and image are omitted when there is nothing to share', () => {
+  stubSettings();
+  try {
+    const adapter = makeAdapter({
+      getText: () => '   \n ',
+      getMedia: () => [],
+    });
+    const list = ids(buildMenuItems({ adapter, post: POST }));
+    assert.ok(!list.includes('copyText'), 'copyText is omitted for whitespace text');
+    assert.ok(!list.includes('image'), 'image is omitted without media');
+    assert.ok(list.includes('screenshot'), 'screenshot stays available');
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a disabled copyLink switch omits the item', () => {
+  stubSettings({ actions: { copyLink: false } });
+  try {
+    const list = ids(buildMenuItems({ adapter: makeAdapter(), post: POST }));
+    assert.ok(!list.includes('copyLink'));
+    assert.ok(list.includes('copyText'));
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a throwing adapter getter omits that item instead of throwing', () => {
+  stubSettings();
+  try {
+    const adapter = makeAdapter({
+      getText: () => { throw new Error('selector'); },
+      getMedia: () => { throw new Error('selector'); },
+    });
+    let list;
+    assert.doesNotThrow(() => {
+      list = ids(buildMenuItems({ adapter, post: POST }));
+    });
+    assert.ok(!list.includes('copyText'));
+    assert.ok(!list.includes('image'));
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('settings and about items open the panel on their tab', () => {
+  stubSettings();
+  const opened = [];
+  setPanelOpener((tab) => opened.push(tab));
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    items.find((item) => item && item.id === 'settings').onSelect();
+    items.find((item) => item && item.id === 'about').onSelect();
+    assert.deepEqual(opened, ['share', 'about']);
+  } finally {
+    setPanelOpener(() => {});
+    restoreSettings();
+  }
+});
+
+test('copyLink writes the URL and its toast action calls openShare', async () => {
+  const env = installDom();
+  stubSettings();
+  const copied = [];
+  Object.defineProperty(env.window.navigator, 'clipboard', {
+    value: { writeText: async (text) => { copied.push(text); } },
+    configurable: true,
+  });
+  const opened = [];
+  const originalOpen = env.window.open;
+  env.window.open = (...args) => {
+    opened.push(args);
+    return {};
+  };
+  try {
+    const result = await copyLink({ adapter: makeAdapter(), post: POST });
+    assert.equal(result, true);
+    assert.deepEqual(copied, ['https://x.com/a/status/1']);
+
+    const toast = env.document.querySelector('.sst-toast');
+    assert.ok(toast);
+    assert.equal(
+      toast.querySelector('.sst-toast__title').textContent,
+      t('toast.copied', { what: t('menu.copyLink') }),
+    );
+    const action = toast.querySelector('.sst-toast__action');
+    assert.ok(action, 'the toast offers Open Telegram');
+    assert.equal(action.textContent, t('toast.openTelegram'));
+
+    action.click();
+    assert.equal(opened.length, 1, 'the action ran openShare');
+    assert.equal(
+      opened[0][0],
+      'https://t.me/share/url?url=https%3A%2F%2Fx.com%2Fa%2Fstatus%2F1',
+    );
+    assert.equal(opened[0][1], '_blank');
+    assert.equal(opened[0][2], 'noopener');
+  } finally {
+    env.window.open = originalOpen;
+    restoreSettings();
+    env.cleanup();
+  }
+});
+
+test('copyText writes the built text and offers Open Telegram when a URL exists', async () => {
+  const env = installDom();
+  stubSettings();
+  const copied = [];
+  Object.defineProperty(env.window.navigator, 'clipboard', {
+    value: { writeText: async (text) => { copied.push(text); } },
+    configurable: true,
+  });
+  try {
+    const result = await copyText({ adapter: makeAdapter(), post: POST });
+    assert.equal(result, true);
+    assert.deepEqual(copied, ['Hello world']);
+    const toast = env.document.querySelector('.sst-toast');
+    assert.equal(
+      toast.querySelector('.sst-toast__title').textContent,
+      t('toast.copied', { what: t('menu.copyText') }),
+    );
+    assert.ok(toast.querySelector('.sst-toast__action'));
+  } finally {
+    restoreSettings();
+    env.cleanup();
+  }
+});
+
+test('copyLink never throws and reports a failure when the adapter URL is unusable', async () => {
+  const env = installDom();
+  stubSettings();
+  try {
+    const adapter = makeAdapter({ getUrl: () => { throw new Error('boom'); } });
+    let result;
+    await assert.doesNotReject(async () => {
+      result = await copyLink({ adapter, post: POST });
+    });
+    assert.equal(result, false);
+    const toast = env.document.querySelector('.sst-toast');
+    assert.ok(toast, 'an error toast is shown');
+    assert.equal(
+      toast.querySelector('.sst-toast__title').textContent,
+      t('toast.shareBlocked'),
+    );
+  } finally {
+    restoreSettings();
+    env.cleanup();
+  }
+});
