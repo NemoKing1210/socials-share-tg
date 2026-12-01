@@ -2,9 +2,10 @@
  * Habr site adapter.
  *
  * Covers both surfaces: feed cards (`article.tm-articles-list__item`) and the
- * article page, whose root is the `article` that contains `.tm-article-body`.
- * Permalinks come from the title link on feed cards and from the canonical
- * `<link>` on article pages.
+ * article page, whose root is `article.tm-article-presenter__content` (the
+ * older `.tm-article-body` markup is kept as a fallback). Permalinks come from
+ * the title link on feed cards and from the canonical `<link>` on article
+ * pages.
  *
  * Every method is total: a hostile page, a detached node or a missing DOM
  * yields the documented safe default instead of throwing.
@@ -20,16 +21,32 @@ import { toAbsoluteUrl } from '../utils/url.js';
 
 /** A card in a feed or hub listing. */
 const LIST_ITEM_SELECTOR = 'article.tm-articles-list__item';
-/** Body container on an article page. */
-const BODY_SELECTOR = '.tm-article-body';
+/** Article page root on live markup. */
+const ARTICLE_ROOT_SELECTOR = 'article.tm-article-presenter__content';
+/** Legacy article body wrapper; only the discovery fallback uses it. */
+const LEGACY_BODY_SELECTOR = '.tm-article-body';
+/** Body containers: full article page and feed snippet. */
+const BODY_SELECTOR =
+  '.article-formatted-body, .article-body, #post-content-body';
+/**
+ * Media containers inside a feed card or an article body. The feed `.lead`
+ * holds the card image (and the snippet body), while the article page keeps
+ * its images in `.article-body` / `.article-formatted-body`.
+ */
+const MEDIA_SCOPE_SELECTOR = `${BODY_SELECTOR}, .lead, .tm-article-snippet__media, .tm-article-snippet__image`;
+/** Sources that are profile chrome, not post media. */
+const AVATAR_SOURCE = /\/(?:avatars?|userpics?)\//i;
 /** Title element, shared by cards and article pages. */
 const TITLE_SELECTOR = '.tm-title';
 /** Author name element. */
 const AUTHOR_SELECTOR = '.tm-user-info__username';
-/** Article text: full body on the page, lead on a feed card. */
-const TEXT_SELECTOR = '.article-formatted-body, .tm-article-snippet__lead';
-/** Actions row on an article page. */
-const CONTROLS_SELECTOR = '.tm-article-controls, .tm-article-buttons';
+/** Article text: full body on the page, snippet body on a feed card. */
+const TEXT_SELECTOR = BODY_SELECTOR;
+/** Real in-post action areas on an article page. */
+const CONTROLS_SELECTOR =
+  '.tm-article-controls, .tm-article-buttons, .article-controls, .tm-article-presenter__header .tm-data-icons, .tm-article-presenter__header .sharing, .tm-article-presenter__header .bookmarks-button';
+/** Footer/action row on a feed card. */
+const FEED_FOOTER_SELECTOR = '.tm-articles-list__item-footer, .tm-data-icons';
 
 /** The current page href, or undefined outside a DOM. */
 function currentHref() {
@@ -80,19 +97,45 @@ function articleRootOf(body) {
 }
 
 /**
+ * @param {Element|null|undefined} node
+ * @param {string} selector
+ * @returns {boolean}
+ */
+function matches(node, selector) {
+  try {
+    return Boolean(node) && typeof node.matches === 'function' && node.matches(selector);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Drop nested matches so a post that contains another post is listed once.
+ *
+ * @param {Element[]} elements
+ * @returns {Element[]}
+ */
+function outermost(elements) {
+  return elements.filter(
+    (element) => !elements.some(
+      (other) => other !== element && other.contains(element),
+    ),
+  );
+}
+
+/**
  * @param {Document|Element|ShadowRoot|null|undefined} root
- * @returns {Element[]} feed cards, else the single article page root
+ * @returns {Element[]} feed cards, else the article page root(s)
  */
 function findPosts(root) {
-  const items = shadowQueryAll(root, LIST_ITEM_SELECTOR);
-  if (items.length > 0) {
-    return items.filter(
-      (item) => !items.some((other) => other !== item && other.contains(item)),
-    );
-  }
+  const articles = outermost(shadowQueryAll(root, ARTICLE_ROOT_SELECTOR));
+  if (articles.length > 0) return articles;
 
-  const body = shadowQueryAll(root, BODY_SELECTOR)[0];
-  return body ? [articleRootOf(body)] : [];
+  const items = outermost(shadowQueryAll(root, LIST_ITEM_SELECTOR));
+  if (items.length > 0) return items;
+
+  const legacy = shadowQueryAll(root, LEGACY_BODY_SELECTOR)[0];
+  return legacy ? [articleRootOf(legacy)] : [];
 }
 
 /**
@@ -103,8 +146,11 @@ function resolvePost(node) {
   const item = shadowClosest(node, LIST_ITEM_SELECTOR);
   if (item) return item;
 
-  const body = shadowClosest(node, BODY_SELECTOR);
-  if (body) return articleRootOf(body);
+  const article = shadowClosest(node, ARTICLE_ROOT_SELECTOR);
+  if (article) return article;
+
+  const legacyBody = shadowClosest(node, LEGACY_BODY_SELECTOR);
+  if (legacyBody) return articleRootOf(legacyBody);
 
   return shadowClosest(node, 'article, .tm-article-page');
 }
@@ -168,8 +214,8 @@ function getText(post) {
 }
 
 /**
- * Images inside the article body (or the feed snippet), made absolute and
- * deduplicated.
+ * Images inside the article body (or the feed media container), made absolute
+ * and deduplicated. Avatar and userpic sources are never post media.
  *
  * @param {Element|null|undefined} post
  * @returns {Array<{ src: string, alt: string, type: 'image' }>}
@@ -177,12 +223,14 @@ function getText(post) {
 function getMedia(post) {
   const media = [];
   try {
-    const body = query(post, TEXT_SELECTOR) ?? post;
+    const scope = query(post, MEDIA_SCOPE_SELECTOR);
+    if (!scope) return media;
+
     const base = currentHref();
     const seen = new Set();
-    for (const image of shadowQueryAll(body, 'img[src]')) {
+    for (const image of shadowQueryAll(scope, 'img[src]')) {
       const src = toAbsoluteUrl(image.getAttribute('src'), base);
-      if (src === '' || seen.has(src)) continue;
+      if (src === '' || AVATAR_SOURCE.test(src) || seen.has(src)) continue;
       seen.add(src);
       media.push({ src, alt: image.getAttribute('alt') ?? '', type: 'image' });
     }
@@ -193,17 +241,27 @@ function getMedia(post) {
 }
 
 /**
+ * Mount the button in an in-post action area. Feed cards expose their footer
+ * row; article pages expose controls when present, else their last child
+ * region. A document-level footer is never used.
+ *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
  */
 function getMountPoint(post) {
   try {
-    const controls = query(post, CONTROLS_SELECTOR);
-    if (controls) return controls;
+    if (!post || post.nodeType !== 1) return null;
 
-    const footer = query(post, 'footer')
-      ?? documentOf(post)?.querySelector?.('footer');
-    return footer ?? null;
+    if (matches(post, LIST_ITEM_SELECTOR)) {
+      return query(post, FEED_FOOTER_SELECTOR)
+        ?? query(post, 'footer')
+        ?? post;
+    }
+
+    return query(post, CONTROLS_SELECTOR)
+      ?? query(post, 'footer')
+      ?? post.lastElementChild
+      ?? post;
   } catch {
     return null;
   }

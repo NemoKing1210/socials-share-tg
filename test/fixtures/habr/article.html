@@ -8,27 +8,66 @@
   </head>
   <body>
     <main id="layout" class="tm-page">
-      <article class="tm-article-page">
-        <h1 class="tm-title">Как писать адаптеры сайтов</h1>
-        <a class="tm-user-info__username" href="/ru/users/ann_dev/">ann_dev</a>
-        <div class="tm-article-body">
-          <div class="article-formatted-body article-formatted-body_version-2">
-            <p>
-              Адаптер описывает, как найти посты на конкретном сайте и какие
-              данные из них извлечь.
-            </p>
-            <p>
-              Каждый метод обязан быть устойчивым: ошибка в селекторе не должна
-              ломать всю функциональность расширения.
-            </p>
-            <img src="/img/article.png" alt="Схема адаптера" width="800" />
-          </div>
+      <div class="tm-article-presenter">
+        <div class="tm-article-presenter__body">
+          <article class="tm-article-presenter__content tm-article-presenter__content_narrow">
+            <div class="tm-article-presenter__header">
+              <div class="article-snippet full-article tm-article-presenter__snippet">
+                <div class="meta-container">
+                  <span class="tm-user-info author">
+                    <a class="tm-user-info__userpic" href="https://habr.com/ru/users/ann_dev/">
+                      <span class="tm-entity-image">
+                        <img
+                          class="tm-entity-image__pic"
+                          src="https://habrastorage.org/getpro/habr/avatars/329/fc8/9e5/329fc89e55a9132bf200ff315065f3f7.jpg"
+                          alt=""
+                          width="24"
+                          height="24"
+                        />
+                      </span>
+                    </a>
+                    <span class="tm-user-info__user tm-user-info__user_appearance-default">
+                      <a class="tm-user-info__username" href="https://habr.com/ru/users/ann_dev/">ann_dev</a>
+                    </span>
+                  </span>
+                </div>
+                <h1 class="tm-title tm-title_h1" lang="ru">
+                  <span>Как писать адаптеры сайтов</span>
+                </h1>
+                <div class="tm-data-icons tm-data-icons_space-big">
+                  <button class="bookmarks-button tm-data-icons__item" title="Добавить в закладки" type="button">
+                    В закладки
+                  </button>
+                  <div class="sharing tm-data-icons__item" title="Поделиться">
+                    <button class="sharing-button" type="button">Поделиться</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="article-body" data-gallery-root lang="ru">
+              <div id="post-content-body">
+                <div class="article-formatted-body article-formatted-body_version-2">
+                  <p>
+                    Адаптер описывает, как найти посты на конкретном сайте и какие
+                    данные из них извлечь.
+                  </p>
+                  <p>
+                    Каждый метод обязан быть устойчивым: ошибка в селекторе не должна
+                    ломать всю функциональность расширения.
+                  </p>
+                  <img src="/img/article.png" alt="Схема адаптера" width="800" />
+                </div>
+              </div>
+            </div>
+            <div class="tm-article-presenter__footer">
+              <div class="article-donation-block">
+                <button type="button">Задонатить</button>
+              </div>
+            </div>
+          </article>
         </div>
-        <div class="tm-article-controls">
-          <button type="button">Поделиться</button>
-          <button type="button">В закладки</button>
-        </div>
-      </article>
+      </div>
+      <footer class="tm-footer">Хабр</footer>
     </main>
   </body>
 </html>

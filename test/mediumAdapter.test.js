@@ -104,10 +104,14 @@ test('capture node is the article and the paywall is hidden while capturing', ()
   try {
     const post = medium.findPosts(document)[0];
     assert.equal(medium.getCaptureNode(post), post);
+
+    const paywall = post.querySelector('.paywall');
+    assert.ok(paywall, 'the fixture contains the paywall node');
     assert.ok(
-      medium.hideDuringCapture.some((selector) => selector.includes('paywall')),
-      'the paywall overlay must be hidden during capture',
+      medium.hideDuringCapture.some((selector) => paywall.matches(selector)),
+      'a hideDuringCapture selector must match the paywall fixture node',
     );
+
     assert.equal(medium.getTheme(post), 'light');
     assert.equal(medium.resolvePost(post.querySelector('h1')), post);
   } finally {

@@ -93,6 +93,26 @@ test('pin page finds the single pin and resolves its permalink', () => {
   }
 });
 
+test('pin footer is the mount point when the action bar is absent', () => {
+  const { document, cleanup } = loadFixture('pinterest/pin-footer');
+  try {
+    const posts = pinterest.findPosts(document);
+    assert.equal(posts.length, 1);
+
+    const pin = posts[0];
+    const footer = pin.querySelector('footer');
+    assert.ok(footer, 'the pin has its own footer');
+
+    const mount = pinterest.getMountPoint(pin);
+    assert.ok(mount);
+    assert.equal(mount, footer);
+    assert.ok(pin.contains(mount));
+    assert.notEqual(mount, document.querySelector('.site-footer'));
+  } finally {
+    cleanup();
+  }
+});
+
 test('pinterest methods are total on missing or hostile input', () => {
   assert.deepEqual(pinterest.findPosts(null), []);
   assert.equal(pinterest.getUrl(null), '');

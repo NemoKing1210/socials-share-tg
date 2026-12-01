@@ -41,14 +41,13 @@ test('feed snippet URL, title, author, text and capture node', () => {
   const { document, cleanup } = loadFixture('habr/list');
   try {
     const post = habr.findPosts(document)[0];
+    const body = post.querySelector('.article-formatted-body');
+    assert.ok(body, 'the snippet body container is present');
 
     assert.equal(habr.getUrl(post), 'https://habr.com/ru/post/700000/');
     assert.equal(habr.getTitle(post), 'Как писать адаптеры сайтов');
     assert.deepEqual(habr.getAuthor(post), { name: 'ann_dev', handle: '' });
-    assert.equal(
-      habr.getText(post),
-      collapse(document.querySelector('.tm-article-snippet__lead').textContent),
-    );
+    assert.equal(habr.getText(post), collapse(body.textContent));
     assert.equal(habr.getCaptureNode(post), post);
     assert.equal(habr.resolvePost(post.querySelector('.tm-title a')), post);
   } finally {
@@ -56,13 +55,55 @@ test('feed snippet URL, title, author, text and capture node', () => {
   }
 });
 
-test('article page findPosts returns the single article root', () => {
+test('feed media ignores the avatar and reads only the card media container', () => {
+  const { document, cleanup } = loadFixture('habr/list');
+  try {
+    const [avatarOnly, withLeadImage] = habr.findPosts(document);
+
+    assert.ok(
+      avatarOnly.querySelector('img[src*="/avatars/"]'),
+      'the first card carries the author avatar the adapter must ignore',
+    );
+    assert.deepEqual(habr.getMedia(avatarOnly), []);
+
+    const media = habr.getMedia(withLeadImage);
+    assert.deepEqual(
+      media.map((entry) => entry.src),
+      ['https://habrastorage.org/r/w780/getpro/habr/post_images/9a/bc/de/9abcdef0123456789.jpg'],
+    );
+    assert.ok(!media.some((entry) => /\/avatars?\//.test(entry.src)));
+  } finally {
+    cleanup();
+  }
+});
+
+test('feed mount point is a descendant of the card', () => {
+  const { document, cleanup } = loadFixture('habr/list');
+  try {
+    const posts = habr.findPosts(document);
+    assert.equal(posts.length, 2);
+
+    for (const post of posts) {
+      const mount = habr.getMountPoint(post);
+      assert.ok(mount, 'the card footer is present');
+      assert.ok(post.contains(mount));
+    }
+
+    const footer = posts[0].querySelector('.tm-articles-list__item-footer');
+    assert.equal(habr.getMountPoint(posts[0]), footer);
+    assert.notEqual(habr.getMountPoint(posts[0]), document.querySelector('.tm-footer'));
+  } finally {
+    cleanup();
+  }
+});
+
+test('article page findPosts returns the single presenter content root', () => {
   const { document, cleanup } = loadFixture('habr/article');
   try {
     const posts = habr.findPosts(document);
     assert.equal(posts.length, 1);
-    const expected = document.querySelector('.tm-article-body').closest('article');
-    assert.ok(expected, 'the fixture has an article root');
+    const expected = document.querySelector('article.tm-article-presenter__content');
+    assert.ok(expected, 'the fixture has the live article root');
     assert.equal(posts[0], expected);
   } finally {
     cleanup();
@@ -84,7 +125,11 @@ test('article page title, author, text, media and mount point', () => {
   try {
     const post = habr.findPosts(document)[0];
     const body = post.querySelector('.article-formatted-body');
-    const controls = post.querySelector('.tm-article-controls');
+    assert.ok(body, 'the live article body container is present');
+    const controls = post.querySelector(
+      '.tm-article-presenter__header .tm-data-icons',
+    );
+    assert.ok(controls, 'the in-post share/bookmark row is present');
 
     assert.equal(habr.getTitle(post), 'Как писать адаптеры сайтов');
     assert.deepEqual(habr.getAuthor(post), { name: 'ann_dev', handle: '' });
@@ -96,13 +141,32 @@ test('article page title, author, text, media and mount point', () => {
     );
 
     const mount = habr.getMountPoint(post);
-    assert.ok(mount, 'the article controls are present');
+    assert.ok(mount, 'the article actions are present');
     assert.equal(mount, controls);
     assert.ok(post.contains(mount));
+    assert.notEqual(mount, document.querySelector('.tm-footer'));
 
     assert.equal(habr.getCaptureNode(post), post);
     assert.equal(habr.getTheme(post), 'light');
     assert.ok(Array.isArray(habr.hideDuringCapture));
+  } finally {
+    cleanup();
+  }
+});
+
+test('article mount falls back to an in-post region when no action row exists', () => {
+  const { document, cleanup } = loadFixture('habr/article');
+  try {
+    const post = habr.findPosts(document)[0];
+    post
+      .querySelector('.tm-article-presenter__header .tm-data-icons')
+      ?.remove();
+
+    const mount = habr.getMountPoint(post);
+    assert.ok(mount, 'the article still has an in-post mount');
+    assert.ok(post.contains(mount));
+    assert.notEqual(mount, document.querySelector('.tm-footer'));
+    assert.equal(mount, post.lastElementChild);
   } finally {
     cleanup();
   }

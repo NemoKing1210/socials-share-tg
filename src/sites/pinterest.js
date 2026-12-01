@@ -25,6 +25,11 @@ const DEFAULT_ORIGIN = 'https://www.pinterest.com';
 const PIN_SELECTOR = '[data-test-id="pin"]';
 /** Hover action bar inside a pin card. */
 const ACTION_BAR_SELECTOR = '[data-test-id="pin-action-bar"]';
+/** The pin's own footer area when the hover bar is absent. */
+const FOOTER_SELECTOR =
+  '[data-test-id="pin-footer"], [data-test-id="pin-closeup-footer"], footer';
+/** A generic action/footer container inside the pin root. */
+const ACTION_CONTAINER_SELECTOR = '[class*="action"], [class*="footer"]';
 /** Permalink to the pin. */
 const PIN_LINK_SELECTOR = 'a[href*="/pin/"]';
 /** Ordered title sources inside a pin. */
@@ -180,13 +185,23 @@ function getMedia(post) {
 }
 
 /**
- * The pin's hover action bar, where the share button is mounted.
+ * The pin's hover action bar, where the share button is mounted. When the
+ * hover bar is absent, use the pin's own footer or action container; a
+ * document-level footer is never used.
  *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
  */
 function getMountPoint(post) {
-  return query(post, ACTION_BAR_SELECTOR);
+  if (!post) return null;
+  try {
+    return query(post, ACTION_BAR_SELECTOR)
+      ?? query(post, FOOTER_SELECTOR)
+      ?? query(post, ACTION_CONTAINER_SELECTOR)
+      ?? post;
+  } catch {
+    return null;
+  }
 }
 
 /**
