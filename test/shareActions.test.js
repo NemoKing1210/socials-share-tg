@@ -164,10 +164,11 @@ test('copyLink writes the URL and its toast action calls openShare', async () =>
     configurable: true,
   });
   const opened = [];
+  const stub = { location: { href: '' } };
   const originalOpen = env.window.open;
   env.window.open = (...args) => {
     opened.push(args);
-    return {};
+    return stub;
   };
   try {
     const result = await copyLink({ adapter: makeAdapter(), post: POST });
@@ -185,13 +186,11 @@ test('copyLink writes the URL and its toast action calls openShare', async () =>
     assert.equal(action.textContent, t('toast.openTelegram'));
 
     action.click();
-    assert.equal(opened.length, 1, 'the action ran openShare');
+    assert.deepEqual(opened, [['', '_blank']], 'the action opens a blank tab inside the gesture');
     assert.equal(
-      opened[0][0],
+      stub.location.href,
       'https://t.me/share/url?url=https%3A%2F%2Fx.com%2Fa%2Fstatus%2F1',
     );
-    assert.equal(opened[0][1], '_blank');
-    assert.equal(opened[0][2], 'noopener');
   } finally {
     env.window.open = originalOpen;
     restoreSettings();
