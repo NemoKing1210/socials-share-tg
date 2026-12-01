@@ -53,3 +53,31 @@ test('corrupted storage yields defaults', async () => {
   const { getSettings } = await import('../src/core/settings.js');
   assert.equal(getSettings().enabled, true);
 });
+
+test('a corrupt read logs a settings-load warning when logging is enabled', async () => {
+  freshStorage();
+  localStorage.setItem('sst_settings_v1', '{not json');
+  const { configureLogger, getLogEntries, Codes } =
+    await import('../src/core/logger/index.js');
+  const { getSettings } = await import('../src/core/settings.js');
+  configureLogger(true);
+
+  assert.equal(getSettings().enabled, true);
+
+  const entry = getLogEntries().find((item) => item.code === Codes.SETTINGS_LOAD);
+  assert.ok(entry, 'expected a buffered SETTINGS_LOAD entry');
+  assert.match(entry.code, /^SST-\d{4}$/);
+  assert.equal(entry.level, 'warn');
+});
+
+test('a corrupt read still yields defaults and buffers nothing when logging is disabled', async () => {
+  freshStorage();
+  localStorage.setItem('sst_settings_v1', '{not json');
+  const { configureLogger, getLogEntries } = await import('../src/core/logger/index.js');
+  const { getSettings } = await import('../src/core/settings.js');
+  configureLogger(false);
+
+  assert.doesNotThrow(() => getSettings());
+  assert.equal(getSettings().enabled, true);
+  assert.equal(getLogEntries().length, 0);
+});

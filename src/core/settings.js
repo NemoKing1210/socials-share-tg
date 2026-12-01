@@ -18,6 +18,9 @@ import {
   TOAST_MAX_DURATION_MS,
   TOAST_POSITIONS,
 } from './constants.js';
+import { Codes, createLogger } from './logger/index.js';
+
+const log = createLogger('settings');
 
 /** Longest accepted share text template. */
 const TEMPLATE_MAX_LENGTH = 500;
@@ -275,8 +278,9 @@ function readRawSettings() {
     if (storage && typeof storage.getItem === 'function') {
       return storage.getItem(SETTINGS_KEY);
     }
-  } catch {
+  } catch (error) {
     // Blocked or unavailable storage: fall back to defaults.
+    log.warn(Codes.SETTINGS_LOAD, 'reading settings failed', error);
   }
   return null;
 }
@@ -294,7 +298,8 @@ function parseStoredSettings(value) {
   try {
     const parsed = JSON.parse(value);
     return isPlainObject(parsed) ? parsed : null;
-  } catch {
+  } catch (error) {
+    log.warn(Codes.SETTINGS_LOAD, 'stored settings are not valid JSON', error);
     return null;
   }
 }
