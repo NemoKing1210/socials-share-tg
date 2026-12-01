@@ -144,6 +144,41 @@ function resolveDuration(value, fallback) {
 }
 
 /**
+ * Replace the action row's buttons with the supplied actions. Invalid entries
+ * are skipped exactly as a fresh render does, and the row is attached to the
+ * body only while it holds at least one button.
+ *
+ * @param {HTMLElement} actionRow
+ * @param {HTMLElement} body
+ * @param {Array<object>} actions
+ * @param {Function|undefined} onAction
+ */
+function renderActions(actionRow, body, actions, onAction) {
+  while (actionRow.firstChild) actionRow.removeChild(actionRow.firstChild);
+  let hasActions = false;
+  for (const action of actions) {
+    if (!action || !action.label || typeof action.onClick !== 'function') continue;
+    hasActions = true;
+    const button = el('button', ACTION_TONE_CLASSES[action.tone] ?? ACTION_TONE_CLASSES.primary, action.label);
+    button.type = 'button';
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      try {
+        action.onClick();
+      } finally {
+        if (onAction) onAction();
+      }
+    });
+    actionRow.appendChild(button);
+  }
+  if (hasActions) {
+    if (actionRow.parentNode !== body) body.appendChild(actionRow);
+  } else if (actionRow.parentNode === body) {
+    actionRow.remove();
+  }
+}
+
+/**
  * Build the toast element tree.
  *
  * @param {object} options
@@ -155,7 +190,7 @@ function resolveDuration(value, fallback) {
  * @param {Function|undefined} options.onClick
  * @param {Array<object>} options.actions
  * @param {Function|undefined} options.onAction
- * @returns {{ node: HTMLElement, titleNode: HTMLElement, messageNode: HTMLElement, bar: HTMLElement|null }}
+ * @returns {{ node: HTMLElement, titleNode: HTMLElement, messageNode: HTMLElement, body: HTMLElement, actionRow: HTMLElement, bar: HTMLElement|null }}
  */
 function buildToast(options) {
   const {
@@ -193,23 +228,7 @@ function buildToast(options) {
   body.appendChild(messageNode);
 
   const actionRow = el('div', 'sst-toast__actions');
-  let hasActions = false;
-  for (const action of actions) {
-    if (!action || !action.label || typeof action.onClick !== 'function') continue;
-    hasActions = true;
-    const button = el('button', ACTION_TONE_CLASSES[action.tone] ?? ACTION_TONE_CLASSES.primary, action.label);
-    button.type = 'button';
-    button.addEventListener('click', (event) => {
-      event.stopPropagation();
-      try {
-        action.onClick();
-      } finally {
-        if (onAction) onAction();
-      }
-    });
-    actionRow.appendChild(button);
-  }
-  if (hasActions) body.appendChild(actionRow);
+  renderActions(actionRow, body, actions, onAction);
   node.appendChild(body);
 
   const closeButton = el('button', 'sst-toast__close', '×');
@@ -226,7 +245,9 @@ function buildToast(options) {
     node.appendChild(progress);
   }
 
-  return { node, titleNode, messageNode, bar };
+  return {
+    node, titleNode, messageNode, body, actionRow, bar,
+  };
 }
 
 export function showToast(options = {}) {
@@ -243,6 +264,7 @@ export function showToast(options = {}) {
       visible.delete(key);
     } else if (existing) {
       existing.update({ title: options.title, message: options.message });
+      existing.setActions(options.actions);
       existing.touch();
       return existing.handle;
     }
@@ -259,6 +281,8 @@ export function showToast(options = {}) {
     node,
     titleNode,
     messageNode,
+    body,
+    actionRow,
     bar,
   } = buildToast({
     type,
@@ -314,6 +338,10 @@ export function showToast(options = {}) {
     arm();
   }
 
+  function setActions(nextActions) {
+    renderActions(actionRow, body, Array.isArray(nextActions) ? nextActions : [], dismiss);
+  }
+
   function dismiss() {
     if (dismissed) return;
     dismissed = true;
@@ -352,6 +380,7 @@ export function showToast(options = {}) {
       node,
       handle,
       update: handle.update,
+      setActions,
       touch,
       dismiss,
     });

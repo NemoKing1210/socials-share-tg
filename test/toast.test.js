@@ -42,6 +42,53 @@ test('a repeated key refreshes instead of stacking', () => {
   }
 });
 
+test('a same-key refresh replaces its actions', () => {
+  const { document, cleanup } = installDom();
+  const calls = [];
+  const toast = showToast({
+    title: 'First post',
+    key: 'k1',
+    duration: 0,
+    actions: [{ label: 'Open first', onClick: () => { calls.push('first'); } }],
+  });
+  try {
+    showToast({
+      title: 'Second post',
+      key: 'k1',
+      duration: 0,
+      actions: [{ label: 'Open second', onClick: () => { calls.push('second'); } }],
+    });
+    assert.equal(document.querySelectorAll('.sst-toast').length, 1);
+    const buttons = document.querySelectorAll('.sst-toast__action');
+    assert.equal(buttons.length, 1);
+    assert.equal(buttons[0].textContent, 'Open second');
+    buttons[0].click();
+    assert.deepEqual(calls, ['second']);
+  } finally {
+    toast.dismiss();
+    cleanup();
+  }
+});
+
+test('a same-key refresh with no actions removes the action row', () => {
+  const { document, cleanup } = installDom();
+  const toast = showToast({
+    title: 'With action',
+    key: 'k2',
+    duration: 0,
+    actions: [{ label: 'Open', onClick() {} }],
+  });
+  try {
+    assert.ok(document.querySelector('.sst-toast__actions'));
+    showToast({ title: 'Without action', key: 'k2', duration: 0 });
+    assert.equal(document.querySelectorAll('.sst-toast').length, 1);
+    assert.equal(document.querySelector('.sst-toast__actions'), null);
+  } finally {
+    toast.dismiss();
+    cleanup();
+  }
+});
+
 test('at most three toasts stay visible', () => {
   const { document, cleanup } = installDom();
   const handles = [];
