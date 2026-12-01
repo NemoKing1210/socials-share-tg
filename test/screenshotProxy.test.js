@@ -149,7 +149,9 @@ test('an HTTP error status rejects and is not cached', async () => {
     calls += 1;
     options.onload({
       status: 403,
-      response: new window.Blob(['<html>Forbidden</html>'], { type: 'text/html' }),
+      // Deliberately untyped: the content-type guard accepts empty types, so
+      // only the status check can reject this response.
+      response: new window.Blob(['png']),
       responseHeaders: '',
     });
   });
@@ -184,6 +186,32 @@ test('a 2xx response whose body is not an image rejects and is not cached', asyn
     await assert.rejects(fetchImageDataUrl(OTHER_URL), /proxy-failed/);
     await assert.rejects(fetchImageDataUrl(OTHER_URL), /proxy-failed/);
     assert.equal(calls, 2);
+  } finally {
+    restore();
+    cleanup();
+  }
+});
+
+test('a 2xx response whose blob has no type is accepted and cached', async () => {
+  const { window, cleanup } = installDom();
+  clearProxyCache();
+  let calls = 0;
+  const restore = setGlobal('GM_xmlhttpRequest', (options) => {
+    calls += 1;
+    // No `type` option: `blob.type` is the empty string, which the content-type
+    // guard must not treat as a non-image body.
+    options.onload({
+      status: 200,
+      response: new window.Blob(['png']),
+      responseHeaders: '',
+    });
+  });
+  try {
+    const dataUrl = await fetchImageDataUrl(PNG_URL);
+    assert.match(dataUrl, /^data:/);
+    const cached = await fetchImageDataUrl(PNG_URL);
+    assert.equal(cached, dataUrl);
+    assert.equal(calls, 1);
   } finally {
     restore();
     cleanup();
