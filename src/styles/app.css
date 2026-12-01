@@ -5,3 +5,230 @@
  * busy-hide rule, added with the capture feature.
  */
 .sst-ui {}
+
+/* --- Toasts ------------------------------------------------------------ */
+
+.sst-toasts {
+  position: fixed;
+  z-index: var(--sst-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(360px, calc(100vw - 24px));
+  font-family: var(--sst-font);
+  pointer-events: none;
+}
+
+.sst-toasts--bottom-right {
+  right: 12px;
+  bottom: 12px;
+  align-items: flex-end;
+}
+
+.sst-toasts--bottom-left {
+  left: 12px;
+  bottom: 12px;
+  align-items: flex-start;
+}
+
+.sst-toasts--top-right {
+  right: 12px;
+  top: 12px;
+  align-items: flex-end;
+}
+
+.sst-toasts--top-left {
+  left: 12px;
+  top: 12px;
+  align-items: flex-start;
+}
+
+.sst-toast {
+  --sst-toast-accent: var(--sst-brand);
+  position: relative;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  overflow: hidden;
+  color: var(--sst-text);
+  background: var(--sst-surface);
+  border: 1px solid var(--sst-border);
+  border-radius: var(--sst-radius);
+  box-shadow: var(--sst-shadow);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: auto;
+  animation: sst-toast-in .18s ease-out;
+}
+
+.sst-toast--clickable {
+  cursor: pointer;
+}
+
+.sst-toast--info {
+  --sst-toast-accent: var(--sst-brand);
+}
+
+.sst-toast--success {
+  --sst-toast-accent: var(--sst-success);
+}
+
+.sst-toast--warning {
+  --sst-toast-accent: var(--sst-warning);
+}
+
+.sst-toast--error {
+  --sst-toast-accent: var(--sst-danger);
+}
+
+.sst-toast__icon {
+  flex: none;
+  color: var(--sst-toast-accent);
+}
+
+.sst-toast__icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.sst-toast__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sst-toast__title {
+  font-weight: 600;
+}
+
+.sst-toast__message {
+  margin-top: 2px;
+  color: var(--sst-text-muted);
+}
+
+.sst-toast__message[hidden] {
+  display: none;
+}
+
+.sst-toast__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sst-toast__action {
+  padding: 4px 10px;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sst-toast__action--primary {
+  color: #fff;
+  background: var(--sst-brand);
+  border-color: var(--sst-brand);
+}
+
+.sst-toast__action--primary:hover {
+  background: var(--sst-brand-strong);
+  border-color: var(--sst-brand-strong);
+}
+
+.sst-toast__action--ghost {
+  color: var(--sst-text);
+  background: transparent;
+  border-color: var(--sst-border);
+}
+
+.sst-toast__action--ghost:hover {
+  background: var(--sst-surface-raised);
+}
+
+.sst-toast__action--danger {
+  color: #fff;
+  background: var(--sst-danger);
+  border-color: var(--sst-danger);
+}
+
+.sst-toast__action--danger:hover {
+  filter: brightness(.94);
+}
+
+.sst-toast__close {
+  flex: none;
+  align-self: flex-start;
+  padding: 0 2px;
+  color: var(--sst-text-muted);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sst-toast__close:hover {
+  color: var(--sst-text);
+  background: var(--sst-surface-raised);
+}
+
+.sst-toast__progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--sst-border);
+}
+
+.sst-toast__progress > span {
+  display: block;
+  height: 100%;
+  background: var(--sst-toast-accent);
+  transform-origin: left center;
+  animation: sst-toast-progress linear forwards;
+}
+
+.sst-toast:hover .sst-toast__progress > span {
+  animation-play-state: paused;
+}
+
+@keyframes sst-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sst-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sst-toast {
+    animation: none;
+  }
+
+  .sst-toast__progress > span {
+    animation: none;
+  }
+}
