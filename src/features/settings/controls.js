@@ -18,8 +18,11 @@ const TONE_CLASSES = {
 };
 
 /**
- * Give a control an id and connect the label to it. Buttons are not handled
- * natively by `for`, so a label click is forwarded to them explicitly.
+ * Give a control an id and connect the label to it. Buttons are labelable
+ * elements, so `for` both names them for assistive technology and forwards a
+ * label click natively; that is why no manual forwarding is attached once the
+ * association exists. If a host ignores `for` for a button the label would be
+ * inert, so the click is forwarded manually as a fallback.
  *
  * @param {HTMLLabelElement} label
  * @param {HTMLElement} control
@@ -27,16 +30,15 @@ const TONE_CLASSES = {
 function associateLabel(label, control) {
   if (!control || typeof control !== 'object') return;
   if (!control.id) control.id = `sst-control-${++controlSeq}`;
-  if (control.tagName === 'BUTTON') {
-    label.addEventListener('click', (event) => {
-      if (event.target === control || (typeof control.contains === 'function'
-        && control.contains(event.target))) return;
-      event.preventDefault();
-      control.click();
-    });
-    return;
-  }
   label.htmlFor = control.id;
+  if (control.tagName !== 'BUTTON' || label.htmlFor) return;
+  // Fallback for a host that does not forward label activation itself.
+  label.addEventListener('click', (event) => {
+    if (event.target === control || (typeof control.contains === 'function'
+      && control.contains(event.target))) return;
+    event.preventDefault();
+    control.click();
+  });
 }
 
 /**

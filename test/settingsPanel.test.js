@@ -69,6 +69,53 @@ function keydown(document, window, key) {
   document.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
 }
 
+/** Mirrors the panel's own focusable selector. */
+const FOCUSABLE_SELECTOR = [
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  'a[href]',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
+function focusablesIn(container) {
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
+    .filter((node) => !node.closest('[hidden]'));
+}
+
+function pressTab(document, window, shiftKey = false) {
+  document.dispatchEvent(new window.KeyboardEvent('keydown', {
+    key: 'Tab',
+    shiftKey,
+    bubbles: true,
+    cancelable: true,
+  }));
+}
+
+/** A pointer press/release on `target`, as a browser would dispatch it. */
+function pointerClick(window, target) {
+  target.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+  target.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+}
+
+function registerFocusPage() {
+  registerPage({
+    id: 'focus-traptest',
+    group: 'Main',
+    labelKey: 'tab.general',
+    descKey: 'tab.general.desc',
+    render: (body) => {
+      body.appendChild(createSwitchRow({ label: 'First toggle', onChange() {} }));
+      body.appendChild(createSwitchRow({ label: 'Second toggle', onChange() {} }));
+      body.appendChild(createRow({
+        label: 'Name',
+        control: createTextInput({ label: 'Name', onChange() {} }),
+      }));
+    },
+  });
+}
+
 function footerButton(document, text) {
   return Array.from(document.querySelectorAll('.sst-panel__footer button'))
     .find((button) => button.textContent.trim() === text);
@@ -261,6 +308,123 @@ test('Cancel and Escape discard the draft and leave settings untouched', () => {
   }
 });
 
+test('Tab and Shift+Tab wrap focus inside the panel dialog', () => {
+  setup();
+  try {
+    registerFocusPage();
+    openSettingsPanel('focus-traptest');
+
+    const overlay = document.querySelector('.sst-panel');
+    const dialog = document.querySelector('.sst-panel__dialog');
+    const items = focusablesIn(overlay);
+    assert.ok(items.length > 2, 'the panel has several focusable controls');
+    const first = items[0];
+    const last = items[items.length - 1];
+
+    last.focus();
+    assert.equal(document.activeElement, last);
+    pressTab(document, env.window);
+    assert.equal(document.activeElement, first, 'Tab from the last wraps to the first');
+    assert.ok(dialog.contains(document.activeElement));
+
+    first.focus();
+    assert.equal(document.activeElement, first);
+    pressTab(document, env.window, true);
+    assert.equal(document.activeElement, last, 'Shift+Tab from the first wraps to the last');
+    assert.ok(dialog.contains(document.activeElement));
+  } finally {
+    teardown();
+  }
+});
+
+test('Tab from the focused overlay lands on the first control inside the dialog', () => {
+  setup();
+  try {
+    registerFocusPage();
+    openSettingsPanel('focus-traptest');
+
+    const overlay = document.querySelector('.sst-panel');
+    const dialog = document.querySelector('.sst-panel__dialog');
+    const items = focusablesIn(overlay);
+    const first = items[0];
+    const last = items[items.length - 1];
+
+    // The c0f59d1 edge: the overlay itself holds focus after opening.
+    overlay.focus();
+    assert.equal(document.activeElement, overlay);
+    pressTab(document, env.window);
+    assert.notEqual(document.activeElement, overlay);
+    assert.equal(document.activeElement, first);
+    assert.ok(dialog.contains(document.activeElement), 'focus moves inside the dialog');
+
+    overlay.focus();
+    assert.equal(document.activeElement, overlay);
+    pressTab(document, env.window, true);
+    assert.equal(document.activeElement, last);
+    assert.ok(dialog.contains(document.activeElement), 'focus stays inside the dialog');
+  } finally {
+    teardown();
+  }
+});
+
+test('keyboard focus never leaves the dialog across a full forward and backward cycle', () => {
+  setup();
+  try {
+    registerFocusPage();
+    openSettingsPanel('focus-traptest');
+
+    const overlay = document.querySelector('.sst-panel');
+    const dialog = document.querySelector('.sst-panel__dialog');
+    const items = focusablesIn(overlay);
+    const count = items.length;
+    assert.ok(count > 2);
+
+    items[0].focus();
+    for (let step = 0; step < count; step += 1) {
+      assert.ok(dialog.contains(document.activeElement), `forward step ${step}`);
+      pressTab(document, env.window);
+    }
+    assert.equal(document.activeElement, items[0], 'a forward cycle returns to the first');
+    assert.ok(dialog.contains(document.activeElement));
+
+    for (let step = 0; step < count; step += 1) {
+      assert.ok(dialog.contains(document.activeElement), `backward step ${step}`);
+      pressTab(document, env.window, true);
+    }
+    assert.equal(document.activeElement, items[0], 'a backward cycle returns to the first');
+    assert.ok(dialog.contains(document.activeElement));
+  } finally {
+    teardown();
+  }
+});
+
+test('a pointer interaction outside the dialog closes the panel and releases scroll lock', () => {
+  setup();
+  try {
+    registerFocusPage();
+    openSettingsPanel('focus-traptest');
+
+    const overlay = document.querySelector('.sst-panel');
+    const dialog = document.querySelector('.sst-panel__dialog');
+    assert.ok(overlay);
+    assert.equal(document.documentElement.classList.contains('sst-modal-open'), true);
+
+    // A press/release inside the dialog must not dismiss the panel.
+    pointerClick(env.window, dialog);
+    assert.equal(isSettingsPanelOpen(), true);
+    assert.equal(document.documentElement.classList.contains('sst-modal-open'), true);
+
+    // A press/release on the overlay (outside the dialog) does.
+    pointerClick(env.window, overlay);
+    assert.equal(isSettingsPanelOpen(), false);
+    assert.equal(document.querySelector('.sst-panel'), null);
+    assert.equal(document.documentElement.classList.contains('sst-modal-open'), false,
+      'closing releases the page scroll lock');
+  } finally {
+    teardown();
+  }
+});
+
 test('search filters rows and shows the empty state when nothing matches', () => {
   setup();
   try {
@@ -407,6 +571,39 @@ test('createSwitchRow toggles aria-checked and reports booleans', () => {
     assert.equal(toggle.getAttribute('aria-checked'), 'false');
     assert.deepEqual(changes, [false, true, false]);
     assert.ok(row.querySelector('.sst-hint'));
+  } finally {
+    teardown();
+  }
+});
+
+test('createSwitchRow gives the switch an accessible name through its label', () => {
+  setup();
+  try {
+    const changes = [];
+    const row = createSwitchRow({
+      checked: false,
+      label: 'Enable sharing',
+      hint: 'Hint text',
+      onChange: (value) => changes.push(value),
+    });
+    document.body.appendChild(row);
+
+    const toggle = row.querySelector('.sst-switch');
+    const label = row.querySelector('label');
+    assert.ok(toggle.id, 'the switch gets an id');
+    assert.match(toggle.id, /^sst-/);
+
+    // A `<label for>` matching the switch id names it for assistive tech.
+    assert.equal(label.getAttribute('for'), toggle.id);
+    const associated = document.querySelector(`label[for="${toggle.id}"]`);
+    assert.ok(associated, 'the label resolves to the switch');
+    assert.match(associated.textContent, /Enable sharing/);
+
+    // Clicking the row text toggles exactly once (no double activation from
+    // the associated label plus a manual forwarding listener).
+    row.querySelector('.sst-row__title').click();
+    assert.equal(toggle.getAttribute('aria-checked'), 'true');
+    assert.deepEqual(changes, [true]);
   } finally {
     teardown();
   }

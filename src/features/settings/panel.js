@@ -407,17 +407,20 @@ function handleKeyDown(current, event) {
   const active = document.activeElement;
   // The overlay itself is focusable (`tabindex="-1"`) but is not part of the
   // cycle, so it counts as "outside" and Tab always lands on a real control.
-  const inside = active && active !== current.overlay && current.overlay.contains(active);
+  const index = focusable.indexOf(active);
 
-  if (event.shiftKey) {
-    if (!inside || active === first) {
-      event.preventDefault();
-      last.focus();
-    }
-  } else if (!inside || active === last) {
-    event.preventDefault();
-    first.focus();
+  // Move focus explicitly instead of relying on the host's native tab order:
+  // the cycle then wraps in both directions and can never leave the dialog.
+  event.preventDefault();
+  let next;
+  if (index === -1) {
+    next = event.shiftKey ? last : first;
+  } else if (event.shiftKey) {
+    next = focusable[(index - 1 + focusable.length) % focusable.length];
+  } else {
+    next = focusable[(index + 1) % focusable.length];
   }
+  next.focus();
 }
 
 /** Save the draft, broadcast the change and close. */
