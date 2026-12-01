@@ -51,6 +51,15 @@ test('getText strips the trailing See more / Ещё control', () => {
   assert.equal(facebook.getText(posts()[1]), 'Привет, друзья!');
 });
 
+test('getText fallback skips the author header when data-ad-preview is absent', () => {
+  const article = posts()[1];
+  assert.equal(article.querySelector('[data-ad-preview="message"]'), null);
+  assert.ok(article.querySelector('header [dir="auto"]'), 'fixture must carry an author dir="auto"');
+  const text = facebook.getText(article);
+  assert.equal(text, 'Привет, друзья!');
+  assert.ok(!text.includes('Иван Петров'));
+});
+
 test('getAuthor reads the profile link name', () => {
   assert.deepEqual(facebook.getAuthor(posts()[0]), { name: 'Ann Dev', handle: '' });
   assert.deepEqual(facebook.getAuthor(posts()[1]), { name: 'Иван Петров', handle: '' });

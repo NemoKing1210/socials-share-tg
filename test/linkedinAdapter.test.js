@@ -91,12 +91,23 @@ test('the permalink fixture exposes the see-more button and text', () => {
   const post = loadFixture('linkedin/post');
   try {
     const posts = linkedin.findPosts(post.document);
-    assert.equal(posts.length, 1);
+    assert.equal(posts.length, 2);
     assert.ok(posts[0].querySelector('.feed-shared-inline-show-more-text__button'));
-    assert.equal(
-      linkedin.getText(posts[0]),
-      'A permalink post body that keeps going for a while.',
-    );
+    assert.ok(posts[1].querySelector('.feed-shared-inline-show-more-text__button'));
+
+    // The text component is preferred over its description wrapper, so the
+    // wrapper's button label never leaks into the shared text.
+    const withTextComponent = linkedin.getText(posts[0]);
+    assert.equal(withTextComponent, 'A permalink post body that keeps going for a while.');
+    assert.ok(withTextComponent.includes('A permalink post body'));
+    assert.ok(!withTextComponent.includes('see more'));
+
+    // Older markup exposes only the wrapper: the button inside it is stripped.
+    const descriptionOnly = linkedin.getText(posts[1]);
+    assert.equal(descriptionOnly, 'A description-only body without a text component.');
+    assert.ok(descriptionOnly.includes('A description-only body'));
+    assert.ok(!descriptionOnly.includes('see more'));
+
     assert.deepEqual(linkedin.getMedia(posts[0]), [
       { src: 'https://media.example/permalink.jpg', alt: 'Permalink image', type: 'image' },
     ]);

@@ -16,7 +16,9 @@
             <span class="update-components-actor__name" aria-hidden="true">Ann Dev</span>
           </a>
         </div>
-        <div class="feed-shared-inline-show-more-text">
+        <!-- Real markup nests the see-more control inside the description
+             wrapper, so the wrapper's text must not be read verbatim. -->
+        <div class="feed-shared-update-v2__description">
           <div class="update-components-text">
             A permalink post body that keeps going for a while.
           </div>
@@ -30,6 +32,24 @@
         <div class="social-details-social-actions">
           <button type="button" aria-label="Like">Like</button>
           <button type="button" aria-label="Comment">Comment</button>
+          <button type="button" aria-label="Share">Share</button>
+        </div>
+      </div>
+
+      <div
+        data-urn="urn:li:activity:7000000000000000002"
+        class="feed-shared-update-v2"
+      >
+        <!-- Older markup has no text component: the description wrapper is
+             read directly and the button inside it must be stripped. -->
+        <div class="feed-shared-update-v2__description">
+          A description-only body without a text component.
+          <button type="button" class="feed-shared-inline-show-more-text__button">
+            see more
+          </button>
+        </div>
+        <div class="social-details-social-actions">
+          <button type="button" aria-label="Like">Like</button>
           <button type="button" aria-label="Share">Share</button>
         </div>
       </div>

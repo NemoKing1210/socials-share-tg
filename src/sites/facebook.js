@@ -31,6 +31,9 @@ const URL_SELECTOR = 'a[href*="/posts/"], a[href*="story_fbid"]';
 const TEXT_SELECTOR = '[data-ad-preview="message"]';
 /** Body fallback on posts that omit the preview attribute. */
 const TEXT_FALLBACK_SELECTOR = '[dir="auto"]';
+/** Containers that carry author/header chrome instead of the post copy. */
+const AUTHOR_REGION_SELECTOR =
+  'header, [role="heading"], h1, h2, h3, h4, h5, h6, a[href^="/"][role="link"], [data-ad-rendering-role="profile_name"]';
 /** Author name, from the profile link. */
 const AUTHOR_SELECTOR =
   'a[role="link"] strong, a[href^="/"][role="link"] span, h3 a';
@@ -135,12 +138,75 @@ function getAuthor(post) {
 }
 
 /**
+ * Whether `node` holds a non-blank text node of its own (not only descendants).
+ *
+ * @param {Element|null|undefined} node
+ * @returns {boolean}
+ */
+function hasDirectText(node) {
+  try {
+    for (const child of node?.childNodes ?? []) {
+      if (
+        child &&
+        child.nodeType === 3 &&
+        typeof child.nodeValue === 'string' &&
+        child.nodeValue.trim() !== ''
+      ) {
+        return true;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * Whether `node` belongs to the author/header chrome rather than the message.
+ *
+ * @param {Element|null|undefined} node
+ * @param {Element|null|undefined} post
+ * @returns {boolean}
+ */
+function isAuthorChrome(node, post) {
+  try {
+    if (!node || typeof node.closest !== 'function') return false;
+    const region = node.closest(AUTHOR_REGION_SELECTOR);
+    return Boolean(region && (!post || post.contains(region)));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Best body fallback: the longest `[dir="auto"]` node carrying its own text
+ * outside the author/header chrome. Facebook puts `dir="auto"` on the author
+ * name too, and the header precedes the message.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {Element|null}
+ */
+function fallbackNode(post) {
+  let best = null;
+  let bestLength = 0;
+  for (const candidate of shadowQueryAll(post, TEXT_FALLBACK_SELECTOR)) {
+    if (isAuthorChrome(candidate, post) || !hasDirectText(candidate)) continue;
+    const length = textOf(candidate).length;
+    if (length > bestLength) {
+      best = candidate;
+      bestLength = length;
+    }
+  }
+  return best;
+}
+
+/**
  * @param {Element|null|undefined} post
  * @returns {string}
  */
 function getText(post) {
   try {
-    const node = first(post, TEXT_SELECTOR) ?? first(post, TEXT_FALLBACK_SELECTOR);
+    const node = first(post, TEXT_SELECTOR) ?? fallbackNode(post);
     return textOf(node).replace(SEE_MORE_SUFFIX, '').trim();
   } catch {
     return '';

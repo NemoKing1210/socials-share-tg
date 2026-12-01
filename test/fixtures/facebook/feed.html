@@ -31,11 +31,13 @@
         <div role="article">
           <header>
             <h3>
-              <a href="/ivan.petrov" role="link"><strong>Иван Петров</strong></a>
+              <a href="/ivan.petrov" role="link" dir="auto"><strong>Иван Петров</strong></a>
             </h3>
             <a href="/ivan.petrov/posts/456">3 h</a>
           </header>
-          <div data-ad-preview="message" dir="auto">
+          <!-- No data-ad-preview: the body must be found without picking up
+               the earlier dir="auto" author name in the header. -->
+          <div dir="auto">
             Привет, друзья! <span role="button">Ещё</span>
           </div>
           <div class="actions">

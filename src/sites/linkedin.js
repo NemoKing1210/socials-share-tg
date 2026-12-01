@@ -26,8 +26,15 @@ const URN_PATTERN = /urn:li:activity:[A-Za-z0-9:_-]+/;
 const PERMALINK_BASE = 'https://www.linkedin.com/feed/update/';
 /** Fallback permalink link on older/partial markup. */
 const PERMALINK_SELECTOR = 'a[href*="/feed/update/"]';
-/** Post body, in modern and older markup. */
-const TEXT_SELECTORS = '.feed-shared-update-v2__description, .update-components-text';
+/**
+ * Post body, in modern and older markup. The text component is queried first
+ * because the description wrapper can also hold the "see more" control.
+ */
+const TEXT_SELECTOR = '.update-components-text';
+/** Older markup that exposes only the description wrapper. */
+const TEXT_FALLBACK_SELECTOR = '.feed-shared-update-v2__description';
+/** The "see more" control rendered inside the description wrapper. */
+const SEE_MORE_BUTTON_SELECTOR = '.feed-shared-inline-show-more-text__button';
 /** Actor name, with the accessible variant as a fallback. */
 const AUTHOR_SELECTORS =
   '.update-components-actor__name, .update-components-actor__title span[aria-hidden="true"]';
@@ -132,7 +139,25 @@ function getAuthor(post) {
  */
 function getText(post) {
   try {
-    return textOf(first(post, TEXT_SELECTORS));
+    const node = first(post, TEXT_SELECTOR) ?? first(post, TEXT_FALLBACK_SELECTOR);
+    if (!node) return '';
+
+    // The control sits inside the wrapper the text is read from, so drop it
+    // from a copy; its label must never reach the shared text.
+    try {
+      if (typeof node.cloneNode === 'function') {
+        const copy = node.cloneNode(true);
+        if (copy && typeof copy.querySelectorAll === 'function') {
+          for (const button of copy.querySelectorAll(SEE_MORE_BUTTON_SELECTOR)) {
+            if (button && typeof button.remove === 'function') button.remove();
+          }
+        }
+        return textOf(copy);
+      }
+    } catch {
+      /* fall back to the live node below */
+    }
+    return textOf(node);
   } catch {
     return '';
   }
