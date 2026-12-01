@@ -37,6 +37,9 @@ test('fetchImageDataUrl resolves a data URL from the proxied blob', async () => 
     const dataUrl = await fetchImageDataUrl(PNG_URL);
     assert.match(dataUrl, /^data:image\/png;base64,/);
     assert.equal(calls, 1);
+    const cached = await fetchImageDataUrl(PNG_URL);
+    assert.equal(cached, dataUrl);
+    assert.equal(calls, 1);
   } finally {
     restore();
     cleanup();
@@ -131,6 +134,55 @@ test('a failed request rejects and is not cached', async () => {
     await assert.rejects(fetchImageDataUrl(OTHER_URL), /proxy-failed/);
     mode = 'ok';
     await assert.doesNotReject(fetchImageDataUrl(OTHER_URL));
+    assert.equal(calls, 2);
+  } finally {
+    restore();
+    cleanup();
+  }
+});
+
+test('an HTTP error status rejects and is not cached', async () => {
+  const { window, cleanup } = installDom();
+  clearProxyCache();
+  let calls = 0;
+  const restore = setGlobal('GM_xmlhttpRequest', (options) => {
+    calls += 1;
+    options.onload({
+      status: 403,
+      response: new window.Blob(['<html>Forbidden</html>'], { type: 'text/html' }),
+      responseHeaders: '',
+    });
+  });
+  try {
+    await assert.rejects(fetchImageDataUrl(OTHER_URL), (error) => {
+      assert.equal(error.code, 'proxy-failed');
+      return true;
+    });
+    // Nothing was cached and the in-flight entry was cleared, so a second call
+    // reaches the transport again.
+    await assert.rejects(fetchImageDataUrl(OTHER_URL), /proxy-failed/);
+    assert.equal(calls, 2);
+  } finally {
+    restore();
+    cleanup();
+  }
+});
+
+test('a 2xx response whose body is not an image rejects and is not cached', async () => {
+  const { window, cleanup } = installDom();
+  clearProxyCache();
+  let calls = 0;
+  const restore = setGlobal('GM_xmlhttpRequest', (options) => {
+    calls += 1;
+    options.onload({
+      status: 200,
+      response: new window.Blob(['<html>soft 404</html>'], { type: 'text/html' }),
+      responseHeaders: '',
+    });
+  });
+  try {
+    await assert.rejects(fetchImageDataUrl(OTHER_URL), /proxy-failed/);
+    await assert.rejects(fetchImageDataUrl(OTHER_URL), /proxy-failed/);
     assert.equal(calls, 2);
   } finally {
     restore();

@@ -26,25 +26,37 @@ function currentHref() {
   }
 }
 
+/** Build the rejection every proxy failure uses, tagged with a stable code. */
+function proxyFailed() {
+  return Object.assign(new Error('proxy-failed'), { code: 'proxy-failed' });
+}
+
 /**
  * Fetch one image and encode it as a data URL. The URL's query string is
  * stripped before it reaches the log, so tokens never leak into diagnostics.
+ *
+ * A non-2xx status is a failure: the transport hands back error bodies (for
+ * example an HTML 403 page) as a blob, and those must never be encoded or
+ * cached as if they were the image.
  *
  * @param {string} url
  * @returns {Promise<string>}
  */
 async function load(url) {
   try {
-    const { response } = await request({
+    const { response, status } = await request({
       url,
       responseType: 'blob',
       timeout: PROXY_TIMEOUT_MS,
       referrer: currentHref(),
     });
+    if (!(status >= 200 && status < 300)) throw proxyFailed();
+    const type = response && typeof response.type === 'string' ? response.type : '';
+    if (type && !/^image\//i.test(type)) throw proxyFailed();
     return await blobToDataUrl(response);
-  } catch {
+  } catch (error) {
     logger.error(Codes.CAPTURE_PROXY, 'Image proxy failed', { url: url.split('?')[0] });
-    throw new Error('proxy-failed');
+    throw error && error.code === 'proxy-failed' ? error : proxyFailed();
   }
 }
 
