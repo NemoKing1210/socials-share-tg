@@ -90,6 +90,35 @@ function showBlocked(link, target) {
 }
 
 /**
+ * Open `link` in a new tab, detecting popup blocking with the two-step that
+ * `noopener` allows: synchronously open a blank tab inside the click gesture,
+ * then navigate it. `window.open(link, '_blank', 'noopener')` cannot be used
+ * for detection because the spec requires it to return `null` even when the
+ * tab opens, so a truthy return says nothing.
+ *
+ * The returned window is a real navigation target here (not a nulled
+ * `noopener` handle), so clearing `opener` is required to keep the target
+ * isolated. A proxy that refuses that assignment must not turn a successful
+ * open into a failure, hence the inner try/catch. Assigning the location is
+ * the actual navigation: if it throws, the caller treats the open as failed.
+ *
+ * @param {Window|object} win
+ * @param {string} link
+ * @returns {boolean} whether a blank tab was opened
+ */
+function openInNewTab(win, link) {
+  const opened = win.open('', '_blank');
+  if (!opened) return false;
+  try {
+    opened.opener = null;
+  } catch {
+    /* some proxies refuse the opener assignment */
+  }
+  opened.location.href = link;
+  return true;
+}
+
+/**
  * Repeat the navigation without re-validating (the link was already built by
  * `buildShareUrl`). Failures are swallowed: the toast stays on screen.
  *
@@ -104,7 +133,7 @@ function retryOpen(link, target) {
       if (win.location) win.location.href = link;
       return;
     }
-    if (typeof win.open === 'function') win.open(link, '_blank', 'noopener');
+    if (typeof win.open === 'function') openInNewTab(win, link);
   } catch {
     /* the retry is best-effort */
   }
@@ -113,10 +142,10 @@ function retryOpen(link, target) {
 /**
  * Open a Telegram share link.
  *
- * `web` uses `window.open(link, '_blank', 'noopener')`; a blocked popup or a
- * thrown error shows a sticky toast with an "Open Telegram" retry action and
- * returns `false`. `desktop` assigns `location.href` so the custom scheme does
- * not need a popup. Never throws.
+ * `web` opens a blank tab and navigates it (see `openInNewTab`); a blocked
+ * popup or a thrown error shows a sticky toast with an "Open Telegram" retry
+ * action and returns `false`. `desktop` assigns `location.href` so the custom
+ * scheme does not need a popup. Never throws.
  *
  * @param {object} [options]
  * @param {'web'|'desktop'} [options.target]
@@ -152,8 +181,7 @@ export function openShare(options = {}) {
 
   try {
     if (typeof win.open !== 'function') throw new Error('no-window-open');
-    const opened = win.open(link, '_blank', 'noopener');
-    if (opened) return true;
+    if (openInNewTab(win, link)) return true;
     showBlocked(link, mode);
     return false;
   } catch {

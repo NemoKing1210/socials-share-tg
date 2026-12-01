@@ -36,24 +36,47 @@ test('oversized text is capped before encoding', () => {
 
 // --- openShare: web ------------------------------------------------------
 
-test('openShare uses window.open with noopener and reports success without a toast', () => {
+test('openShare opens a blank tab, navigates it, and reports success without a toast', () => {
   const env = installDom();
   const calls = [];
+  const stub = { opener: 'https://example.com/', location: { href: '' } };
   const originalOpen = env.window.open;
   env.window.open = (...args) => {
     calls.push(args);
-    return {};
+    return stub;
   };
   try {
     assert.equal(
       openShare({ target: 'web', url: 'https://x.com/s/1', text: 'a b&c' }),
       true,
     );
-    assert.deepEqual(calls, [[
+    assert.deepEqual(calls, [['', '_blank']], 'the blank tab opens inside the gesture');
+    assert.equal(stub.opener, null, 'the opened tab is isolated from this window');
+    assert.equal(
+      stub.location.href,
       'https://t.me/share/url?url=https%3A%2F%2Fx.com%2Fs%2F1&text=a+b%26c',
-      '_blank',
-      'noopener',
-    ]]);
+    );
+    assert.equal(env.document.querySelector('.sst-toast'), null);
+  } finally {
+    env.window.open = originalOpen;
+    env.cleanup();
+  }
+});
+
+test('an opener assignment that throws does not turn a successful open into a failure', () => {
+  const env = installDom();
+  const stub = { location: { href: '' } };
+  Object.defineProperty(stub, 'opener', {
+    configurable: true,
+    set() {
+      throw new Error('proxy refuses opener');
+    },
+  });
+  const originalOpen = env.window.open;
+  env.window.open = () => stub;
+  try {
+    assert.equal(openShare({ target: 'web', url: 'https://x.com/s/1' }), true);
+    assert.equal(stub.location.href, 'https://t.me/share/url?url=https%3A%2F%2Fx.com%2Fs%2F1');
     assert.equal(env.document.querySelector('.sst-toast'), null);
   } finally {
     env.window.open = originalOpen;
@@ -73,15 +96,15 @@ test('a blocked popup yields false and a sticky toast with an Open Telegram acti
     assert.equal(openShare({ target: 'web', url: 'https://x.com/s/1' }), false);
     const toast = env.document.querySelector('.sst-toast');
     assert.ok(toast, 'a toast is shown');
+    assert.ok(toast.classList.contains('sst-toast--warning'), 'the toast is a warning');
+    assert.equal(toast.querySelector('.sst-toast__progress'), null, 'duration 0 keeps it sticky');
     assert.match(toast.textContent, new RegExp(t('toast.shareBlocked').slice(0, 12)));
     const action = toast.querySelector('.sst-toast__action');
     assert.ok(action, 'the toast carries an action');
     assert.equal(action.textContent, t('toast.openTelegram'));
     action.click();
     assert.equal(calls.length, 2, 'the action retries window.open');
-    assert.equal(calls[1][0], 'https://t.me/share/url?url=https%3A%2F%2Fx.com%2Fs%2F1');
-    assert.equal(calls[1][1], '_blank');
-    assert.equal(calls[1][2], 'noopener');
+    assert.deepEqual(calls[1], ['', '_blank'], 'the retry opens a blank tab too');
   } finally {
     env.window.open = originalOpen;
     env.cleanup();
