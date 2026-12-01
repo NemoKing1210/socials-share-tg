@@ -1,0 +1,134 @@
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+
+// Importing the adapter module is what production does; it must register the
+// YouTube adapter as a side effect.
+import '../src/sites/youtube.js';
+import { getSiteById, resolveSite } from '../src/sites/index.js';
+import { loadFixture } from './helpers/fixtures.js';
+
+const watchPage = loadFixture('youtube/watch');
+after(() => watchPage.cleanup());
+
+const youtube = getSiteById('youtube');
+
+/**
+ * Run `fn` against a freshly loaded fixture and clean the globals up after.
+ *
+ * @param {string} name fixture path under test/fixtures/
+ * @param {(page: { document: Document }) => void} fn
+ */
+function withFixture(name, fn) {
+  const page = loadFixture(name);
+  try {
+    fn(page);
+  } finally {
+    page.cleanup();
+  }
+}
+
+test('registers the YouTube adapter', () => {
+  assert.ok(youtube, 'src/sites/youtube.js must register the adapter');
+  assert.equal(youtube.id, 'youtube');
+  assert.equal(youtube.name, 'YouTube');
+  assert.deepEqual(youtube.hosts, ['youtube.com']);
+  assert.equal(youtube.containerSelector, 'ytd-watch-flexy, #content, main');
+});
+
+test('resolves youtube.com and its subdomains', () => {
+  for (const hostname of ['youtube.com', 'www.youtube.com', 'm.youtube.com']) {
+    assert.equal(resolveSite({ hostname })?.id, 'youtube', hostname);
+  }
+});
+
+test('watch: findPosts returns the watch container', () => {
+  const posts = youtube.findPosts(watchPage.document);
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].tagName, 'YTD-WATCH-FLEXY');
+  assert.equal(posts[0], watchPage.document.querySelector('ytd-watch-flexy'));
+});
+
+test('watch: getUrl returns the canonical URL', () => {
+  const post = youtube.findPosts(watchPage.document)[0];
+  assert.equal(youtube.getUrl(post), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+});
+
+test('watch: getUrl falls back to the page URL with the query dropped', () => {
+  withFixture('youtube/watch', ({ document }) => {
+    document.querySelector('link[rel="canonical"]').remove();
+    const post = youtube.findPosts(document)[0];
+    assert.equal(youtube.getUrl(post), 'https://www.youtube.com/watch');
+  });
+});
+
+test('watch: title, author and text', () => {
+  const post = youtube.findPosts(watchPage.document)[0];
+  assert.equal(youtube.getTitle(post), 'Never Gonna Give You Up');
+  assert.deepEqual(youtube.getAuthor(post), { name: 'Rick Astley', handle: 'RickAstley' });
+  assert.equal(youtube.getText(post), 'Never Gonna Give You Up');
+});
+
+test('watch: getMedia returns the player poster as an image entry', () => {
+  const post = youtube.findPosts(watchPage.document)[0];
+  assert.deepEqual(youtube.getMedia(post), [
+    {
+      src: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
+      alt: '',
+      type: 'image',
+    },
+  ]);
+});
+
+test('watch: mount point sits in #actions and the capture node is the container', () => {
+  const post = youtube.findPosts(watchPage.document)[0];
+  const actions = watchPage.document.querySelector('#actions');
+  const mount = youtube.getMountPoint(post);
+  assert.ok(mount, 'a mount point is required');
+  assert.ok(actions.contains(mount), 'the mount point must live inside #actions');
+  assert.equal(youtube.getCaptureNode(post), post);
+  assert.equal(youtube.getTheme(post), 'light');
+});
+
+test('feed: findPosts returns the two rich item cards', () => {
+  withFixture('youtube/feed', ({ document }) => {
+    const posts = youtube.findPosts(document);
+    assert.equal(posts.length, 2);
+    assert.deepEqual(posts, Array.from(document.querySelectorAll('ytd-rich-item-renderer')));
+  });
+});
+
+test('feed: card fields come from the card markup', () => {
+  withFixture('youtube/feed', ({ document }) => {
+    const [first, second] = youtube.findPosts(document);
+
+    assert.equal(youtube.getUrl(first), 'https://www.youtube.com/watch?v=aaaaaaaaaaa');
+    assert.equal(youtube.getUrl(second), 'https://www.youtube.com/watch?v=bbbbbbbbbbb');
+    assert.equal(youtube.getTitle(first), 'First Video Title');
+    assert.equal(youtube.getAuthor(first).name, 'Creator One');
+    assert.equal(youtube.getText(first), 'First Video Title');
+    assert.deepEqual(youtube.getMedia(first), [
+      {
+        src: 'https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg',
+        alt: 'First video thumbnail',
+        type: 'image',
+      },
+    ]);
+    assert.equal(youtube.getMountPoint(first), first.querySelector('#menu').parentElement);
+  });
+});
+
+test('feed: the capture node is the card and #menu is hidden during capture', () => {
+  withFixture('youtube/feed', ({ document }) => {
+    for (const card of youtube.findPosts(document)) {
+      const capture = youtube.getCaptureNode(card);
+      assert.equal(capture, card);
+      assert.equal(capture.querySelector('#menu'), card.querySelector('#menu'));
+    }
+    assert.deepEqual(youtube.hideDuringCapture, [
+      '#menu',
+      '.ytp-chrome-bottom',
+      '#movie_player ytp-controls',
+      '.ytd-thumbnail-overlay',
+    ]);
+  });
+});

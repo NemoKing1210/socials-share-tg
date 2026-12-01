@@ -1,0 +1,45 @@
+<!-- fixture-url: https://www.youtube.com/watch?v=dQw4w9WgXcQ -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Never Gonna Give You Up - YouTube</title>
+  </head>
+  <body>
+    <ytd-watch-flexy>
+      <link rel="canonical" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" />
+      <div id="player">
+        <div id="movie_player">
+          <video poster="https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg"></video>
+          <div class="ytp-chrome-bottom">
+            <button type="button" aria-label="Play">Play</button>
+          </div>
+        </div>
+      </div>
+      <div id="primary">
+        <h1><yt-formatted-string>Never Gonna Give You Up</yt-formatted-string></h1>
+        <div id="owner">
+          <ytd-channel-name id="channel-name">
+            <div id="text"><a href="/@RickAstley">Rick Astley</a></div>
+          </ytd-channel-name>
+        </div>
+        <div id="top-row">
+          <div id="actions">
+            <ytd-toggle-button-renderer>
+              <button type="button" aria-label="Like">Like</button>
+            </ytd-toggle-button-renderer>
+            <ytd-button-renderer>
+              <button type="button" aria-label="Share">Share</button>
+            </ytd-button-renderer>
+            <ytd-menu-renderer>
+              <button type="button" aria-label="More actions">More</button>
+            </ytd-menu-renderer>
+          </div>
+        </div>
+        <div id="description">
+          <ytd-text-inline-expander>Official music video.</ytd-text-inline-expander>
+        </div>
+      </div>
+    </ytd-watch-flexy>
+  </body>
+</html>

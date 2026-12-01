@@ -1,0 +1,265 @@
+/**
+ * YouTube adapter.
+ *
+ * Handles the watch page (`ytd-watch-flexy`) and home/feed cards
+ * (`ytd-rich-item-renderer`). The watch post text is the video title; the
+ * description is intentionally not treated as post text. Media is the player's
+ * poster frame, or the card thumbnail. Every method is total: a missing post or
+ * a hostile DOM yields the documented safe default instead of throwing.
+ */
+import { registerSite } from './index.js';
+import {
+  pageTheme,
+  shadowClosest,
+  shadowQueryAll,
+  textOf,
+} from './helpers.js';
+import { toAbsoluteUrl } from '../utils/url.js';
+
+const WATCH_SELECTOR = 'ytd-watch-flexy';
+const CARD_SELECTOR = 'ytd-rich-item-renderer';
+const POST_SELECTOR = `${WATCH_SELECTOR}, ${CARD_SELECTOR}`;
+/** A watch page's permalink lives in a document-level canonical link. */
+const CANONICAL_SELECTOR = 'link[rel="canonical"][href]';
+
+/** The current page href, or '' outside a DOM. */
+function currentHref() {
+  try {
+    if (typeof location !== 'undefined' && location && typeof location.href === 'string') {
+      return location.href;
+    }
+  } catch {
+    /* location can be unavailable in a sandboxed context */
+  }
+  return '';
+}
+
+/**
+ * First element matching any of `selectors` inside `scope`.
+ *
+ * @param {Element|Document|null|undefined} scope
+ * @param {string[]} selectors
+ * @returns {Element|null}
+ */
+function queryFirst(scope, selectors) {
+  for (const selector of selectors) {
+    const match = shadowQueryAll(scope, selector)[0];
+    if (match) return match;
+  }
+  return null;
+}
+
+/**
+ * Drop elements nested inside another candidate so a wrapper is returned once.
+ *
+ * @param {Element[]} elements
+ * @returns {Element[]}
+ */
+function outermost(elements) {
+  return elements.filter((element) => !elements.some(
+    (other) => other !== element && typeof other.contains === 'function'
+      && other.contains(element),
+  ));
+}
+
+/**
+ * @param {Element|null|undefined} post
+ * @returns {boolean}
+ */
+function isWatch(post) {
+  try {
+    return !!post && post.nodeType === 1 && post.matches(WATCH_SELECTOR);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Channel or user handle from a href, without the leading `@`.
+ *
+ * @param {Element|null|undefined} link
+ * @returns {string}
+ */
+function handleOf(link) {
+  if (!link || typeof link.getAttribute !== 'function') return '';
+  const href = link.getAttribute('href') ?? '';
+  const match = href.match(/(?:^|\/)@([^/?#]+)/)
+    ?? href.match(/\/(?:channel|c|user)\/([^/?#]+)/);
+  if (!match) return '';
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
+/**
+ * @param {Document|Element|ShadowRoot|null|undefined} root
+ * @returns {Element[]} the watch container when present, else the feed cards
+ */
+function findPosts(root) {
+  const watches = shadowQueryAll(root, WATCH_SELECTOR);
+  const candidates = watches.length > 0 ? watches : shadowQueryAll(root, CARD_SELECTOR);
+  return outermost(candidates);
+}
+
+/**
+ * @param {Node|null|undefined} node
+ * @returns {Element|null}
+ */
+function resolvePost(node) {
+  return shadowClosest(node, POST_SELECTOR);
+}
+
+/**
+ * @param {Element|null|undefined} post
+ * @returns {string}
+ */
+function getUrl(post) {
+  if (!post) return '';
+
+  if (isWatch(post)) {
+    const canonical = queryFirst(post, [CANONICAL_SELECTOR])
+      ?? queryFirst(globalThis.document ?? null, [CANONICAL_SELECTOR]);
+    if (canonical) {
+      const url = toAbsoluteUrl(canonical.getAttribute('href'));
+      if (url !== '') return url;
+    }
+    const href = currentHref();
+    const query = href.indexOf('?');
+    return query === -1 ? href : href.slice(0, query);
+  }
+
+  const link = queryFirst(post, ['a#thumbnail[href]', 'a[href*="/watch"]']);
+  return link ? toAbsoluteUrl(link.getAttribute('href')) : '';
+}
+
+/**
+ * @param {Element|null|undefined} post
+ * @returns {string}
+ */
+function getTitle(post) {
+  if (!post) return '';
+  const node = isWatch(post)
+    ? queryFirst(post, ['h1 yt-formatted-string, h1'])
+    : queryFirst(post, ['#video-title']);
+  return textOf(node);
+}
+
+/**
+ * @param {Element|null|undefined} post
+ * @returns {{ name: string, handle: string }}
+ */
+function getAuthor(post) {
+  const author = { name: '', handle: '' };
+  if (!post) return author;
+
+  const link = isWatch(post)
+    ? queryFirst(post, ['#owner #channel-name a', 'ytd-channel-name a'])
+    : queryFirst(post, [
+      '#channel-name a',
+      'a[href^="/@"]',
+      'a[href^="/channel/"]',
+    ]);
+  if (!link) return author;
+
+  author.name = textOf(link);
+  author.handle = handleOf(link);
+  return author;
+}
+
+/**
+ * The video title doubles as the post text; the description is not post text.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {string}
+ */
+function getText(post) {
+  return getTitle(post);
+}
+
+/**
+ * @param {Element|null|undefined} post
+ * @returns {Array<{ src: string, alt: string, type: 'image' }>}
+ */
+function getMedia(post) {
+  if (!post) return [];
+
+  if (isWatch(post)) {
+    const video = queryFirst(post, ['video[poster]']);
+    const src = toAbsoluteUrl(video?.getAttribute('poster'));
+    return src === '' ? [] : [{ src, alt: '', type: 'image' }];
+  }
+
+  const image = queryFirst(post, ['a#thumbnail img[src]']);
+  if (!image) return [];
+  const src = toAbsoluteUrl(image.getAttribute('src'));
+  if (src === '') return [];
+  return [{ src, alt: image.getAttribute('alt') ?? '', type: 'image' }];
+}
+
+/**
+ * @param {Element|null|undefined} post
+ * @returns {Element|null}
+ */
+function getMountPoint(post) {
+  if (!post) return null;
+
+  if (isWatch(post)) {
+    return queryFirst(post, ['#actions', '#top-row']);
+  }
+
+  const menu = queryFirst(post, ['#menu']);
+  return menu ? menu.parentElement : null;
+}
+
+/**
+ * The watch page's player (inside the watch container) or the card itself.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {Element|null}
+ */
+function getCaptureNode(post) {
+  if (!post) return null;
+
+  if (isWatch(post)) {
+    const player = queryFirst(post, ['#player']);
+    return (player && shadowClosest(player, WATCH_SELECTOR)) ?? post;
+  }
+  return post;
+}
+
+/**
+ * @returns {'light'|'dark'}
+ */
+function getTheme() {
+  return pageTheme();
+}
+
+/** @type {import('./index.js').SiteAdapter} */
+export const youtube = {
+  id: 'youtube',
+  name: 'YouTube',
+  hosts: ['youtube.com'],
+  containerSelector: 'ytd-watch-flexy, #content, main',
+  findPosts,
+  resolvePost,
+  getMountPoint,
+  getUrl,
+  getTitle,
+  getAuthor,
+  getText,
+  getMedia,
+  getCaptureNode,
+  getTheme,
+  hideDuringCapture: [
+    '#menu',
+    '.ytp-chrome-bottom',
+    '#movie_player ytp-controls',
+    '.ytd-thumbnail-overlay',
+  ],
+};
+
+registerSite(youtube);
+
+export default youtube;

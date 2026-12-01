@@ -1,0 +1,60 @@
+<!-- fixture-url: https://www.youtube.com/ -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube</title>
+  </head>
+  <body>
+    <ytd-app>
+      <div id="content">
+        <ytd-rich-grid-renderer>
+          <div id="contents">
+            <ytd-rich-item-renderer>
+              <div class="card-content">
+                <a id="thumbnail" href="/watch?v=aaaaaaaaaaa">
+                  <ytd-thumbnail>
+                    <img
+                      src="https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg"
+                      alt="First video thumbnail"
+                    />
+                  </ytd-thumbnail>
+                </a>
+                <div id="details">
+                  <a id="video-title" href="/watch?v=aaaaaaaaaaa">First Video Title</a>
+                  <div id="channel-name"><a href="/@creator_one">Creator One</a></div>
+                  <div id="menu">
+                    <ytd-menu-renderer>
+                      <button type="button" aria-label="Action menu">Menu</button>
+                    </ytd-menu-renderer>
+                  </div>
+                </div>
+              </div>
+            </ytd-rich-item-renderer>
+            <ytd-rich-item-renderer>
+              <div class="card-content">
+                <a id="thumbnail" href="/watch?v=bbbbbbbbbbb">
+                  <ytd-thumbnail>
+                    <img
+                      src="https://i.ytimg.com/vi/bbbbbbbbbbb/hqdefault.jpg"
+                      alt="Second video thumbnail"
+                    />
+                  </ytd-thumbnail>
+                </a>
+                <div id="details">
+                  <a id="video-title" href="/watch?v=bbbbbbbbbbb">Second Video Title</a>
+                  <div id="channel-name"><a href="/@creator_two">Creator Two</a></div>
+                  <div id="menu">
+                    <ytd-menu-renderer>
+                      <button type="button" aria-label="Action menu">Menu</button>
+                    </ytd-menu-renderer>
+                  </div>
+                </div>
+              </div>
+            </ytd-rich-item-renderer>
+          </div>
+        </ytd-rich-grid-renderer>
+      </div>
+    </ytd-app>
+  </body>
+</html>
