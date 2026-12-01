@@ -301,9 +301,11 @@ export async function copyPostScreenshot(ctx = {}) {
 }
 
 /**
- * Copy the post's first image. The clipboard gets a fully loaded blob (there
- * is no pending-promise gesture constraint here), and a rejection opens the
- * preview modal instead. Never throws.
+ * Copy the post's first image. The fetch → decode → fit → encode chain starts
+ * synchronously and the clipboard gets its pending promise, so `ClipboardItem`
+ * is built inside the click gesture exactly like a screenshot (DESIGN §8.4
+ * step 2). A chain rejection offers the screenshot retry; a clipboard rejection
+ * with a resolved blob opens the preview modal. Never throws.
  *
  * @param {{ adapter?: unknown, post?: unknown }} [ctx]
  * @returns {Promise<void>}
@@ -323,29 +325,21 @@ export async function copyPostImage(ctx = {}) {
     const screenshot = readScreenshotSettings();
     const { url } = shareUrl(adapter, post);
 
-    let blob;
-    try {
+    // Started before any await, so the pending PNG reaches `writePng` inside
+    // the gesture; the proxy fetch and encoding finish in the background.
+    const blobPromise = (async () => {
       const dataUrl = await deps.fetchImage(source);
       const image = await deps.loadImage(dataUrl);
       const canvas = deps.fitCanvas(image, {
         maxWidth: SCREENSHOT_MAX_WIDTH,
         maxHeight: screenshot.maxHeight,
       });
-      blob = await deps.canvasToBlob(canvas, 'image/png');
-    } catch {
-      deps.showToast({
-        type: 'error',
-        title: deps.t('toast.imageFailed'),
-        actions: [{
-          label: deps.t('menu.screenshot'),
-          onClick: () => copyPostScreenshot(ctx),
-        }],
-      });
-      return;
-    }
+      return deps.canvasToBlob(canvas, 'image/png');
+    })();
 
     try {
-      await deps.writePng(blob);
+      await deps.writePng(blobPromise);
+
       try {
         deps.showToast({
           type: 'success',
@@ -356,11 +350,25 @@ export async function copyPostImage(ctx = {}) {
         /* the copy already succeeded */
       }
     } catch {
-      deps.openPreviewModal({
-        blob,
-        filename: 'image.png',
-        onCopy: () => deps.writePng(blob),
-      });
+      // A rejected chain means no blob exists (image failure); a blob that
+      // resolved before the clipboard rejected means the write itself failed.
+      const blob = await blobPromise.catch(() => null);
+      if (!blob) {
+        deps.showToast({
+          type: 'error',
+          title: deps.t('toast.imageFailed'),
+          actions: [{
+            label: deps.t('menu.screenshot'),
+            onClick: () => copyPostScreenshot(ctx),
+          }],
+        });
+      } else {
+        deps.openPreviewModal({
+          blob,
+          filename: 'image.png',
+          onCopy: () => deps.writePng(blob),
+        });
+      }
     }
   } catch {
     /* never throw to the caller */

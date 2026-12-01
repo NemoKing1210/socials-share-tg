@@ -65,6 +65,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Die Teilen-Schaltfläche auf unterstützten Websites anzeigen',
   'general.language': 'Sprache',
   'general.languageDesc': 'Sprache der Oberfläche. „Auto“ folgt dem Browser.',
+  'general.logging': 'Diagnoseprotokoll',
+  'general.loggingDesc': 'Diagnosecodes (SST-####) für Fehlerberichte aufzeichnen',
   'general.toasts': 'Benachrichtigungen',
   'general.toastsDesc': 'Kurze Meldungen nach einer Aktion anzeigen',
   'general.toastPosition': 'Position der Benachrichtigungen',

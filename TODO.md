@@ -2,13 +2,13 @@
 
 Open follow-ups for Share to Telegram. Completed implementation tasks are not listed here; this file tracks verification and work that is still outstanding.
 
-> **Hand-built fixtures are not verification.** Every fixture under `test/fixtures/` is a hand-reduced snapshot of public markup. A live-markup review has already shown that invented fixture classes can hide total breakage: on live `habr.com` the Habr adapter's article pages were undiscoverable and its mount point never resolved. Passing adapter tests against a hand-built fixture proves the adapter logic, not that the selectors match the real site. Each adapter needs a live marker pass before release.
+> **Hand-built fixtures are not verification.** Every fixture under `test/fixtures/` is a hand-reduced snapshot of public markup. A live-markup review once showed that invented fixture classes can hide total breakage: the Habr adapter's article pages were undiscoverable and its mount point never resolved until the markers were added. Passing adapter tests against a hand-built fixture proves the adapter logic, not that the selectors match the real site. Each adapter needs a live marker pass before release.
 
 ## Release blockers
 
 - [ ] **Four documentation screenshots** — menu over a post, settings panel, toast after copy, and dark theme — captured with the built script on one supported site at 1440 px width. Requirements and capture steps: [docs/screenshots/README.md](docs/screenshots/README.md). Do not fabricate or mock them.
 - [ ] **Live marker verification** complete for every adapter listed below, with fixtures rebuilt from the verified markup where the live page disagrees.
-- [ ] **Habr adapter fix** — the live review proved the current adapter cannot discover article pages and never resolves a mount point. Rework it against `article.tm-article-presenter__content` (article root), `.article-formatted-body` (body), and `.tm-articles-list__item-footer` (feed action row), then replace the hand-built fixtures.
+- [ ] **Habr live marker confirmation** — the adapter now uses `article.tm-article-presenter__content` (article root), `.article-formatted-body` (body) and `.tm-articles-list__item-footer` (feed action row), but these have not been confirmed on the live page. The low-confidence fallbacks `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` remain unverified. Confirm the markers and rebuild the fixtures from the verified markup where it disagrees.
 
 ## Live marker verification
 
@@ -29,7 +29,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 | Medium | Canonical URL and paywall overlay; detail below. |
 | Bluesky | Feed item, handle and embed markers; detail below. |
 | Mastodon | `generator` probe and status markers; detail below. |
-| Habr | Known broken live. Use `article.tm-article-presenter__content`, `.article-formatted-body`, `.tm-articles-list__item-footer`; the low-confidence fallbacks `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` are unverified and can match profile chrome or unrelated article controls; detail below. |
+| Habr | Live markers unconfirmed. The adapter uses `article.tm-article-presenter__content`, `.article-formatted-body`, `.tm-articles-list__item-footer`; the low-confidence fallbacks `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` are unverified and can match profile chrome or unrelated article controls; detail below. |
 | Generic (opt-in) | Media thresholds and mount fallbacks; detail below. |
 
 ### X (Twitter)
@@ -67,7 +67,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 - [ ] Mastodon: verify the `meta[name="generator"]` probe on real instances, outermost `.status` selection, own-status filtering, `.account__display-name` handle parsing and the action-bar mount.
 - [ ] Pinterest: verify `[data-testid="pin"]` discovery, `/pin/` links, `/564x/` image URLs, and whether the live action bar or the footer is the correct mount point. Explicitly test the low-confidence `[class*="action"], [class*="footer"]` fallback and confirm it cannot match unrelated footer or profile chrome.
 - [ ] Medium: verify outermost `article`, canonical URL, `h1`, `a[rel="author"]`, paragraph text, images ≥ 200 px, the read-time mount and the paywall overlay hide list.
-- [ ] Habr: confirm the live article root `article.tm-article-presenter__content`, body `.article-formatted-body` and feed action row `.tm-articles-list__item-footer`, then rework the adapter. Explicitly test the low-confidence `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` fallbacks and confirm they cannot match profile chrome or unrelated article controls.
+- [ ] Habr: confirm the live article root `article.tm-article-presenter__content`, body `.article-formatted-body` and feed action row `.tm-articles-list__item-footer`, then rebuild the fixtures if the live markup disagrees. Explicitly test the low-confidence `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` fallbacks and confirm they cannot match profile chrome or unrelated article controls.
 - [ ] Generic: verify the 200 collapsed-character minimum, 120 px image minimum, five-post and eight-image caps and mount fallbacks on unusual page shapes.
 
 ## Feature follow-ups

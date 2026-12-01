@@ -126,6 +126,12 @@ test('General tab edits language, notifications and button options in the draft 
     assert.equal(draft.language, 'ru');
     assert.equal(getSettings().language, 'auto', 'the draft must not persist');
 
+    const logging = switchFor(container, t('general.logging'));
+    assert.equal(logging.getAttribute('aria-checked'), 'false');
+    logging.click();
+    assert.equal(draft.logging.enabled, true);
+    assert.equal(getSettings().logging.enabled, false, 'the draft must not persist');
+
     const toasts = switchFor(container, t('general.toasts'));
     assert.equal(toasts.getAttribute('aria-checked'), 'true');
     toasts.click();

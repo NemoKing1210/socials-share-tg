@@ -62,6 +62,15 @@ export function renderGeneral(container, draft = getDraft()) {
   }));
 
   section.appendChild(createSwitchRow({
+    checked: draft.logging.enabled,
+    label: t('general.logging'),
+    hint: t('general.loggingDesc'),
+    onChange: (value) => {
+      draft.logging.enabled = value;
+    },
+  }));
+
+  section.appendChild(createSwitchRow({
     checked: draft.toasts.enabled,
     label: t('general.toasts'),
     hint: t('general.toastsDesc'),

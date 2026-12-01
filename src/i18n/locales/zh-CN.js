@@ -65,6 +65,8 @@ export default Object.freeze({
   'general.enabledDesc': '在支持的网站上显示分享按钮',
   'general.language': '语言',
   'general.languageDesc': '界面语言。“自动”跟随浏览器。',
+  'general.logging': '诊断日志',
+  'general.loggingDesc': '记录诊断代码（SST-####）以供问题反馈',
   'general.toasts': '通知',
   'general.toastsDesc': '操作后显示简短消息',
   'general.toastPosition': '通知位置',

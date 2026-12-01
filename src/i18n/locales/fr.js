@@ -65,6 +65,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Afficher le bouton de partage sur les sites pris en charge',
   'general.language': 'Langue',
   'general.languageDesc': 'Langue de l’interface. « Auto » suit le navigateur.',
+  'general.logging': 'Journal de diagnostic',
+  'general.loggingDesc': 'Enregistrer les codes de diagnostic (SST-####) pour les rapports de bogues',
   'general.toasts': 'Notifications',
   'general.toastsDesc': 'Afficher de courts messages après une action',
   'general.toastPosition': 'Position des notifications',

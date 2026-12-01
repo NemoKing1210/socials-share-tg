@@ -22,7 +22,7 @@ First release.
 
 ### Changed
 
-- The minified userscript carries a `/*!` MIT notice for the bundled `modern-screenshot`, which terser keeps (`comments: 'some'`).
+- The minified userscript carries a `/*!` MIT notice for the bundled `modern-screenshot`, inserted after minification immediately following the userscript metadata block by the build plugin (terser is configured with `comments: 'some'`).
 
 ### Security
 

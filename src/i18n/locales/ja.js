@@ -65,6 +65,8 @@ export default Object.freeze({
   'general.enabledDesc': '対応サイトで共有ボタンを表示する',
   'general.language': '言語',
   'general.languageDesc': 'インターフェースの言語。「自動」はブラウザに従います。',
+  'general.logging': '診断ログ',
+  'general.loggingDesc': 'バグ報告用に診断コード（SST-####）を記録します',
   'general.toasts': '通知',
   'general.toastsDesc': 'アクション後に短いメッセージを表示する',
   'general.toastPosition': '通知の位置',

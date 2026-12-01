@@ -80,7 +80,7 @@ These notes come from the adapter implementation tasks. Treat every item as a ch
 | Bluesky | `feed.html`, `post.html` | Verify `[data-testid="feedItem"]` discovery, the `/post/` link, the bare-handle/`@handle` author convention, embed images and avatar exclusion. |
 | Mastodon | `post.html` | Verify the `meta[name="generator"]` probe on a real instance, outermost `.status` selection (nested boosts dropped), own-status filtering, `.account__display-name` handle parsing and the action-bar mount. |
 | Pinterest | `grid.html`, `pin.html` | Verify `[data-testid="pin"]` discovery, `/pin/` links, `/564x/` image URLs, the pin action bar mount and the hide list. |
-| Habr | `list.html`, `article.html` | Hand-built markup hid a live breakage: article pages were undiscoverable and the mount never resolved. Confirm live article root `article.tm-article-presenter__content`, body `.article-formatted-body` and feed action row `.tm-articles-list__item-footer`; rework the adapter and fixtures from the live page. |
+| Habr | `list.html`, `article.html` | Hand-built markup once hid a live breakage: article pages were undiscoverable and the mount never resolved before the markers were added. The adapter now uses `article.tm-article-presenter__content`, `.article-formatted-body` and `.tm-articles-list__item-footer`; confirm them on the live page (the low-confidence fallbacks `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` remain unverified) and rebuild the fixtures from verified markup where it disagrees. |
 | Medium | `article.html` | Verify outermost `article`, canonical URL, `h1`, `a[rel="author"]`, paragraph text and images ≥ 200 px, the read-time mount and the paywall hide list. Custom publication domains are out of 0.1.0. |
 | Generic | `generic/post.html` | Verify the largest `article` / `[role="article"]` with at least 200 collapsed characters, the image minimum rendered size (120 px), the five-post and eight-image caps and the mount fallbacks. Media thresholds and unusual page shapes remain heuristic. |
 
@@ -143,7 +143,7 @@ The four documentation screenshots — menu over a post, settings panel, toast a
    npm run ci
    ```
 
-3. Confirm the root artifacts `socials-share-tg.user.js` and `socials-share-tg.meta.js` match `dist/`. The release build pins terser comment handling to `comments: 'some'` and prepends a `/*!` MIT banner for the bundled `modern-screenshot`, so the required notice is present in the published userscript.
+3. Confirm the root artifacts `socials-share-tg.user.js` and `socials-share-tg.meta.js` match `dist/`. The release build pins terser comment handling to `comments: 'some'` and, after minification, inserts a `/*!` MIT banner for the bundled `modern-screenshot` immediately after the userscript metadata block, so the required notice is present in the published userscript.
 4. Commit `package.json`, `CHANGELOG.md` and both root artifacts with the source changes.
 5. Tag the release — for 0.1.0: `git tag v0.1.0` — and push the branch and tag.
 6. Create the GitHub release and attach `socials-share-tg.user.js` and `socials-share-tg.meta.js`.

@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installDom } from './helpers/dom.js';
-import { SITE_IDS } from '../src/core/constants.js';
-import { t } from '../src/i18n/index.js';
+import { SETTINGS_KEY, SITE_IDS } from '../src/core/constants.js';
+import { emit } from '../src/core/bus.js';
+import { Codes, createLogger, getLogEntries } from '../src/core/logger/index.js';
+import { configureLocale, getLocale, t } from '../src/i18n/index.js';
+import { TRANSLATIONS } from '../src/i18n/locales/index.js';
 import { listSites, registerSite } from '../src/sites/index.js';
 import { initSettingsFeature, openSettings } from '../src/features/settings/index.js';
 import { closeSettingsPanel } from '../src/features/settings/panel.js';
@@ -101,7 +104,7 @@ test('importing the composition root registers all 14 adapters plus generic', ()
   );
 });
 
-test('init on an unsupported page creates no UI and starts no observer', async () => {
+test('init on an unsupported page creates no UI, starts no observer and runs no document-wide scan', async () => {
   freshStorage();
   clearManagerGlobals();
   resetPage('/unsupported');
@@ -115,14 +118,23 @@ test('init on an unsupported page creates no UI and starts no observer', async (
     }
   };
 
+  const originalQuery = document.querySelectorAll;
+  let starScans = 0;
+  document.querySelectorAll = function patched(selector) {
+    if (selector === '*') starScans += 1;
+    return originalQuery.call(this, selector);
+  };
+
   try {
     // A fresh module instance owns its own `booted` flag; adapters are shared.
     const { init: freshInit } = await import('../src/app.js?case=unsupported');
     freshInit();
 
     assert.equal(constructed, 0, 'no MutationObserver should be constructed');
+    assert.equal(starScans, 0, 'the shadow-root button sweep must not run');
     assert.equal(document.querySelector('[class*="sst-"], [id^="sst-"]'), null);
   } finally {
+    document.querySelectorAll = originalQuery;
     globalThis.MutationObserver = RealObserver;
   }
 });
@@ -187,6 +199,58 @@ test('registerMenuCommands wires both entries and the settings callback opens th
     for (const close of document.querySelectorAll('.sst-toast__close')) close.click();
   } finally {
     delete globalThis.GM_registerMenuCommand;
+  }
+});
+
+test('the logging setting configures the logger at boot and on save', async () => {
+  freshStorage();
+  clearManagerGlobals();
+  resetPage('/logging');
+  globalThis.localStorage.setItem(
+    SETTINGS_KEY,
+    JSON.stringify({ logging: { enabled: true } }),
+  );
+
+  const { init: freshInit } = await import('../src/app.js?case=logging');
+  freshInit();
+
+  const log = createLogger('app-test');
+  log.warn(Codes.SETTINGS_LOAD, 'logging-on');
+  assert.ok(
+    getLogEntries().some((entry) => entry.message === 'logging-on'),
+    'enabled logging buffers a warning after boot',
+  );
+
+  globalThis.localStorage.setItem(
+    SETTINGS_KEY,
+    JSON.stringify({ logging: { enabled: false } }),
+  );
+  emit('settings:general', { enabled: true });
+  log.warn(Codes.SETTINGS_LOAD, 'logging-off');
+  assert.equal(
+    getLogEntries().some((entry) => entry.message === 'logging-off'),
+    false,
+    'a save that disables logging keeps the logger silent',
+  );
+});
+
+test('a language settings change takes effect without reload', async () => {
+  freshStorage();
+  clearManagerGlobals();
+  resetPage('/language');
+  configureLocale('en');
+
+  const { init: freshInit } = await import('../src/app.js?case=language');
+  freshInit();
+
+  globalThis.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'ru' }));
+  emit('settings:language', 'ru');
+
+  try {
+    assert.equal(getLocale(), 'ru');
+    assert.equal(t('menu.share'), TRANSLATIONS.ru['menu.share']);
+  } finally {
+    configureLocale('en');
   }
 });
 

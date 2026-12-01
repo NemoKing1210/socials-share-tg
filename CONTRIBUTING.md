@@ -59,7 +59,7 @@ A useful report includes:
 - the userscript manager, browser and version;
 - the installed script version;
 - whether the button is missing, misplaced, or an action fails;
-- the diagnostic log if `logging.enabled` was on (codes look like `SST-1023`).
+- the diagnostic log if `logging.enabled` was on (codes look like `SST-1002`).
 
 Do not include cookies, tokens or private message content. Security issues must follow [SECURITY.md](SECURITY.md), not a public issue.
 

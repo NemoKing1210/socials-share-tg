@@ -25,7 +25,9 @@ import './sites/pinterest.js';
 import './sites/habr.js';
 import './sites/medium.js';
 
+import { on } from './core/bus.js';
 import { getSettings } from './core/settings.js';
+import { configureLogger } from './core/logger/index.js';
 import { configureLocale, t } from './i18n/index.js';
 import { resolveSite } from './sites/index.js';
 import { closeSettingsPanel } from './features/settings/panel.js';
@@ -51,6 +53,36 @@ import { watchNavigation } from './utils/navigation.js';
 let booted = false;
 /** Set once the menu commands have been registered with the manager. */
 let menuCommandsRegistered = false;
+/** Set once the settings subscriptions have been installed. */
+let settingsSubscribed = false;
+
+/**
+ * Apply the stored `logging.enabled` preference to the diagnostic logger.
+ * Called at boot and after every settings save (`settings:general`).
+ */
+export function applyLoggingSetting() {
+  try {
+    const logging = getSettings().logging;
+    configureLogger(Boolean(logging) && logging.enabled === true);
+  } catch {
+    /* a settings read failure leaves the logger as it was */
+  }
+}
+
+/**
+ * Apply a stored language preference without a reload. Panels and the share
+ * menu read their strings from `t()` when they render, so the next open uses
+ * the new locale.
+ *
+ * @param {string} [language]
+ */
+export function applyLanguageSetting(language) {
+  try {
+    configureLocale(typeof language === 'string' ? language : getSettings().language);
+  } catch {
+    /* a settings read failure keeps the active locale */
+  }
+}
 
 /** The current location, or null outside a DOM. */
 function currentLocation() {
@@ -144,7 +176,15 @@ export function init() {
   if (booted) return;
   booted = true;
 
+  applyLoggingSetting();
   configureLocale(getSettings().language);
+
+  if (!settingsSubscribed) {
+    settingsSubscribed = true;
+    on('settings:general', applyLoggingSetting);
+    on('settings:language', (language) => applyLanguageSetting(language));
+  }
+
   initSettingsFeature();
   setDiagnose(diagnosePage);
 

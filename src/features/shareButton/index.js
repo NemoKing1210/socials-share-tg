@@ -18,7 +18,12 @@ import { resolveSite } from '../../sites/index.js';
 import { shadowQueryAll } from '../../sites/helpers.js';
 import { toArray } from '../../utils/dom.js';
 import { watchNavigation } from '../../utils/navigation.js';
-import { installClickDelegate, mountShareButton, removeShareButtons } from './inject.js';
+import {
+  installClickDelegate,
+  mountShareButton,
+  pageHasMountedButtons,
+  removeShareButtons,
+} from './inject.js';
 
 const log = createLogger('shareButton');
 
@@ -69,6 +74,19 @@ function currentLocation() {
 /** A fresh zeroed stats record. */
 function zeroStats() {
   return { containers: 0, posts: 0, mounted: 0 };
+}
+
+/**
+ * Sweep away every mounted button, but only on a document where this script
+ * actually mounted one. The document-wide shadow walk is expensive and must
+ * never run on an unmatched host (AGENTS.md: no document-wide scans).
+ *
+ * @returns {number} the number of removed buttons
+ */
+function removeMountedButtons() {
+  const doc = currentDocument();
+  if (!pageHasMountedButtons(doc)) return 0;
+  return removeShareButtons(doc);
 }
 
 /**
@@ -291,7 +309,7 @@ export function syncPosts() {
     if (!enabled) {
       teardownAll();
       resetSettle();
-      removeShareButtons(currentDocument());
+      removeMountedButtons();
       stats = zeroStats();
       return getMountStats();
     }
@@ -302,7 +320,7 @@ export function syncPosts() {
       currentAdapter = null;
       teardownAll();
       resetSettle();
-      removeShareButtons(currentDocument());
+      removeMountedButtons();
       stats = zeroStats();
       return getMountStats();
     }
@@ -310,7 +328,7 @@ export function syncPosts() {
     if (!isSiteEnabled(adapter.id)) {
       teardownAll();
       resetSettle();
-      removeShareButtons(currentDocument());
+      removeMountedButtons();
       stats = zeroStats();
       return getMountStats();
     }
@@ -388,7 +406,7 @@ export function applyShareButtonSettings() {
     if (!enabled || !adapter || !isSiteEnabled(adapter.id)) {
       currentAdapter = null;
       resetSettle();
-      removeShareButtons(currentDocument());
+      removeMountedButtons();
       stats = zeroStats();
       return;
     }

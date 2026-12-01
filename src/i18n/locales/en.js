@@ -66,6 +66,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Show the share button on supported sites',
   'general.language': 'Language',
   'general.languageDesc': 'Interface language. “Auto” follows the browser.',
+  'general.logging': 'Diagnostic log',
+  'general.loggingDesc': 'Record diagnostic codes (SST-####) for bug reports',
   'general.toasts': 'Notifications',
   'general.toastsDesc': 'Show short messages after an action',
   'general.toastPosition': 'Notification position',

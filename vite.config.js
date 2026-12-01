@@ -31,9 +31,17 @@ const DESCRIPTION_PL =
 const LICENSE_BANNER =
   '/*! modern-screenshot v4.7.0 — MIT © 2021-present wxm — https://github.com/qq15725/modern-screenshot */';
 
-// Inserted after the userscript metadata block so the notice sits at the top of
-// the script body. Rollup's own `output.banner` lands inside the IIFE wrapper
-// that vite-plugin-monkey indents, and renderChunk output is indented with it.
+/**
+ * Insert the bundled library's MIT notice after the userscript metadata block
+ * so it sits at the top of the script body. Rollup's own `output.banner` lands
+ * inside the IIFE wrapper that vite-plugin-monkey indents, and renderChunk
+ * output is indented with it.
+ *
+ * The build fails loudly when the target chunk or the metadata terminator is
+ * missing: publishing the userscript without the required notice is worse than
+ * a failed build. A second generate pass leaves an already-inserted banner
+ * alone.
+ */
 function licenseBannerPlugin() {
   return {
     name: 'license-banner',
@@ -41,20 +49,38 @@ function licenseBannerPlugin() {
     generateBundle: {
       order: 'post',
       handler(_options, bundle) {
+        const target = 'socials-share-tg.user.js';
+        const marker = '// ==/UserScript==';
+        let inserted = false;
+
         for (const output of Object.values(bundle)) {
-          if (
-            output.type !== 'chunk' ||
-            output.fileName !== 'socials-share-tg.user.js'
-          ) {
-            continue;
-          }
-          const marker = '// ==/UserScript==';
+          if (output.type !== 'chunk' || output.fileName !== target) continue;
+
           const at = output.code.indexOf(marker);
-          const cutoff = at === -1 ? 0 : at + marker.length;
-          output.code =
-            at === -1
-              ? `${LICENSE_BANNER}\n${output.code}`
-              : `${output.code.slice(0, cutoff)}\n\n${LICENSE_BANNER}${output.code.slice(cutoff)}`;
+          if (at === -1) {
+            throw new Error(
+              `license-banner: "${target}" has no "${marker}" terminator; `
+              + 'refusing to insert the MIT notice before the metadata block',
+            );
+          }
+
+          const cutoff = at + marker.length;
+          const rest = output.code.slice(cutoff);
+          if (rest.startsWith(`\n\n${LICENSE_BANNER}`)) {
+            inserted = true;
+            break;
+          }
+
+          output.code = `${output.code.slice(0, cutoff)}\n\n${LICENSE_BANNER}${rest}`;
+          inserted = true;
+          break;
+        }
+
+        if (!inserted) {
+          throw new Error(
+            `license-banner: no "${target}" chunk in the bundle; `
+            + 'the MIT notice cannot be inserted',
+          );
         }
       },
     },

@@ -65,6 +65,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Показывать кнопку отправки на поддерживаемых сайтах',
   'general.language': 'Язык',
   'general.languageDesc': 'Язык интерфейса. «Авто» — по языку браузера.',
+  'general.logging': 'Диагностический журнал',
+  'general.loggingDesc': 'Записывать диагностические коды (SST-####) для сообщений об ошибках',
   'general.toasts': 'Уведомления',
   'general.toastsDesc': 'Показывать короткие сообщения после действий',
   'general.toastPosition': 'Положение уведомлений',

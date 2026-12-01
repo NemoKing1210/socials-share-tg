@@ -354,21 +354,47 @@ test('a failed image fetch offers a retry that runs the screenshot path', async 
   }
 });
 
-test('copyPostImage copies the first image and reports its position', async () => {
+test('copyPostImage hands a pending thenable to the clipboard inside the gesture', async () => {
+  let releaseFetch;
+  const fetchGate = new Promise((resolve) => {
+    releaseFetch = resolve;
+  });
+  let received = null;
+  let resolvedBlob = null;
+  let receivedWhileFetchPending = false;
   const h = harness({
     overrides: () => ({
+      fetchImage: () => {
+        h.calls.push('fetchImage');
+        // Pending until the test releases it: if `writePng` gets the blob,
+        // it was not called synchronously inside the click gesture.
+        return fetchGate.then(() => PNG_DATA_URL);
+      },
       writePng: async (value) => {
         h.calls.push('writePng');
-        assert.equal(value, h.blob, 'the image path writes a resolved blob');
+        received = value;
+        receivedWhileFetchPending = true;
+        resolvedBlob = await value;
       },
     }),
   });
 
   try {
-    await copyPostImage({ adapter: makeAdapter(), post: h.post });
+    const running = copyPostImage({ adapter: makeAdapter(), post: h.post });
 
+    // No await has resolved yet, so this proves the write was issued
+    // synchronously with a thenable rather than with a finished blob.
+    assert.equal(h.calls.includes('writePng'), true, 'writePng is called synchronously');
+    assert.ok(received, 'writePng received a value');
+    assert.equal(typeof received.then, 'function', 'writePng receives a thenable');
+    assert.notEqual(received, h.blob, 'the clipboard does not receive the resolved blob');
+    assert.equal(receivedWhileFetchPending, true);
+
+    releaseFetch();
+    await running;
+
+    assert.equal(resolvedBlob, h.blob, 'the thenable resolves to the image blob');
     assertNotBusy(h);
-    assert.ok(h.calls.includes('writePng'));
     assert.ok(!h.calls.includes('begin'));
     assert.ok(!h.calls.includes('capture'));
 
@@ -383,6 +409,7 @@ test('copyPostImage copies the first image and reports its position', async () =
     assert.equal(h.opened.length, 1);
     assert.equal(h.opened[0].url, 'https://x.com/a/status/1');
   } finally {
+    releaseFetch();
     h.cleanup();
   }
 });

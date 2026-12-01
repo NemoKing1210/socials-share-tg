@@ -65,6 +65,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Pokazuj przycisk udostępniania w obsługiwanych witrynach',
   'general.language': 'Język',
   'general.languageDesc': 'Język interfejsu. „Auto” podąża za przeglądarką.',
+  'general.logging': 'Dziennik diagnostyczny',
+  'general.loggingDesc': 'Zapisuj kody diagnostyczne (SST-####) do zgłoszeń błędów',
   'general.toasts': 'Powiadomienia',
   'general.toastsDesc': 'Pokazuj krótkie komunikaty po wykonaniu czynności',
   'general.toastPosition': 'Pozycja powiadomień',

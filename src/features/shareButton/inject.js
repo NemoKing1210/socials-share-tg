@@ -31,6 +31,11 @@ const log = createLogger('shareButton');
 
 /** Marks a post that already carries our button. */
 export const MARK_ATTR = 'data-sst-mounted';
+/**
+ * Marks the document where this script mounted at least one button. It gates
+ * the removal sweep so an unmatched host never pays for a document-wide scan.
+ */
+export const PAGE_MARK_ATTR = 'data-sst-page-mounted';
 
 const BUTTON_SELECTOR = '.sst-share-btn';
 const BUTTON_CLASS = 'sst-share-btn';
@@ -57,6 +62,39 @@ function currentDocument() {
     return typeof document !== 'undefined' ? document : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Whether this document has mounted at least one button. Never throws.
+ *
+ * @param {Document|null|undefined} doc
+ * @returns {boolean}
+ */
+export function pageHasMountedButtons(doc) {
+  try {
+    return Boolean(
+      doc && doc.documentElement
+      && typeof doc.documentElement.hasAttribute === 'function'
+      && doc.documentElement.hasAttribute(PAGE_MARK_ATTR),
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Mark the document as one where this script mounted a button. Best-effort.
+ *
+ * @param {Document|null|undefined} doc
+ */
+function markPageMounted(doc) {
+  try {
+    if (doc && doc.documentElement && typeof doc.documentElement.setAttribute === 'function') {
+      doc.documentElement.setAttribute(PAGE_MARK_ATTR, '1');
+    }
+  } catch {
+    /* the marker only gates an optimisation */
   }
 }
 
@@ -130,7 +168,10 @@ export function mountShareButton(adapter, post, onActivate) {
 
   try {
     if (post.hasAttribute(MARK_ATTR)) {
-      if (post.querySelector(BUTTON_SELECTOR)) return true;
+      if (post.querySelector(BUTTON_SELECTOR)) {
+        markPageMounted(post.ownerDocument || currentDocument());
+        return true;
+      }
       // The host dropped our button but kept the post: start over.
       post.removeAttribute(MARK_ATTR);
     }
@@ -139,6 +180,7 @@ export function mountShareButton(adapter, post, onActivate) {
     if (!attachButton(adapter, post, button)) return false;
 
     post.setAttribute(MARK_ATTR, '1');
+    markPageMounted(post.ownerDocument || currentDocument());
     entries.set(button, {
       adapter: adapter ?? null,
       post,

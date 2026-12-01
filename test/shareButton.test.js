@@ -227,6 +227,30 @@ test('no matching adapter leaves the page untouched and reports zeros', () => {
   }
 });
 
+test('no adapter resolved performs no document-wide button sweep', () => {
+  const restore = installStorage();
+  const { document, cleanup } = installDom(
+    '<main><article><div class="actions"></div></article></main>',
+    { url: 'https://unmatched.example/p/1' },
+  );
+  const original = document.querySelectorAll;
+  let starScans = 0;
+  document.querySelectorAll = function patched(selector) {
+    if (selector === '*') starScans += 1;
+    return original.call(this, selector);
+  };
+  try {
+    applyShareButtonSettings();
+    assert.equal(starScans, 0, 'no shadow-root walk on an unmatched host');
+    assert.deepEqual(getMountStats(), { containers: 0, posts: 0, mounted: 0 });
+  } finally {
+    document.querySelectorAll = original;
+    teardownFeature();
+    restore();
+    cleanup();
+  }
+});
+
 test('syncPosts removes mounted buttons when no adapter resolves anymore', () => {
   const restore = installStorage();
   const { document, cleanup } = installDom(

@@ -64,6 +64,8 @@ export default Object.freeze({
   'general.enabledDesc': '지원되는 사이트에 공유 버튼 표시',
   'general.language': '언어',
   'general.languageDesc': '인터페이스 언어입니다. “자동”은 브라우저를 따릅니다.',
+  'general.logging': '진단 로그',
+  'general.loggingDesc': '버그 보고용 진단 코드(SST-####)를 기록합니다',
   'general.toasts': '알림',
   'general.toastsDesc': '작업 후 짧은 메시지 표시',
   'general.toastPosition': '알림 위치',
