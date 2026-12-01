@@ -90,11 +90,28 @@ test('watch: getMedia falls back to the maxres thumbnail without a poster', () =
     // Canonical link first.
     assert.deepEqual(youtube.getMedia(post), [maxres('dQw4w9WgXcQ')]);
 
-    // Then a watch anchor, then the current page URL.
+    // Then a watch anchor in #primary; the recommendations in #secondary
+    // (aaaaaaaaaaa) must be ignored.
     document.querySelector('link[rel="canonical"]').remove();
-    assert.deepEqual(youtube.getMedia(post), [maxres('aaaaaaaaaaa')]);
-    document.querySelector('#secondary').remove();
+    assert.ok(
+      document.querySelector('#secondary a[href*="v="]'),
+      'the #secondary recommendations must stay in the fixture',
+    );
     assert.deepEqual(youtube.getMedia(post), [maxres('dQw4w9WgXcQ')]);
+
+    // Without #primary, still ignore #secondary and fall back to the page URL.
+    document.querySelector('#primary').remove();
+    assert.deepEqual(youtube.getMedia(post), [maxres('dQw4w9WgXcQ')]);
+  });
+});
+
+test('watch: the capture node falls back to #player without #primary', () => {
+  withFixture('youtube/watch', ({ document }) => {
+    document.querySelector('#primary').remove();
+    const post = youtube.findPosts(document)[0];
+    const capture = youtube.getCaptureNode(post);
+    assert.equal(capture, document.querySelector('#player'));
+    assert.equal(capture.contains(document.querySelector('#secondary')), false);
   });
 });
 

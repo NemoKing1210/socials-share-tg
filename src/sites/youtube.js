@@ -111,8 +111,27 @@ function videoIdOf(value) {
 }
 
 /**
- * The watch page's video id, derived from the canonical link, a watch anchor or
- * the current page URL, in that order.
+ * Watch anchors belonging to the post itself: inside `#primary` when present,
+ * otherwise anywhere in the post except the `#secondary` recommendations
+ * sidebar.
+ *
+ * @param {Element} post
+ * @returns {Element[]}
+ */
+function primaryWatchAnchors(post) {
+  const primary = queryFirst(post, ['#primary']);
+  if (primary) return shadowQueryAll(primary, 'a[href*="v="]');
+
+  return shadowQueryAll(post, 'a[href*="v="]').filter(
+    (anchor) => shadowClosest(anchor, '#secondary') === null,
+  );
+}
+
+/**
+ * The watch page's video id, derived from the canonical link, a watch anchor in
+ * the post's primary column or the current page URL, in that order. The
+ * recommendations sidebar is never consulted: its anchors point at other
+ * videos.
  *
  * @param {Element} post
  * @returns {string}
@@ -123,7 +142,7 @@ function watchVideoId(post) {
   const canonicalId = videoIdOf(canonical?.getAttribute('href'));
   if (canonicalId !== '') return canonicalId;
 
-  for (const anchor of shadowQueryAll(post, 'a[href*="v="]')) {
+  for (const anchor of primaryWatchAnchors(post)) {
     const id = videoIdOf(anchor.getAttribute('href'));
     if (id !== '') return id;
   }
