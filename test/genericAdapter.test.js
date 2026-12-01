@@ -141,3 +141,31 @@ test('getMedia rejects a 50x50 image and accepts an unknown-size image', () => {
     { src: 'https://example.org/media/unknown.png', alt: 'Unknown', type: 'image' },
   ]);
 });
+
+test('getMedia treats a zero axis as unknown and only rejects known-small sizes', () => {
+  const post = document.createElement('article');
+
+  /** Append an image with the given declared size and return its element. */
+  function addImage(src, attributes) {
+    const image = document.createElement('img');
+    image.setAttribute('src', src);
+    for (const [name, value] of Object.entries(attributes)) image.setAttribute(name, value);
+    post.append(image);
+    return image;
+  }
+
+  addImage('/media/width-only.png', { width: '640' });
+  addImage('/media/height-only.png', { height: '480' });
+  addImage('/media/boundary.png', { width: '120', height: '120' });
+  addImage('/media/small-width.png', { width: '50' });
+  addImage('/media/small-height.png', { height: '50' });
+
+  assert.deepEqual(
+    generic.getMedia(post).map((entry) => entry.src),
+    [
+      'https://example.org/media/width-only.png',
+      'https://example.org/media/height-only.png',
+      'https://example.org/media/boundary.png',
+    ],
+  );
+});

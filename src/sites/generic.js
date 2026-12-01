@@ -282,10 +282,13 @@ function getMedia(post) {
 
       const width = measureImage(image, 'naturalWidth', 'width');
       const height = measureImage(image, 'naturalHeight', 'height');
-      // jsdom has no layout and fixtures carry no intrinsic size, so an image
-      // whose size is entirely unknown (0x0) is accepted rather than dropped.
-      const unknownSize = width === 0 && height === 0;
-      if (!unknownSize && (width < MIN_MEDIA_SIZE || height < MIN_MEDIA_SIZE)) continue;
+      // A 0 axis is unknown, not small: jsdom has no layout and fixtures carry
+      // no intrinsic size, and real lazy-loaded images may not have decoded
+      // yet. Only a known (>0) dimension below the threshold disqualifies the
+      // image, so `<img width="640">` with no height is still accepted.
+      const tooSmall = (width > 0 && width < MIN_MEDIA_SIZE)
+        || (height > 0 && height < MIN_MEDIA_SIZE);
+      if (tooSmall) continue;
 
       seen.add(src);
       media.push({ src, alt: image.getAttribute('alt') ?? '', type: 'image' });
