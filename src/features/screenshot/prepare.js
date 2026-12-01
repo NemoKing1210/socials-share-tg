@@ -6,7 +6,7 @@
  * `beginCapture` returns an idempotent `restore()` that undoes every change.
  * The caller owns the `finally` that invokes it.
  */
-import { el, eachNode } from '../../utils/dom.js';
+import { el } from '../../utils/dom.js';
 import { shadowQueryAll } from '../../sites/helpers.js';
 import { t } from '../../i18n/index.js';
 
