@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] — 2026-12-02
+
+### Fixed
+
+- The share button no longer disappears on sites that enforce Trusted Types. YouTube (and the other Google properties) reject `innerHTML` with a plain string, so building the button threw while setting its icon; the error was swallowed and no button appeared. Icons in the button, toasts, the share menu, the settings panel and the preview modal are now built as real SVG nodes with `createElementNS`, which the policy allows and which cannot inject markup.
+
 ## [0.1.0] — 2026-12-01
 
 First release.
@@ -36,4 +42,5 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.1.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.0

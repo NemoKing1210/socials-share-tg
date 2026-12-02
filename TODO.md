@@ -10,6 +10,10 @@ Open follow-ups for Share to Telegram. Completed implementation tasks are not li
 - [ ] **Live marker verification** complete for every adapter listed below, with fixtures rebuilt from the verified markup where the live page disagrees.
 - [ ] **Habr live marker confirmation** — the adapter now uses `article.tm-article-presenter__content` (article root), `.article-formatted-body` (body) and `.tm-articles-list__item-footer` (feed action row), but these have not been confirmed on the live page. The low-confidence fallbacks `.tm-article-snippet__media`, `.tm-article-snippet__image` and `.article-controls` remain unverified. Confirm the markers and rebuild the fixtures from the verified markup where it disagrees.
 
+## Verified fixes
+
+- [x] **Trusted Types (YouTube, Google properties).** The share button used to be created and then throw while setting its SVG icon through `innerHTML`; the error was swallowed, so YouTube showed no button at all. Icons are now built with `createElementNS` and `test/trustedTypes.test.js` runs the real UI builders against a window that enforces the policy. Verified on a live `youtube.com/watch` page.
+
 ## Live marker verification
 
 Confirm each item against the real signed-in page, not against a fixture. Record the markup version and what changed. The table is the at-a-glance row per site; the detail bullets below it carry the full checklist.

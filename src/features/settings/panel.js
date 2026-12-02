@@ -5,6 +5,7 @@
  * navigation, search filter, draft state and persistence. The draft is a deep
  * clone of the stored settings, so pages mutate it freely until Save.
  */
+import { createIcon } from '../../ui/icons.js';
 import { emit } from '../../core/bus.js';
 import { getDefaults } from '../../core/constants.js';
 import { Codes, createLogger } from '../../core/logger/index.js';
@@ -57,7 +58,7 @@ function clone(value) {
  * @param {object} page
  * @param {string} page.id
  * @param {string} [page.group]
- * @param {string} [page.icon] raw SVG markup
+ * @param {string|Function} [page.icon] a glyph name or an `icons.js` builder
  * @param {string} [page.labelKey]
  * @param {string} [page.descKey]
  * @param {(container: HTMLElement, draft: object) => void} page.render
@@ -71,7 +72,7 @@ export function registerPage(page) {
     pages.set(id, {
       id,
       group: typeof page.group === 'string' ? page.group : '',
-      icon: typeof page.icon === 'string' ? page.icon : '',
+      icon: typeof page.icon === 'string' || typeof page.icon === 'function' ? page.icon : '',
       labelKey: typeof page.labelKey === 'string' ? page.labelKey : '',
       descKey: typeof page.descKey === 'string' ? page.descKey : '',
       render,
@@ -265,7 +266,8 @@ function buildNav(current) {
       if (page.icon) {
         const icon = el('span', 'sst-panel__nav-icon');
         icon.setAttribute('aria-hidden', 'true');
-        icon.innerHTML = page.icon;
+        const built = createIcon(page.icon);
+        if (built) icon.appendChild(built);
         item.appendChild(icon);
       }
       item.appendChild(el('span', 'sst-panel__nav-label', page.labelKey ? t(page.labelKey) : page.id));

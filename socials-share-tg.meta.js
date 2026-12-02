@@ -10,7 +10,7 @@
 // @name:ko            Share to Telegram
 // @name:pl            Share to Telegram
 // @namespace          https://github.com/NemoKing1210/socials-share-tg
-// @version            0.1.0
+// @version            0.1.1
 // @author             NemoKing1210
 // @description        Send posts from social networks to Telegram: link, text, image or screenshot
 // @description:ru     Отправляйте посты из соцсетей в Telegram: ссылка, текст, картинка или скриншот

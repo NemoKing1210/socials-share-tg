@@ -326,7 +326,7 @@ export function openPreviewModal(options = {}) {
   copyButton.type = 'button';
   const copyIcon = el('span', 'sst-preview__icon');
   copyIcon.setAttribute('aria-hidden', 'true');
-  copyIcon.innerHTML = ACTION_ICONS.copy;
+  copyIcon.appendChild(ACTION_ICONS.copy());
   copyButton.appendChild(copyIcon);
   copyButton.appendChild(documentRef.createTextNode(t('common.copy')));
 

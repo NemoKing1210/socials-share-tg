@@ -1,6 +1,6 @@
 import { el } from '../utils/dom.js';
 import { watchNavigation } from '../utils/navigation.js';
-import { ACTION_ICONS } from './icons.js';
+import { createIcon } from './icons.js';
 
 /**
  * Share menu popover.
@@ -207,11 +207,11 @@ function buildItem(item, index) {
   node.tabIndex = -1;
   node.dataset.sstMenuItem = String(item.id ?? index);
 
-  const markup = iconMarkup(item.icon);
-  if (markup) {
+  const iconNode = iconElement(item.icon);
+  if (iconNode) {
     const icon = el('span', ICON_CLASS);
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = markup;
+    icon.appendChild(iconNode);
     node.appendChild(icon);
   }
 
@@ -229,19 +229,15 @@ function buildItem(item, index) {
 }
 
 /**
- * Resolve an item icon: a built-in ACTION_ICONS key or a raw SVG string.
- * Anything else (including page text) is ignored.
+ * Resolve an item icon to a fresh node. Anything unrecognised (including page
+ * text) yields `null` and is not rendered: strings are never parsed as HTML.
  *
  * @param {unknown} icon
- * @returns {string}
+ * @returns {Element|null}
  */
-function iconMarkup(icon) {
-  if (typeof icon !== 'string') return '';
-  const value = icon.trim();
-  if (!value) return '';
-  if (value.startsWith('<svg')) return value;
-  if (Object.prototype.hasOwnProperty.call(ACTION_ICONS, value)) return ACTION_ICONS[value];
-  return '';
+function iconElement(icon) {
+  if (icon === undefined || icon === null || icon === '') return null;
+  return createIcon(icon);
 }
 
 /**

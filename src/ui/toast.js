@@ -1,7 +1,7 @@
 import { TOAST_MAX_DURATION_MS, TOAST_POSITIONS } from '../core/constants.js';
 import { getToastsSettings } from '../core/settings.js';
 import { el, toArray } from '../utils/dom.js';
-import { ACTION_ICONS, TELEGRAM_ICON, TYPE_ICONS } from './icons.js';
+import { TYPE_ICONS, createIcon } from './icons.js';
 
 /**
  * Toast notifications.
@@ -114,22 +114,18 @@ function evictOverflow(container) {
 }
 
 /**
- * Resolve the icon markup: a raw SVG string, a built-in key, or the type
- * fallback.
+ * Resolve the icon for a toast: a built-in key, the `'telegram'` brand mark,
+ * an already-built node, or the type fallback. Never parses a string as HTML,
+ * so a page running Trusted Types cannot break (or be injected into through)
+ * a toast.
  *
- * @param {string|undefined} icon
+ * @param {unknown} icon
  * @param {string} type
- * @returns {string}
+ * @returns {Element|null}
  */
 function resolveIcon(icon, type) {
-  if (typeof icon === 'string') {
-    const trimmed = icon.trim();
-    if (trimmed.startsWith('<svg')) return trimmed;
-    if (trimmed === 'telegram') return TELEGRAM_ICON;
-    if (ACTION_ICONS[trimmed]) return ACTION_ICONS[trimmed];
-    if (TYPE_ICONS[trimmed]) return TYPE_ICONS[trimmed];
-  }
-  return TYPE_ICONS[type] ?? TYPE_ICONS.info;
+  const fallback = TYPE_ICONS[type] ? type : 'info';
+  return createIcon(icon, fallback);
 }
 
 function normalizeType(type) {
@@ -217,7 +213,7 @@ function buildToast(options) {
 
   const iconHolder = el('span', `sst-toast__icon sst-toast__icon--${type}`);
   iconHolder.setAttribute('aria-hidden', 'true');
-  iconHolder.innerHTML = icon;
+  if (icon) iconHolder.appendChild(icon);
   node.appendChild(iconHolder);
 
   const body = el('div', 'sst-toast__body');

@@ -22,7 +22,7 @@
  */
 import { t } from '../../i18n/index.js';
 import { getButtonSettings } from '../../core/settings.js';
-import { TELEGRAM_ICON } from '../../ui/icons.js';
+import { telegramIcon } from '../../ui/icons.js';
 import { Codes, createLogger } from '../../core/logger/index.js';
 import { shadowClosest, shadowQueryAll } from '../../sites/helpers.js';
 import { el } from '../../utils/dom.js';
@@ -137,7 +137,7 @@ export function createShareButton(adapter, post, onActivate) {
   if (settings.style === 'mono') button.classList.add(MONO_CLASS);
   const adapterId = adapter && typeof adapter.id === 'string' ? adapter.id : '';
   if (adapterId) button.setAttribute('data-sst-adapter', adapterId);
-  button.innerHTML = TELEGRAM_ICON;
+  button.appendChild(telegramIcon());
 
   if (!delegateInstalled) {
     button.addEventListener('click', (event) => {
