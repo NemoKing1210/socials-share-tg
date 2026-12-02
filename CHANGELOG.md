@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] — 2026-12-02
+
+### Fixed
+
+- **YouTube: the button now matches the action bar.** It mounts after the last button in the watch page's action row (`#top-level-buttons-computed`) instead of beside the row's outer `#actions` wrapper, so it joins the same flex row and lines up with Like/Share/More at every width. A YouTube-scoped rule sizes it to that row's 40×40 px round buttons with a 24 px glyph and an 8 px gap; other sites keep the 28×28 px button.
+- **YouTube: late action rows are no longer skipped.** The watch page renders the post shell before its action bar, and the old `#top-row` fallback mounted the button outside the row. The adapter now returns no mount point until the action row exists, so the lifecycle retries and mounts it in the right place rather than sticking it to the shell.
+
 ## [0.1.1] — 2026-12-02
 
 ### Fixed
@@ -42,5 +49,6 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.1.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.2
 [0.1.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.0

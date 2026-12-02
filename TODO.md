@@ -13,6 +13,7 @@ Open follow-ups for Share to Telegram. Completed implementation tasks are not li
 ## Verified fixes
 
 - [x] **Trusted Types (YouTube, Google properties).** The share button used to be created and then throw while setting its SVG icon through `innerHTML`; the error was swallowed, so YouTube showed no button at all. Icons are now built with `createElementNS` and `test/trustedTypes.test.js` runs the real UI builders against a window that enforces the policy. Verified on a live `youtube.com/watch` page.
+- [x] **YouTube action-row placement and size.** The button used to mount beside the `#actions` wrapper, outside the row of 40 px action buttons and half a row higher, and at 28×28 it looked undersized next to Like/Share/More. It now mounts after the last button of `#top-level-buttons-computed` and a YouTube-scoped CSS rule sizes it to 40×40 with a 24 px glyph. Verified on a live `youtube.com/watch` page at 800–1440 px: the button is the row's last child and its top edge matches the row at every width, including when the action bar renders after the page shell.
 
 ## Live marker verification
 
@@ -27,7 +28,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 | Facebook | `data-ad-preview="message"` and author header; detail below. |
 | Instagram | Caption and username containers; detail below. |
 | Threads | `followsSiblingPost` heuristic: replies rendered as direct siblings of a nested thread can leak as posts, and feed posts sharing one wrapper div after the first are dropped as replies; details below. |
-| YouTube | Watch `#primary`, `#secondary` sidebar and poster; detail below. |
+| YouTube | Watch action-row mount and 40 px size verified live (see Verified fixes); Shorts not handled; detail below. |
 | TikTok | Video/feed/post markers; detail below. |
 | Pinterest | Hover action bar versus footer; the low-confidence fallback `[class*="action"], [class*="footer"]` is unverified and can match unrelated footer or profile chrome; detail below. |
 | Medium | Canonical URL and paywall overlay; detail below. |
@@ -65,7 +66,7 @@ Confirm each item against the real signed-in page, not against a fixture. Record
 - [ ] LinkedIn: verify the description wrapper, the show-more button, `[data-urn*="urn:li:activity"]` roots, author, image area and social action bar.
 - [ ] Facebook: verify `[role="article"]` discovery, `[data-ad-preview="message"]`, the author header, `/posts/` and `story_fbid` permalinks and the share-button parent (highest churn risk).
 - [ ] Instagram: verify outermost `article` discovery, the caption and username containers outside `header`, carousel order (largest `srcset`), the action `section` mount and `/reel/` links.
-- [ ] YouTube: verify watch-page and card discovery, canonical URL, poster/thumbnail media, the `#primary` column mount, and that the `#secondary` sidebar is neither captured nor used as a mount point.
+- [ ] YouTube: verify watch-page and card discovery, canonical URL, poster/thumbnail media, and that the action-row mount after `#top-level-buttons-computed > *:last-child` stays in the row (the placement and 40 px size are already confirmed live; see Verified fixes), and that the `#secondary` sidebar is neither captured nor used as a mount point.
 - [ ] TikTok: verify `[data-e2e="browse-video"]` and feed card discovery, the description/alt fallback, author, poster media and share-bar mount.
 - [ ] Bluesky: verify `[data-testid="feedItem"]` discovery, `/post/` links, the bare-handle/`@handle` author convention, embed images and avatar exclusion.
 - [ ] Mastodon: verify the `meta[name="generator"]` probe on real instances, outermost `.status` selection, own-status filtering, `.account__display-name` handle parsing and the action-bar mount.

@@ -25,15 +25,24 @@
         </div>
         <div id="top-row">
           <div id="actions">
-            <ytd-toggle-button-renderer>
-              <button type="button" aria-label="Like">Like</button>
-            </ytd-toggle-button-renderer>
-            <ytd-button-renderer>
-              <button type="button" aria-label="Share">Share</button>
-            </ytd-button-renderer>
-            <ytd-menu-renderer>
-              <button type="button" aria-label="More actions">More</button>
-            </ytd-menu-renderer>
+            <div id="actions-inner">
+              <div id="menu">
+                <ytd-menu-renderer>
+                  <div id="top-level-buttons-computed">
+                    <segmented-like-dislike-button-view-model>
+                      <button type="button" aria-label="Like">Like</button>
+                    </segmented-like-dislike-button-view-model>
+                    <yt-button-view-model>
+                      <button type="button" aria-label="Share">Share</button>
+                    </yt-button-view-model>
+                  </div>
+                  <div id="flexible-item-buttons"></div>
+                  <yt-button-shape>
+                    <button type="button" aria-label="More actions">More</button>
+                  </yt-button-shape>
+                </ytd-menu-renderer>
+              </div>
+            </div>
           </div>
         </div>
         <div id="description">

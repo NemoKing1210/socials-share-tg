@@ -420,6 +420,23 @@
 }
 
 /*
+ * YouTube renders its action bar as 40px round buttons with an 8px gap
+ * between them. Matching that size keeps our button in the same rhythm as
+ * Like/Share/More; the 24px glyph matches their icon size. Scoped by the
+ * adapter id the feature stamps on every button, so no other site changes.
+ */
+.sst-share-btn[data-sst-adapter="youtube"] {
+  width: 40px;
+  height: 40px;
+  margin-inline-start: 8px;
+}
+
+.sst-share-btn[data-sst-adapter="youtube"] svg {
+  width: 24px;
+  height: 24px;
+}
+
+/*
  * Monochrome: no brand disc, the border and (via `currentColor`) any stroke
  * follow the host's text colour. The shared brand-mark SVG carries baked-in
  * fills, so it is desaturated instead of recoloured.

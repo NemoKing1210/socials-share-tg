@@ -22,6 +22,30 @@ const CARD_SELECTOR = 'ytd-rich-item-renderer';
 const POST_SELECTOR = `${WATCH_SELECTOR}, ${CARD_SELECTOR}`;
 /** A watch page's permalink lives in a document-level canonical link. */
 const CANONICAL_SELECTOR = 'link[rel="canonical"][href]';
+/**
+ * Watch-page mount candidates, most specific first.
+ *
+ * The action bar is a row of 40px round buttons (Like/Dislike, Share, Lens,
+ * Download, More). Inserting after the row's last button makes our button a
+ * member of that same flex row, so it lines up with them at every width and,
+ * with the YouTube rule in `app.css`, matches their size.
+ *
+ * The row is `#top-level-buttons-computed`; mounting after its last child is
+ * the one placement that stays on the row from 800px to 1440px. Inserting
+ * beside a child of `ytd-menu-renderer` instead wraps onto a second row once
+ * the container gets tight (it does at 900px), and a button inserted beside
+ * `#actions` sits outside the row and half a row higher.
+ *
+ * There is deliberately no `#top-row` fallback: the row renders about a
+ * second after the page shell, and a button put there instead of in the row
+ * never becomes part of it. Returning no mount point makes the mount fail
+ * without marking the post, so the container observer retries and mounts
+ * correctly once the action bar exists.
+ */
+const WATCH_MOUNT_SELECTORS = [
+  '#top-level-buttons-computed > *:last-child',
+  '#actions ytd-menu-renderer > *:last-child',
+];
 
 /** The current page href, or '' outside a DOM. */
 function currentHref() {
@@ -274,7 +298,7 @@ function getMountPoint(post) {
   if (!post) return null;
 
   if (isWatch(post)) {
-    return queryFirst(post, ['#actions', '#top-row']);
+    return queryFirst(post, WATCH_MOUNT_SELECTORS);
   }
 
   const menu = queryFirst(post, ['#menu']);

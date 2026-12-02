@@ -304,6 +304,40 @@ test('a re-render that drops the button re-mounts exactly one', () => {
   }
 });
 
+test('a mount point that appears later is picked up on the next sync', () => {
+  // YouTube renders the post shell before its action bar. A null mount point
+  // must fail without marking the post, so the next pass mounts correctly
+  // instead of the button sticking to a weaker fallback forever.
+  const restore = installStorage();
+  const { document, cleanup } = installDom(
+    '<main><article><div id="shell"></div></article></main>',
+    { url: SITE_URL },
+  );
+  try {
+    registerSite(siteAdapter({ getMountPoint: (post) => post.querySelector('.actions') }));
+
+    syncPosts();
+    const post = document.querySelector('article');
+    assert.equal(document.querySelectorAll('.sst-share-btn').length, 0);
+    assert.equal(post.hasAttribute(MARK_ATTR), false, 'a failed mount must not mark the post');
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    document.getElementById('shell').appendChild(actions);
+    syncPosts();
+
+    const button = post.querySelector('.sst-share-btn');
+    assert.ok(button, 'the retry mounts the button');
+    assert.equal(button.previousSibling, actions, 'the button goes right after its mount point');
+    assert.equal(post.getAttribute(MARK_ATTR), '1');
+    assert.equal(getMountStats().mounted, 1);
+  } finally {
+    teardownFeature();
+    restore();
+    cleanup();
+  }
+});
+
 test('disabling the site removes every button and its marker', () => {
   const restore = installStorage();
   const { document, cleanup } = installDom(

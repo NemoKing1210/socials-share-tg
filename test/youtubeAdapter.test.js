@@ -115,16 +115,41 @@ test('watch: the capture node falls back to #player without #primary', () => {
   });
 });
 
-test('watch: mount point sits in #actions and the capture node is #primary', () => {
+test('watch: mount point is the last button of the action button row', () => {
   const post = youtube.findPosts(watchPage.document)[0];
   const actions = watchPage.document.querySelector('#actions');
+  const row = watchPage.document.querySelector('#top-level-buttons-computed');
+  const lastButton = row.lastElementChild;
   const mount = youtube.getMountPoint(post);
-  assert.ok(mount, 'a mount point is required');
+  assert.equal(
+    mount,
+    lastButton,
+    'the button goes beside the last button of the row so it joins that row',
+  );
   assert.ok(actions.contains(mount), 'the mount point must live inside #actions');
   const capture = youtube.getCaptureNode(post);
   assert.equal(capture, watchPage.document.querySelector('#primary'));
   assert.equal(capture.contains(watchPage.document.querySelector('#secondary')), false);
   assert.equal(youtube.getTheme(post), 'light');
+});
+
+test('watch: mount point degrades to the menu renderer, then reports none', () => {
+  withFixture('youtube/watch', ({ document }) => {
+    const post = youtube.findPosts(document)[0];
+    const renderer = document.querySelector('#actions ytd-menu-renderer');
+    const rendererLast = renderer.lastElementChild;
+
+    document.querySelector('#top-level-buttons-computed').remove();
+    assert.equal(youtube.getMountPoint(post), rendererLast);
+
+    // No `#actions`/`#top-row` fallback: a button mounted beside the action
+    // bar sits outside the button row, half a row higher. Returning null
+    // lets the lifecycle retry after the host renders the bar.
+    renderer.remove();
+    assert.equal(youtube.getMountPoint(post), null);
+    assert.ok(document.querySelector('#actions'), 'the outer #actions wrapper is still present');
+    assert.ok(document.querySelector('#top-row'), 'the #top-row shell is still present');
+  });
 });
 
 test('feed: findPosts returns the two rich item cards', () => {
