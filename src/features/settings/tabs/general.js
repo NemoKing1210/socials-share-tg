@@ -3,7 +3,12 @@
  * share-button style. Every control mutates the supplied draft only; the panel
  * shell owns persistence.
  */
-import { SUPPORTED_LANGUAGES, TOAST_MAX_DURATION_MS } from '../../../core/constants.js';
+import {
+  PANEL_WIDTH_MAX,
+  PANEL_WIDTH_MIN,
+  SUPPORTED_LANGUAGES,
+  TOAST_MAX_DURATION_MS,
+} from '../../../core/constants.js';
 import { t } from '../../../i18n/index.js';
 import { LOCALE_NATIVE_NAMES } from '../../../i18n/meta.js';
 import {
@@ -13,7 +18,7 @@ import {
   createSelect,
   createSwitchRow,
 } from '../controls.js';
-import { getDraft } from '../panel.js';
+import { applyDockWidth, getDraft } from '../panel.js';
 
 /**
  * @param {Record<string, string>} draft
@@ -33,10 +38,7 @@ function languageOptions(draft) {
  * @param {object} [draft]
  */
 export function renderGeneral(container, draft = getDraft()) {
-  const section = createSection({
-    title: t('tab.general'),
-    hint: t('tab.general.desc'),
-  });
+  const section = createSection({});
   container.appendChild(section);
 
   section.appendChild(createSwitchRow({
@@ -70,7 +72,10 @@ export function renderGeneral(container, draft = getDraft()) {
     },
   }));
 
-  section.appendChild(createSwitchRow({
+  const interfaceSection = createSection({});
+  container.appendChild(interfaceSection);
+
+  interfaceSection.appendChild(createSwitchRow({
     checked: draft.toasts.enabled,
     label: t('general.toasts'),
     hint: t('general.toastsDesc'),
@@ -79,7 +84,7 @@ export function renderGeneral(container, draft = getDraft()) {
     },
   }));
 
-  section.appendChild(createRow({
+  interfaceSection.appendChild(createRow({
     label: t('general.toastPosition'),
     control: createSelect({
       options: [
@@ -96,7 +101,7 @@ export function renderGeneral(container, draft = getDraft()) {
     }),
   }));
 
-  section.appendChild(createRow({
+  interfaceSection.appendChild(createRow({
     label: t('general.toastDuration'),
     control: createNumberInput({
       value: draft.toasts.duration,
@@ -109,7 +114,7 @@ export function renderGeneral(container, draft = getDraft()) {
     }),
   }));
 
-  section.appendChild(createRow({
+  interfaceSection.appendChild(createRow({
     label: t('general.buttonStyle'),
     control: createSelect({
       options: [
@@ -122,5 +127,23 @@ export function renderGeneral(container, draft = getDraft()) {
         draft.button.style = value;
       },
     }),
+  }));
+
+  const widthInput = createNumberInput({
+    value: draft.panel.width,
+    min: PANEL_WIDTH_MIN,
+    max: PANEL_WIDTH_MAX,
+    label: t('settings.width'),
+    onChange: (value) => {
+      draft.panel.width = value;
+      applyDockWidth(value);
+    },
+  });
+  widthInput.dataset.sstPanelWidth = 'true';
+
+  interfaceSection.appendChild(createRow({
+    label: t('settings.width'),
+    hint: t('settings.widthHint', { min: PANEL_WIDTH_MIN, max: PANEL_WIDTH_MAX }),
+    control: widthInput,
   }));
 }

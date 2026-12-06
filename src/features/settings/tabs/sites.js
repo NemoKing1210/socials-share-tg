@@ -84,10 +84,7 @@ async function runDiagnosis() {
  * @param {object} [draft]
  */
 export function renderSites(container, draft = getDraft()) {
-  const section = createSection({
-    title: t('tab.sites'),
-    hint: t('sites.desc'),
-  });
+  const section = createSection({});
   container.appendChild(section);
 
   for (const id of SITE_IDS) {
@@ -113,7 +110,8 @@ export function renderSites(container, draft = getDraft()) {
   result.setAttribute('role', 'status');
   result.hidden = true;
 
-  section.appendChild(createRow({
+  const diagnose = createSection({ nested: true });
+  diagnose.appendChild(createRow({
     label: t('sites.diagnose'),
     hint: t('sites.diagnoseDesc'),
     control: createButton({
@@ -125,5 +123,6 @@ export function renderSites(container, draft = getDraft()) {
       },
     }),
   }));
-  section.appendChild(result);
+  diagnose.appendChild(result);
+  section.appendChild(diagnose);
 }

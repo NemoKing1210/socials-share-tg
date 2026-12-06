@@ -4,11 +4,16 @@
  * Telegram target, the text template with a live preview, the post-text limit
  * and the per-action menu switches. `applyTemplate` comes from `utils/text.js`
  * so this tab never imports the share feature.
+ *
+ * The preview is a small Telegram chat mock: an incoming sample line and an
+ * outgoing bubble that shows the rendered template. It is explicitly labelled
+ * as a preview — it never pretends to be a real conversation.
  */
 import { SHARE_TEXT_TRIM_MAX } from '../../../core/constants.js';
 import { t } from '../../../i18n/index.js';
 import { applyTemplate } from '../../../utils/text.js';
 import { el } from '../../../utils/dom.js';
+import { telegramIcon } from '../../../ui/icons.js';
 import {
   createField,
   createNumberInput,
@@ -30,14 +35,48 @@ export const SAMPLE_VARS = Object.freeze({
 });
 
 /**
+ * Build the Telegram-styled preview card.
+ *
+ * @param {string} template
+ * @returns {{ chat: HTMLElement, preview: HTMLElement }}
+ */
+function createChatPreview(template) {
+  const chat = el('div', 'sst-chat');
+
+  const head = el('div', 'sst-chat__head');
+  const mark = el('span', 'sst-chat__mark');
+  mark.setAttribute('aria-hidden', 'true');
+  const icon = telegramIcon();
+  if (icon) {
+    icon.setAttribute('width', '18');
+    icon.setAttribute('height', '18');
+    mark.appendChild(icon);
+  }
+  head.appendChild(mark);
+  head.appendChild(el('span', 'sst-chat__name', t('share.previewChat')));
+  chat.appendChild(head);
+
+  const stream = el('div', 'sst-chat__stream');
+  const incoming = el('div', 'sst-chat__bubble sst-chat__bubble--in', t('share.previewSample'));
+  incoming.setAttribute('aria-hidden', 'true');
+  stream.appendChild(incoming);
+
+  const preview = el('div', 'sst-chat__bubble sst-chat__bubble--out sst-share-preview');
+  preview.dataset.sstSettingsOnly = 'true';
+  preview.setAttribute('aria-live', 'polite');
+  preview.textContent = applyTemplate(template, SAMPLE_VARS);
+  stream.appendChild(preview);
+
+  chat.appendChild(stream);
+  return { chat, preview };
+}
+
+/**
  * @param {HTMLElement} container
  * @param {object} [draft]
  */
 export function renderSharing(container, draft = getDraft()) {
-  const section = createSection({
-    title: t('tab.sharing'),
-    hint: t('tab.sharing.desc'),
-  });
+  const section = createSection({});
   container.appendChild(section);
 
   section.appendChild(createRow({
@@ -56,10 +95,7 @@ export function renderSharing(container, draft = getDraft()) {
     }),
   }));
 
-  const preview = el('div', 'sst-share-preview');
-  preview.dataset.sstSettingsOnly = 'true';
-  preview.setAttribute('aria-live', 'polite');
-  preview.textContent = applyTemplate(draft.share.textTemplate, SAMPLE_VARS);
+  const { chat, preview } = createChatPreview(draft.share.textTemplate);
 
   section.appendChild(createField({
     label: t('share.template'),
@@ -76,7 +112,7 @@ export function renderSharing(container, draft = getDraft()) {
 
   section.appendChild(createField({
     label: t('share.preview'),
-    control: preview,
+    control: chat,
   }));
 
   section.appendChild(createRow({
@@ -96,6 +132,7 @@ export function renderSharing(container, draft = getDraft()) {
   const actions = createSection({
     title: t('share.actions'),
     hint: t('share.actionsDesc'),
+    nested: true,
   });
   section.appendChild(actions);
 

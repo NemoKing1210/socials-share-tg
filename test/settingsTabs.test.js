@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installDom } from './helpers/dom.js';
 import {
+  PANEL_WIDTH_MAX,
+  PANEL_WIDTH_MIN,
   SITE_IDS,
   SHARE_TEXT_TRIM_MAX,
   TOAST_MAX_DURATION_MS,
@@ -589,6 +591,83 @@ test('initSettingsFeature registers the six pages once and maps tab aliases', ()
     openSettings('screenshot');
     active = document.querySelector('.sst-panel__nav-item[aria-current="page"]');
     assert.equal(active.dataset.pageId, 'screenshot');
+  } finally {
+    teardown();
+  }
+});
+
+test('General tab edits the panel width in the draft', () => {
+  setup();
+  try {
+    const { window } = env;
+    const draft = getDraft();
+    const container = makeContainer();
+    renderGeneral(container, draft);
+
+    const width = controlFor(container, t('settings.width'), 'input[type="number"]');
+    assert.equal(width.min, String(PANEL_WIDTH_MIN));
+    assert.equal(width.max, String(PANEL_WIDTH_MAX));
+    assert.equal(width.value, '720');
+    assert.equal(width.dataset.sstPanelWidth, 'true');
+
+    change(window, width, '640');
+    assert.equal(draft.panel.width, 640);
+    assert.equal(getSettings().panel.width, 720, 'the draft must not persist');
+
+    change(window, width, '9999');
+    assert.equal(width.value, String(PANEL_WIDTH_MAX));
+  } finally {
+    teardown();
+  }
+});
+
+test('tabs no longer repeat the page title or description', () => {
+  setup();
+  try {
+    const renderers = [
+      [renderGeneral, t('tab.general')],
+      [renderSites, t('tab.sites')],
+      [renderSharing, t('tab.sharing')],
+      [renderScreenshot, t('tab.screenshot')],
+      [renderBackup, t('tab.backup')],
+      [renderAbout, t('tab.about')],
+    ];
+    for (const [render, title] of renderers) {
+      const container = makeContainer();
+      render(container, getDraft());
+      assert.equal(container.textContent.includes(title), false, `${title} is not repeated`);
+      assert.equal(container.textContent.includes(t('tab.general.desc')), false);
+    }
+  } finally {
+    teardown();
+  }
+});
+
+test('Sharing tab previews the template as a Telegram chat', () => {
+  setup();
+  try {
+    const { window } = env;
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+
+    const chat = container.querySelector('.sst-chat');
+    assert.ok(chat);
+    assert.equal(chat.querySelector('.sst-chat__head').textContent, t('share.previewChat'));
+    assert.equal(
+      chat.querySelector('.sst-chat__bubble--in').textContent,
+      t('share.previewSample'),
+    );
+
+    const preview = chat.querySelector('.sst-chat__bubble--out.sst-share-preview');
+    assert.ok(preview);
+    assert.equal(preview.dataset.sstSettingsOnly, 'true');
+    assert.equal(preview.getAttribute('aria-live'), 'polite');
+    assert.equal(preview.textContent, 'Hello world');
+
+    const template = controlFor(container, t('share.template'), 'textarea');
+    input(window, template, '{text} — {title}');
+    assert.equal(preview.textContent, 'Hello world — Title');
   } finally {
     teardown();
   }

@@ -32,10 +32,7 @@ function createLink(href) {
  * @param {object} [draft]
  */
 export function renderAbout(container, draft = getDraft()) {
-  const section = createSection({
-    title: t('tab.about'),
-    hint: t('tab.about.desc'),
-  });
+  const section = createSection({});
   container.appendChild(section);
 
   section.appendChild(createRow({
@@ -43,7 +40,7 @@ export function renderAbout(container, draft = getDraft()) {
     control: el('strong', 'sst-about__version', getScriptVersion()),
   }));
 
-  const linksSection = createSection({ title: t('about.links') });
+  const linksSection = createSection({ title: t('about.links'), nested: true });
   const links = el('div', 'sst-about__links');
   for (const href of LINKS) links.appendChild(createLink(href));
   linksSection.appendChild(links);
@@ -54,9 +51,11 @@ export function renderAbout(container, draft = getDraft()) {
     control: el('span', 'sst-about__license', 'MIT'),
   }));
 
-  const thirdParty = createSection({ title: t('about.thirdParty') });
+  const thirdParty = createSection({ title: t('about.thirdParty'), nested: true });
   thirdParty.appendChild(el('p', 'sst-about__third-party', 'modern-screenshot (MIT)'));
   section.appendChild(thirdParty);
 
-  section.appendChild(el('p', 'sst-hint sst-about__disclaimer', t('about.disclaimer')));
+  const notice = createSection({});
+  notice.appendChild(el('p', 'sst-hint sst-about__disclaimer', t('about.disclaimer')));
+  container.appendChild(notice);
 }

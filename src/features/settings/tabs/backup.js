@@ -237,10 +237,7 @@ export function resetDraft(draft) {
  * @param {object} [draft]
  */
 export function renderBackup(container, draft = getDraft()) {
-  const section = createSection({
-    title: t('tab.backup'),
-    hint: t('tab.backup.desc'),
-  });
+  const section = createSection({});
   container.appendChild(section);
 
   section.appendChild(createRow({
@@ -285,7 +282,8 @@ export function renderBackup(container, draft = getDraft()) {
   }));
   section.appendChild(fileInput);
 
-  section.appendChild(createRow({
+  const resetSection = createSection({});
+  resetSection.appendChild(createRow({
     label: t('backup.reset'),
     control: createButton({
       label: t('backup.reset'),
@@ -303,4 +301,5 @@ export function renderBackup(container, draft = getDraft()) {
       },
     }),
   }));
+  container.appendChild(resetSection);
 }

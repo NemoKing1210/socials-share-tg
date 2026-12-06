@@ -3,6 +3,7 @@
  * capture-detail switches.
  */
 import { t } from '../../../i18n/index.js';
+import { el } from '../../../utils/dom.js';
 import {
   createNumberInput,
   createRow,
@@ -17,10 +18,7 @@ import { getDraft } from '../panel.js';
  * @param {object} [draft]
  */
 export function renderScreenshot(container, draft = getDraft()) {
-  const section = createSection({
-    title: t('tab.screenshot'),
-    hint: t('tab.screenshot.desc'),
-  });
+  const section = createSection({});
   container.appendChild(section);
 
   section.appendChild(createRow({
@@ -85,7 +83,7 @@ export function renderScreenshot(container, draft = getDraft()) {
     },
   }));
 
-  section.appendChild(createRow({
-    label: t('screenshot.notes'),
-  }));
+  const notes = createSection({});
+  notes.appendChild(el('p', 'sst-hint sst-callout', t('screenshot.notes')));
+  container.appendChild(notes);
 }
