@@ -1,9 +1,13 @@
 /**
  * Settings panel shell.
  *
- * Pages register themselves with `registerPage`; the shell owns the dialog,
+ * Pages register themselves with `registerPage`; the shell owns the dock,
  * navigation, search filter, draft state and persistence. The draft is a deep
  * clone of the stored settings, so pages mutate it freely until Save.
+ *
+ * The panel docks to the right edge of the window and pushes the page aside by
+ * its own width, so the page stays visible and scrollable while settings are
+ * previewed against it. It is not modal: no scroll lock and no focus trap.
  */
 import { createIcon } from '../../ui/icons.js';
 import { emit } from '../../core/bus.js';
@@ -13,9 +17,10 @@ import { getSettings, normalizeImportedSettings, saveSettings } from '../../core
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { el, toArray } from '../../utils/dom.js';
-import { lockPageScroll, unlockPageScroll } from '../../utils/scrollLock.js';
+import { pageThemeClass } from '../../utils/theme.js';
 import { confirmDialog } from './confirm.js';
 import { createButton } from './controls.js';
+import { DOCK_DEFAULT, DOCK_MAX, DOCK_MIN, DOCK_STEP, DOCK_STEP_LARGE, clampChosenWidth, clampDockWidth, dockOffset, isFullDock } from './dock.js';
 
 const log = createLogger('settings-panel');
 
@@ -30,19 +35,15 @@ const SETTINGS_EVENTS = [
   'settings:toasts',
 ];
 
-const FOCUSABLE_SELECTOR = [
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'a[href]',
-  '[tabindex]:not([tabindex="-1"])',
-].join(', ');
+/** Classes stamped on `<html>` while the dock is open. */
+const DOCK_OPEN_CLASS = 'sst-dock-open';
+const DOCK_FULL_CLASS = 'sst-dock-full';
+/** Stamped on `<html>` while the rail's edge is being dragged. */
+const DOCK_RESIZE_CLASS = 'sst-dock-resizing';
 
 /** id -> normalised page descriptor, in registration order. */
 const pages = new Map();
 
-let panelSeq = 0;
 /** @type {object|null} */
 let state = null;
 
@@ -102,16 +103,18 @@ export function closeSettingsPanel() {
   if (!current) return;
   state = null;
   try {
+    endResizeDrag(current);
     document.removeEventListener('keydown', current.onKeyDown, true);
+    window.removeEventListener('resize', current.onResize);
   } catch {
     /* the document may already be gone */
   }
   try {
-    current.overlay.remove();
-    unlockPageScroll();
+    current.dock.remove();
+    clearDockGeometry();
     const previous = current.previousFocus;
     if (previous && previous.isConnected && typeof previous.focus === 'function') {
-      previous.focus();
+      previous.focus({ preventScroll: true });
     }
   } catch {
     /* teardown is best-effort */
@@ -149,7 +152,7 @@ export function applyImportedSettings(settings) {
 }
 
 /**
- * Build the dialog and append it to the page. Any open panel is rebuilt.
+ * Build the dock and append it to the page. Any open panel is rebuilt.
  *
  * @param {string} [pageId]
  */
@@ -159,50 +162,74 @@ export function openSettingsPanel(pageId) {
 
   const draft = getDraft();
   const previousFocus = document.activeElement;
-  const overlay = el('div', 'sst-panel');
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.tabIndex = -1;
 
-  const dialog = el('div', 'sst-panel__dialog');
-  overlay.appendChild(dialog);
+  // The dock root is a positioning frame only; the rail inside it is the
+  // complementary landmark. A `div` is used rather than `<aside>` because some
+  // host pages restyle or repurpose semantic landmarks.
+  const dock = el('div', 'sst-dock');
+  dock.classList.add(pageThemeClass());
+
+  const panel = el('section', 'sst-panel');
+  panel.setAttribute('role', 'complementary');
+  panel.setAttribute('aria-label', t('settings.title'));
+  panel.tabIndex = -1;
+
+  const resizer = el('div', 'sst-panel__resizer');
+  resizer.tabIndex = 0;
+  resizer.setAttribute('role', 'separator');
+  resizer.setAttribute('aria-orientation', 'vertical');
+  resizer.setAttribute('aria-label', t('settings.resize'));
+  resizer.setAttribute('aria-valuemin', String(DOCK_MIN));
+  resizer.setAttribute('aria-valuemax', String(DOCK_MAX));
+  panel.appendChild(resizer);
+
+  dock.appendChild(panel);
 
   const header = el('header', 'sst-panel__header');
-  const titleId = `sst-panel-title-${++panelSeq}`;
   const title = el('h2', 'sst-panel__title', t('settings.title'));
-  title.id = titleId;
-  overlay.setAttribute('aria-labelledby', titleId);
   header.appendChild(title);
+
+  const closeButton = el('button', 'sst-panel__close');
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', t('settings.close'));
+  closeButton.appendChild(createIcon('close', 'error') ?? document.createTextNode('×'));
+  closeButton.addEventListener('click', closeSettingsPanel);
+  header.appendChild(closeButton);
 
   const search = el('input', 'sst-panel__search');
   search.type = 'search';
   search.placeholder = t('settings.search');
   search.setAttribute('aria-label', t('settings.search'));
   header.appendChild(search);
-  dialog.appendChild(header);
+  panel.appendChild(header);
+
+  const main = el('div', 'sst-panel__main');
+  panel.appendChild(main);
 
   const nav = el('nav', 'sst-panel__nav');
   nav.setAttribute('aria-label', t('settings.title'));
-  dialog.appendChild(nav);
+  main.appendChild(nav);
 
   const body = el('div', 'sst-panel__body');
-  dialog.appendChild(body);
+  body.tabIndex = -1;
+  main.appendChild(body);
 
   const footer = el('footer', 'sst-panel__footer');
   footer.append(
     createButton({ label: t('settings.save'), tone: 'primary', onClick: savePanel }),
-    createButton({ label: t('settings.cancel'), tone: 'ghost', onClick: closeSettingsPanel }),
     createButton({ label: t('settings.reset'), tone: 'danger', onClick: handleReset }),
+    createButton({ label: t('settings.cancel'), tone: 'ghost', onClick: closeSettingsPanel }),
   );
-  dialog.appendChild(footer);
+  panel.appendChild(footer);
 
   const requested = typeof pageId === 'string' && pages.has(pageId)
     ? pageId
     : firstPageId();
 
   const current = {
-    overlay,
-    dialog,
+    dock,
+    panel,
+    resizer,
     nav,
     body,
     search,
@@ -211,27 +238,260 @@ export function openSettingsPanel(pageId) {
     activePageId: requested,
     emptyEl: null,
     onKeyDown: null,
+    onResize: null,
+    width: clampChosenWidth(draft.panel?.width),
+    full: false,
+    dragging: false,
+    onResizerKeyDown: null,
+    onResizerPointerDown: null,
+    onDragMove: null,
+    onDragEnd: null,
+    dragClientX: null,
   };
   current.onKeyDown = (event) => handleKeyDown(current, event);
+  current.onResize = () => syncDockGeometry(current);
+  current.onResizerKeyDown = (event) => handleResizerKeyDown(current, event);
+  current.onResizerPointerDown = (event) => startResizeDrag(current, event);
+  current.onDragMove = (event) => handleDragMove(current, event);
+  current.onDragEnd = () => endResizeDrag(current);
   state = current;
+
+  resizer.addEventListener('keydown', current.onResizerKeyDown);
+  resizer.addEventListener('pointerdown', current.onResizerPointerDown);
+  resizer.addEventListener('dblclick', () => setDockWidth(current, DOCK_DEFAULT));
 
   search.addEventListener('input', () => {
     if (state === current) applySearch(current);
   });
-  overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) closeSettingsPanel();
-  });
   document.addEventListener('keydown', current.onKeyDown, true);
+  window.addEventListener('resize', current.onResize);
 
   buildNav(current);
   renderActivePage(current);
 
-  document.body.appendChild(overlay);
-  lockPageScroll();
+  document.body.appendChild(dock);
+  syncDockGeometry(current);
+  document.documentElement.classList.add(DOCK_OPEN_CLASS);
+
   try {
-    overlay.focus();
+    panel.focus({ preventScroll: true });
   } catch {
     /* focus is best-effort */
+  }
+}
+
+/** Current layout viewport width, or `null` when it cannot be read. */
+function layoutWidth() {
+  try {
+    return window.innerWidth;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Recompute the full-rail state for the current window. The chosen width is
+ * left alone: only rendering caps it, so a window resize never rewrites the
+ * stored preference.
+ *
+ * @param {object} current
+ */
+function syncDockGeometry(current) {
+  if (state !== current) return;
+  current.full = isFullDock(layoutWidth());
+  applyDockGeometry(current);
+}
+
+/** @param {object} current */
+function applyDockGeometry(current) {
+  const viewport = layoutWidth();
+  const root = document.documentElement;
+  const rendered = current.full ? 0 : dockOffset(current.width, viewport);
+
+  if (current.full) root.style.removeProperty('--sst-dock-width');
+  else root.style.setProperty('--sst-dock-width', `${clampDockWidth(current.width, viewport)}px`);
+  root.style.setProperty('--sst-dock-offset', `${rendered}px`);
+  current.dock.classList.toggle('sst-dock--full', current.full);
+  root.classList.toggle(DOCK_FULL_CLASS, current.full);
+  if (current.resizer) {
+    current.resizer.hidden = current.full;
+    current.resizer.setAttribute('aria-valuenow', String(current.width));
+    current.resizer.setAttribute(
+      'aria-valuetext',
+      `${clampDockWidth(current.width, viewport)} px`,
+    );
+  }
+}
+
+/**
+ * Adopt a new chosen width: clamp it, write it to the draft, re-render and
+ * keep any open width field in sync.
+ *
+ * @param {object} current
+ * @param {unknown} value
+ */
+function setDockWidth(current, value) {
+  if (state !== current) return;
+  const next = clampChosenWidth(value);
+  current.width = next;
+  try {
+    if (!current.draft.panel || typeof current.draft.panel !== 'object') current.draft.panel = {};
+    current.draft.panel.width = next;
+  } catch {
+    /* a frozen draft must not break resizing */
+  }
+  applyDockGeometry(current);
+  for (const input of current.panel.querySelectorAll('[data-sst-panel-width]')) {
+    input.value = String(next);
+  }
+}
+
+/**
+ * Apply a width to the open dock. A closed dock ignores it: the next open
+ * reads the stored value.
+ *
+ * @param {unknown} value
+ */
+export function applyDockWidth(value) {
+  const current = state;
+  if (!current) return;
+  setDockWidth(current, value);
+}
+
+/**
+ * The viewport width a pointer position implies for the rail.
+ *
+ * @param {object} current
+ * @param {number} clientX
+ * @returns {number}
+ */
+function widthFromPointer(current, clientX) {
+  const viewport = layoutWidth();
+  if (viewport === null) return current.width;
+  return viewport - Number(clientX);
+}
+
+/**
+ * Begin a pointer drag on the rail edge. Pointer capture is attempted but
+ * never required: the listeners that do the work live on `document`.
+ *
+ * @param {object} current
+ * @param {PointerEvent} event
+ */
+function startResizeDrag(current, event) {
+  if (state !== current) return;
+  try {
+    if (event && event.button !== undefined && event.button !== 0) return;
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+  } catch {
+    /* a hostile event object is ignored */
+  }
+
+  current.dragging = true;
+  try {
+    document.documentElement.classList.add(DOCK_RESIZE_CLASS);
+  } catch {
+    /* styling is best-effort */
+  }
+  try {
+    if (current.resizer && typeof current.resizer.setPointerCapture === 'function') {
+      current.resizer.setPointerCapture(event.pointerId);
+    }
+  } catch {
+    /* document-level listeners carry the drag anyway */
+  }
+
+  try {
+    document.addEventListener('pointermove', current.onDragMove);
+    document.addEventListener('pointerup', current.onDragEnd);
+    document.addEventListener('pointercancel', current.onDragEnd);
+  } catch {
+    /* the document may already be gone */
+  }
+}
+
+/** @param {object} current @param {PointerEvent} event */
+function handleDragMove(current, event) {
+  if (state !== current || !current.dragging) return;
+  try {
+    const x = Number(event.clientX);
+    if (!Number.isFinite(x)) return;
+    setDockWidth(current, widthFromPointer(current, x));
+  } catch {
+    /* one bad move never ends the drag */
+  }
+}
+
+/** @param {object} current */
+function endResizeDrag(current) {
+  if (!current.dragging) return;
+  current.dragging = false;
+  try {
+    document.removeEventListener('pointermove', current.onDragMove);
+    document.removeEventListener('pointerup', current.onDragEnd);
+    document.removeEventListener('pointercancel', current.onDragEnd);
+    document.documentElement.classList.remove(DOCK_RESIZE_CLASS);
+  } catch {
+    /* teardown is best-effort */
+  }
+  try {
+    if (current.resizer && typeof current.resizer.releasePointerCapture === 'function') {
+      current.resizer.releasePointerCapture();
+    }
+  } catch {
+    /* capture was never acquired */
+  }
+}
+
+/**
+ * Arrow keys nudge the width, Home/End jump to the bounds, Enter resets.
+ *
+ * @param {object} current
+ * @param {KeyboardEvent} event
+ */
+function handleResizerKeyDown(current, event) {
+  if (state !== current) return;
+  const step = event.shiftKey ? DOCK_STEP_LARGE : DOCK_STEP;
+  let next = null;
+
+  switch (event.key) {
+    case 'ArrowLeft':
+      next = current.width + step;
+      break;
+    case 'ArrowRight':
+      next = current.width - step;
+      break;
+    case 'Home':
+      next = DOCK_MIN;
+      break;
+    case 'End':
+      next = DOCK_MAX;
+      break;
+    case 'Enter':
+    case ' ':
+      next = DOCK_DEFAULT;
+      break;
+    default:
+      return;
+  }
+
+  try {
+    if (typeof event.preventDefault === 'function') event.preventDefault();
+  } catch {
+    /* a hostile event object is ignored */
+  }
+  setDockWidth(current, next);
+}
+
+/** Remove the page-shift styles and classes the dock added. */
+function clearDockGeometry() {
+  try {
+    const root = document.documentElement;
+    root.classList.remove(DOCK_OPEN_CLASS, DOCK_FULL_CLASS);
+    root.style.removeProperty('--sst-dock-width');
+    root.style.removeProperty('--sst-dock-offset');
+  } catch {
+    /* teardown is best-effort */
   }
 }
 
@@ -376,8 +636,9 @@ function hideEmpty(current) {
 }
 
 /**
- * Escape closes, Tab is trapped inside the dialog. While a confirm dialog is
- * open it owns the keyboard.
+ * The dock is not modal: Tab moves through the page and the rail naturally.
+ * Escape clears a non-empty search first, then closes the dock; a confirm
+ * dialog that is open owns the keyboard.
  *
  * @param {object} current
  * @param {KeyboardEvent} event
@@ -390,39 +651,19 @@ function handleKeyDown(current, event) {
     /* fall through */
   }
 
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    closeSettingsPanel();
-    return;
-  }
-  if (event.key !== 'Tab') return;
-
-  const focusable = toArray(current.overlay.querySelectorAll(FOCUSABLE_SELECTOR))
-    .filter((node) => !node.closest('[hidden]'));
-  if (focusable.length === 0) {
-    event.preventDefault();
-    return;
-  }
-
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  const active = document.activeElement;
-  // The overlay itself is focusable (`tabindex="-1"`) but is not part of the
-  // cycle, so it counts as "outside" and Tab always lands on a real control.
-  const index = focusable.indexOf(active);
-
-  // Move focus explicitly instead of relying on the host's native tab order:
-  // the cycle then wraps in both directions and can never leave the dialog.
+  if (event.key !== 'Escape') return;
   event.preventDefault();
-  let next;
-  if (index === -1) {
-    next = event.shiftKey ? last : first;
-  } else if (event.shiftKey) {
-    next = focusable[(index - 1 + focusable.length) % focusable.length];
-  } else {
-    next = focusable[(index + 1) % focusable.length];
+  if (current.search.value) {
+    current.search.value = '';
+    applySearch(current);
+    try {
+      current.search.focus();
+    } catch {
+      /* focus is best-effort */
+    }
+    return;
   }
-  next.focus();
+  closeSettingsPanel();
 }
 
 /** Save the draft, broadcast the change and close. */
@@ -453,6 +694,7 @@ async function handleReset() {
   });
   if (!confirmed || state !== current) return;
   current.draft = defaults;
+  setDockWidth(current, current.draft.panel.width);
   renderActivePage(current);
 }
 

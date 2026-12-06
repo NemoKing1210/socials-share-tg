@@ -8,7 +8,7 @@ import {
   registerPage,
 } from '../src/features/settings/panel.js';
 import { createSwitchRow } from '../src/features/settings/controls.js';
-import { DOCK_DEFAULT } from '../src/features/settings/dock.js';
+import { DOCK_DEFAULT, DOCK_MAX, DOCK_MIN } from '../src/features/settings/dock.js';
 
 let env = null;
 
@@ -284,6 +284,272 @@ test('Escape clears the search first and only then closes the dock', () => {
       cancelable: true,
     }));
     assert.equal(isSettingsPanelOpen(), false, 'the second Escape closes the dock');
+  } finally {
+    teardown();
+  }
+});
+
+test('the dock opens at the stored width', () => {
+  setup();
+  try {
+    globalThis.localStorage.setItem('sst_settings_v1', JSON.stringify({ panel: { width: 900 } }));
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+
+    const html = document.documentElement;
+    assert.equal(html.style.getPropertyValue('--sst-dock-width'), '900px');
+    assert.equal(html.style.getPropertyValue('--sst-dock-offset'), '900px');
+    const resizer = document.querySelector('.sst-panel__resizer');
+    assert.equal(resizer.getAttribute('aria-valuenow'), '900');
+  } finally {
+    teardown();
+  }
+});
+
+test('the resizer exposes slider semantics and its bounds', () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+
+    const resizer = document.querySelector('.sst-panel__resizer');
+    assert.equal(resizer.getAttribute('role'), 'separator');
+    assert.equal(resizer.getAttribute('aria-orientation'), 'vertical');
+    assert.equal(resizer.getAttribute('aria-label'), 'Resize settings panel');
+    assert.equal(resizer.getAttribute('aria-valuemin'), String(DOCK_MIN));
+    assert.equal(resizer.getAttribute('aria-valuemax'), String(DOCK_MAX));
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_DEFAULT));
+    assert.equal(resizer.tabIndex, 0);
+  } finally {
+    teardown();
+  }
+});
+
+test('dragging the left edge resizes the rail and the page shift', () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+    const html = document.documentElement;
+    const resizer = document.querySelector('.sst-panel__resizer');
+
+    resizer.dispatchEvent(new env.window.MouseEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 880,
+    }));
+    assert.equal(html.classList.contains('sst-dock-resizing'), true);
+
+    document.dispatchEvent(new env.window.MouseEvent('pointermove', {
+      bubbles: true, clientX: 880,
+    }));
+    assert.equal(html.style.getPropertyValue('--sst-dock-offset'), '720px');
+
+    document.dispatchEvent(new env.window.MouseEvent('pointermove', {
+      bubbles: true, clientX: 1000,
+    }));
+    assert.equal(html.style.getPropertyValue('--sst-dock-offset'), '600px');
+    assert.equal(resizer.getAttribute('aria-valuenow'), '600');
+
+    document.dispatchEvent(new env.window.MouseEvent('pointerup', { bubbles: true }));
+    assert.equal(html.classList.contains('sst-dock-resizing'), false);
+  } finally {
+    teardown();
+  }
+});
+
+test('dragging past a bound clamps to it', () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+    const resizer = document.querySelector('.sst-panel__resizer');
+    resizer.dispatchEvent(new env.window.MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+    document.dispatchEvent(new env.window.MouseEvent('pointermove', { bubbles: true, clientX: -400 }));
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_MAX));
+    document.dispatchEvent(new env.window.MouseEvent('pointerup', { bubbles: true }));
+  } finally {
+    teardown();
+  }
+});
+
+test('the keyboard resizes, jumps and resets the width', () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+    const html = document.documentElement;
+    const resizer = document.querySelector('.sst-panel__resizer');
+    const key = (name, shiftKey = false) => resizer.dispatchEvent(
+      new env.window.KeyboardEvent('keydown', { key: name, shiftKey, bubbles: true, cancelable: true }),
+    );
+
+    key('ArrowLeft');
+    assert.equal(resizer.getAttribute('aria-valuenow'), '744');
+    key('ArrowRight');
+    assert.equal(resizer.getAttribute('aria-valuenow'), '720');
+    key('ArrowLeft', true);
+    assert.equal(resizer.getAttribute('aria-valuenow'), '816');
+    key('Home');
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_MIN));
+    assert.equal(html.style.getPropertyValue('--sst-dock-offset'), DOCK_MIN + 'px');
+    key('End');
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_MAX));
+    // The chosen width is 1200; the 1600px window caps the render at 1040.
+    assert.equal(html.style.getPropertyValue('--sst-dock-offset'), '1040px');
+
+    resizer.dispatchEvent(new env.window.MouseEvent('dblclick', { bubbles: true }));
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_DEFAULT));
+  } finally {
+    teardown();
+  }
+});
+
+test('Cancel and Escape discard a dragged width; Save persists it', () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+    const resizer = document.querySelector('.sst-panel__resizer');
+
+    resizer.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'ArrowRight', bubbles: true, cancelable: true,
+    }));
+    document.querySelector('.sst-panel__footer .sst-btn--ghost').click();
+
+    openSettingsPanel('general');
+    assert.equal(
+      document.querySelector('.sst-panel__resizer').getAttribute('aria-valuenow'),
+      String(DOCK_DEFAULT),
+    );
+
+    document.querySelector('.sst-panel__resizer').dispatchEvent(
+      new env.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    document.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    }));
+    openSettingsPanel('general');
+    assert.equal(
+      document.querySelector('.sst-panel__resizer').getAttribute('aria-valuenow'),
+      String(DOCK_DEFAULT),
+      'Escape must not persist the dragged width',
+    );
+
+    openSettingsPanel('general');
+    document.querySelector('.sst-panel__resizer').dispatchEvent(
+      new env.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    document.querySelector('.sst-panel__footer .sst-btn--primary').click();
+    assert.equal(JSON.parse(globalThis.localStorage.getItem('sst_settings_v1')).panel.width, 696);
+
+    openSettingsPanel('general');
+    assert.equal(
+      document.querySelector('.sst-panel__resizer').getAttribute('aria-valuenow'),
+      '696',
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('the footer Reset restores the default width immediately', async () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+    const resizer = document.querySelector('.sst-panel__resizer');
+    resizer.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'ArrowRight', bubbles: true, cancelable: true,
+    }));
+    assert.equal(document.documentElement.style.getPropertyValue('--sst-dock-offset'), '696px');
+
+    document.querySelector('.sst-panel__footer .sst-btn--danger').click();
+    document.querySelector('.sst-confirm__confirm').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_DEFAULT));
+    assert.equal(
+      document.documentElement.style.getPropertyValue('--sst-dock-offset'),
+      DOCK_DEFAULT + 'px',
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('a full rail hides the resizer and keeps the chosen width', () => {
+  setup();
+  try {
+    setViewport(800);
+    registerGeneral();
+    openSettingsPanel('general');
+
+    const html = document.documentElement;
+    const resizer = document.querySelector('.sst-panel__resizer');
+    assert.equal(resizer.hidden, true);
+    assert.equal(html.classList.contains('sst-dock-full'), true);
+    assert.equal(html.style.getPropertyValue('--sst-dock-offset'), '0px');
+    assert.equal(html.style.getPropertyValue('--sst-dock-width'), '');
+  } finally {
+    teardown();
+  }
+});
+
+test('the Backup tab reset restores and applies the default width', async () => {
+  setup();
+  try {
+    setViewport(1600);
+    const { renderBackup } = await import('../src/features/settings/tabs/backup.js');
+    registerPage({ id: 'backup', labelKey: 'tab.backup', render: renderBackup });
+    openSettingsPanel('backup');
+    const resizer = document.querySelector('.sst-panel__resizer');
+    resizer.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'ArrowRight', bubbles: true, cancelable: true,
+    }));
+    assert.equal(document.documentElement.style.getPropertyValue('--sst-dock-offset'), '696px');
+
+    const resetButton = Array.from(document.querySelectorAll('.sst-panel__body button'))
+      .find((button) => button.textContent.trim() === 'Reset all settings');
+    assert.ok(resetButton);
+    resetButton.click();
+    document.querySelector('.sst-confirm__confirm').click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.equal(resizer.getAttribute('aria-valuenow'), String(DOCK_DEFAULT));
+    assert.equal(
+      document.documentElement.style.getPropertyValue('--sst-dock-offset'),
+      DOCK_DEFAULT + 'px',
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('a host that throws on setPointerCapture cannot break dragging', () => {
+  setup();
+  try {
+    setViewport(1600);
+    registerGeneral();
+    openSettingsPanel('general');
+    const resizer = document.querySelector('.sst-panel__resizer');
+    resizer.setPointerCapture = () => { throw new Error('unsupported'); };
+
+    assert.doesNotThrow(() => {
+      resizer.dispatchEvent(new env.window.MouseEvent('pointerdown', {
+        bubbles: true, button: 0, clientX: 880,
+      }));
+      document.dispatchEvent(new env.window.MouseEvent('pointermove', {
+        bubbles: true, clientX: 1000,
+      }));
+      document.dispatchEvent(new env.window.MouseEvent('pointerup', { bubbles: true }));
+    });
+    assert.equal(document.documentElement.style.getPropertyValue('--sst-dock-offset'), '600px');
   } finally {
     teardown();
   }

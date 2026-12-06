@@ -20,6 +20,7 @@ import {
   createSection,
 } from '../controls.js';
 import {
+  applyDockWidth,
   applyImportedSettings,
   getDraft,
   getScriptVersion,
@@ -297,6 +298,7 @@ export function renderBackup(container, draft = getDraft()) {
         });
         if (!confirmed) return;
         resetDraft(draft);
+        applyDockWidth(draft.panel.width);
         showToast({ type: 'success', title: t('toast.resetDone') });
       },
     }),
