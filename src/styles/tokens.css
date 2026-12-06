@@ -1,37 +1,116 @@
 /*
  * Share to Telegram — design tokens.
  *
- * The `:root` block is the light palette; `.sst-theme-dark` redefines the
- * surface/text/border tokens for dark host sites. Every injected UI element
- * gets its values from here.
+ * The `:root` block is the light palette; `.sst-theme-dark` redefines the same
+ * surfaces, text and border tokens for dark host sites. Every injected UI
+ * element gets its values from here, and an element carrying the matching
+ * `sst-theme-*` class redefines the tokens for its own subtree. That is how
+ * the settings dock, the share menu and the toasts follow the site's theme
+ * instead of the operating system's.
+ *
+ * Surfaces have three levels: `surface` is the canvas, `surface-raised` is a
+ * panel or field sitting on it, and `surface-sunken` is a rail or well that
+ * recedes below it. Keeping the levels explicit is what stops neighbouring
+ * parts of the settings dock from picking arbitrary colours.
  */
 :root {
   --sst-brand: #229ED9;
   --sst-brand-strong: #1a8bc4;
+  --sst-brand-soft: rgba(34, 158, 217, .12);
   --sst-surface: #ffffff;
   --sst-surface-raised: #f6f8fa;
+  --sst-surface-sunken: #eef1f4;
   --sst-border: rgba(0, 0, 0, .14);
+  --sst-border-strong: rgba(0, 0, 0, .24);
   --sst-text: #1f2328;
   --sst-text-muted: #656d76;
   --sst-success: #1a7f37;
   --sst-warning: #9a6700;
   --sst-danger: #cf222e;
   --sst-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+  --sst-overlay: rgba(0, 0, 0, .45);
   --sst-radius: 10px;
   --sst-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --sst-z-menu: 2147483000;
   --sst-z-toast: 2147483001;
   --sst-z-modal: 2147483002;
+  --sst-z-dock: 2147483003;
+  --sst-dock-width: 720px;
+  --sst-dock-offset: 0px;
+  --sst-ease: cubic-bezier(.2, .8, .2, 1);
+  --sst-duration: 240ms;
 }
 
 .sst-theme-dark {
   --sst-surface: #1c1f24;
   --sst-surface-raised: #262a31;
+  --sst-surface-sunken: #16181c;
   --sst-border: rgba(255, 255, 255, .16);
+  --sst-border-strong: rgba(255, 255, 255, .28);
   --sst-text: #e6edf3;
   --sst-text-muted: #9aa4b0;
   --sst-success: #3fb950;
   --sst-warning: #d29922;
   --sst-danger: #f85149;
   --sst-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  --sst-overlay: rgba(0, 0, 0, .62);
+  --sst-brand-soft: rgba(34, 158, 217, .2);
+}
+
+/*
+ * Telegram palette for the settings surfaces only.
+ *
+ * The share menu, toasts and the screenshot preview keep the neutral shared
+ * palette above; the settings dock and the settings confirm dialog echo
+ * Telegram's own colours. Both blocks below declare the same token set, so an
+ * element carrying `sst-theme-dark` redefines every one of them.
+ */
+.sst-panel,
+.sst-confirm {
+  --sst-brand: #3390ec;
+  --sst-brand-strong: #2b7fce;
+  --sst-brand-soft: rgba(51, 144, 236, .12);
+  --sst-surface: #ffffff;
+  --sst-surface-raised: #f4f4f5;
+  --sst-surface-sunken: #f4f4f5;
+  --sst-border: #e4e4e5;
+  --sst-border-strong: #ccd0d5;
+  --sst-separator: #e4e4e5;
+  --sst-text: #000000;
+  --sst-text-muted: #707579;
+  --sst-success: #4fae4e;
+  --sst-warning: #e6a52d;
+  --sst-danger: #e53935;
+  --sst-shadow: 0 12px 32px rgba(0, 0, 0, .18);
+  --sst-overlay: rgba(0, 0, 0, .45);
+  --sst-chat-bg: #e6ebee;
+  --sst-bubble-in: #ffffff;
+  --sst-bubble-in-text: #000000;
+  --sst-bubble-out: #eeffde;
+  --sst-bubble-out-text: #000000;
+}
+
+.sst-theme-dark .sst-panel,
+.sst-confirm.sst-theme-dark {
+  --sst-brand: #5288c1;
+  --sst-brand-strong: #6a9bd0;
+  --sst-brand-soft: rgba(82, 136, 193, .2);
+  --sst-surface: #232e3c;
+  --sst-surface-raised: #2b3a4a;
+  --sst-surface-sunken: #17212b;
+  --sst-border: #101921;
+  --sst-border-strong: #33475b;
+  --sst-separator: #101921;
+  --sst-text: #ffffff;
+  --sst-text-muted: #7f91a4;
+  --sst-success: #64b85e;
+  --sst-warning: #e2b04a;
+  --sst-danger: #ef5350;
+  --sst-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+  --sst-overlay: rgba(0, 0, 0, .6);
+  --sst-chat-bg: #0e1621;
+  --sst-bubble-in: #182533;
+  --sst-bubble-in-text: #ffffff;
+  --sst-bubble-out: #2b5278;
+  --sst-bubble-out-text: #ffffff;
 }
