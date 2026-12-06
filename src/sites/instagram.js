@@ -22,9 +22,17 @@ import { toAbsoluteUrl } from '../utils/url.js';
 /** Feed/timeline containers the lifecycle observes. */
 const CONTAINER_SELECTOR = 'main, [role="main"]';
 /** Ordered permalink sources inside a post. */
-const PERMALINK_SELECTOR = 'a[href*="/p/"], a[href*="/reel/"]';
+const PERMALINK_SELECTOR = 'a[href*="/p/"], a[href*="/reels/"], a[href*="/reel/"]';
 /** Media card candidates; carousels are lists of slides. */
 const MEDIA_AREA_SELECTOR = '[class*="media"], [class*="carousel"]';
+/** The native share control (a `div[role="button"]` around an SVG). */
+const SHARE_SELECTOR = '[aria-label], button, [role="button"]';
+/** The share glyph's accessible name. */
+const SHARE_TEXT = /Поделиться|Share/i;
+/** A bare engagement count, never caption text. */
+const COUNT_TEXT = /^[\d\s.,]+(?:[KkMm]|тыс\.?|млн)?$/;
+/** Header separators and chrome labels that must not become the caption. */
+const CHROME_TEXT = /^[•·.\s]+$|^(Оригинальное аудио|Original audio|Ещё|More|Посмотреть перевод|See translation)$/i;
 
 /** The current page href, or undefined outside a DOM. */
 function currentHref() {
@@ -95,7 +103,9 @@ function findPosts(root) {
 function getUrl(post) {
   try {
     if (!post || typeof post.querySelectorAll !== 'function') return '';
-    const link = safeQueryAll(post, PERMALINK_SELECTOR)[0];
+    const links = safeQueryAll(post, PERMALINK_SELECTOR);
+    const withTime = links.find((link) => link.querySelector('time'));
+    const link = withTime ?? links[0];
     if (!link) return '';
     return toAbsoluteUrl(link.getAttribute('href'), currentHref());
   } catch {
@@ -152,6 +162,19 @@ function getText(post) {
       const text = captionText(candidate, authorName);
       if (text !== '') return text;
     }
+
+    // Current markup: the caption is a plain `[dir="auto"]` text block; the
+    // header handle, timestamp and audio label all live inside links.
+    for (const node of safeQueryAll(post, '[dir="auto"]')) {
+      if (shadowClosest(node, 'a')) continue;
+      if (node.closest('time') || node.querySelector('time')) continue;
+      if (shadowClosest(node, '[dir="auto"]') !== node) continue;
+      const raw = textOf(node);
+      if (raw === '' || COUNT_TEXT.test(raw) || CHROME_TEXT.test(raw)) continue;
+      if (raw === authorName) continue;
+      const text = captionText(node, authorName);
+      if (text !== '') return text;
+    }
   } catch {
     /* treat a broken caption as absent */
   }
@@ -175,6 +198,9 @@ function usernameFromHref(href) {
   }
 }
 
+/** Path segments that are app routes, not profile usernames. */
+const RESERVED_PATH = /^(p|reel|reels|explore|accounts|direct|stories|about|legal|api|emails|session|challenge|developer|privacy|terms)$/i;
+
 /**
  * @param {Element|null|undefined} post
  * @returns {{ name: string, handle: string }}
@@ -190,6 +216,16 @@ function getAuthor(post) {
       if (!href.startsWith('/')) continue;
       const name = usernameFromHref(href);
       if (name !== '') return { name, handle: '' };
+    }
+
+    // Current markup has no `header`: the author is the first profile link.
+    for (const link of safeQueryAll(post, 'a[href]')) {
+      const href = link.getAttribute('href') ?? '';
+      if (!href.startsWith('/')) continue;
+      const name = usernameFromHref(href);
+      if (name === '' || RESERVED_PATH.test(name)) continue;
+      if (textOf(link) === '') continue;
+      return { name, handle: '' };
     }
 
     for (const image of safeQueryAll(post, 'header img[alt]')) {
@@ -244,15 +280,19 @@ function getMedia(post) {
       for (const image of safeQueryAll(scope, 'img[src], img[srcset]')) {
         // The avatar lives in the header and is never post media.
         if (shadowClosest(image, 'header')) continue;
+        const alt = image.getAttribute('alt') ?? '';
+        if (/профил|profile picture/i.test(alt)) continue;
 
         let src = toAbsoluteUrl(image.getAttribute('src'), base);
+        // Profile photos are served from the `t51.2885-19` bucket.
+        if (src.includes('/t51.2885-19/')) continue;
         if (src === '') src = largestSrcsetUrl(image.getAttribute('srcset'), base);
         if (src === '' || seen.has(src)) continue;
 
         seen.add(src);
         media.push({
           src,
-          alt: image.getAttribute('alt') ?? '',
+          alt,
           type: 'image',
         });
       }
@@ -264,7 +304,32 @@ function getMedia(post) {
 }
 
 /**
- * The action bar: a `section` holding the like/comment/share buttons.
+ * The post's native share control. The glyph carries the accessible name, so
+ * walk up to the button-like element that contains it.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {Element|null}
+ */
+function shareControl(post) {
+  for (const node of safeQueryAll(post, SHARE_SELECTOR)) {
+    let match = SHARE_TEXT.test(node.getAttribute('aria-label') ?? '');
+    if (!match) {
+      const glyph = node.querySelector?.('svg[aria-label]');
+      match = Boolean(glyph && SHARE_TEXT.test(glyph.getAttribute('aria-label') ?? ''));
+    }
+    if (!match) continue;
+    try {
+      return node.closest('div[role="button"], button, [role="button"], a[role="button"]') ?? node;
+    } catch {
+      return node;
+    }
+  }
+  return null;
+}
+
+/**
+ * The action bar: the native share control in the current markup, or the
+ * `section` holding the like/comment/share buttons in the legacy markup.
  *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
@@ -272,6 +337,8 @@ function getMedia(post) {
 function getMountPoint(post) {
   try {
     if (!post || typeof post.querySelectorAll !== 'function') return null;
+    const share = shareControl(post);
+    if (share) return share;
     for (const section of safeQueryAll(post, 'section')) {
       if (section.querySelector('button')) return section;
     }

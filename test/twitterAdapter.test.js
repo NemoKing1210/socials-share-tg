@@ -133,6 +133,38 @@ test('hideDuringCapture covers the promoted row, social context and expander chr
   );
 });
 
+test('live feed: current article markup without any data-testid hooks', () => {
+  const { document, cleanup } = loadFixture('twitter/live-feed');
+  try {
+    const posts = twitter.findPosts(document);
+    assert.equal(posts.length, 2, 'the nested quote is not a post of its own');
+
+    const post = posts[0];
+    assert.equal(twitter.getText(post), 'Shipped the new share flow today.');
+    assert.ok(!twitter.getText(post).includes('A quoted post body.'), 'quote text stays out');
+    assert.deepEqual(twitter.getAuthor(post), { name: 'Ann Dev', handle: '@ann_dev' });
+    assert.equal(twitter.getUrl(post), 'https://x.com/ann_dev/status/1900000000000000009');
+    assert.deepEqual(twitter.getMedia(post), [
+      {
+        src: 'https://pbs.twimg.com/media/GHxLive.jpg?name=small',
+        alt: 'A diff of the new flow',
+        type: 'image',
+      },
+    ]);
+
+    const ownShare = Array.from(post.querySelectorAll('[data-engagement-action="share"]'))
+      .find((share) => share.closest('article') === post);
+    assert.ok(ownShare, 'the outer post has its own share control');
+    assert.equal(twitter.getMountPoint(post), ownShare);
+
+    const nested = post.querySelector('article');
+    assert.ok(nested, 'fixture contains a quoted article');
+    assert.equal(twitter.getAuthor(nested).handle, '@quoted_dev');
+  } finally {
+    cleanup();
+  }
+});
+
 test('every method is total on a missing post', () => {
   assert.deepEqual(twitter.findPosts(null), []);
   assert.equal(twitter.resolvePost(null), null);

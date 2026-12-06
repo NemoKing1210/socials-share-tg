@@ -5,6 +5,7 @@
  * `.wall_item[data-post-id]`, while the mobile site renders `[data-post-id]`
  * items inside `.feed_wall`. Both identify a post by `owner_id` in
  * `data-post-id`, so the permalink is always `https://vk.com/wall<owner_id>`.
+ * `vk.com` redirects to `vk.ru` in Russia, so both hosts must resolve.
  *
  * Every method is total: a hostile page, a detached node or a missing DOM
  * yields the documented safe default instead of throwing.
@@ -214,7 +215,7 @@ function getTheme() {
 export const vk = {
   id: 'vk',
   name: 'VK',
-  hosts: ['vk.com'],
+  hosts: ['vk.com', 'vk.ru'],
   containerSelector: '#feed_wall, .feed_wall, main',
   findPosts,
   resolvePost,

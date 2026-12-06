@@ -11,7 +11,7 @@ after(cleanup);
 
 const bluesky = getSiteById('bluesky');
 const POST_SELECTOR =
-  'a[data-testid^="feedItem-by-"], article[data-testid^="feedItem"]';
+  '[data-testid^="feedItem-by-"], article[data-testid^="feedItem"]';
 
 function feedPosts() {
   return bluesky.findPosts(document);
@@ -168,5 +168,31 @@ test('the permalink fixture also contains two outermost feed items', () => {
     );
   } finally {
     permalink.cleanup();
+  }
+});
+
+test('live feed: the feed item is a div[role=link], not an anchor', () => {
+  const live = loadFixture('bluesky/live-feed');
+  try {
+    const posts = bluesky.findPosts(live.document);
+    assert.equal(posts.length, 1);
+
+    const post = posts[0];
+    assert.equal(post.tagName, 'DIV');
+    assert.equal(post.getAttribute('data-testid'), 'feedItem-by-ann.bsky.social');
+    assert.deepEqual(bluesky.getAuthor(post), { name: 'Ann', handle: '@ann.bsky.social' });
+    assert.equal(bluesky.getText(post), 'A live Bluesky post.');
+    assert.equal(
+      bluesky.getUrl(post),
+      'https://bsky.app/profile/ann.bsky.social/post/3kabc',
+    );
+    assert.equal(
+      bluesky.getMountPoint(post),
+      post.querySelector('[data-testid="replyBtn"]').parentElement,
+    );
+    assert.deepEqual(bluesky.getMedia(post), [], 'the avatar is not post media');
+    assert.equal(bluesky.resolvePost(post.querySelector('[data-testid="postText"]')), post);
+  } finally {
+    live.cleanup();
   }
 });

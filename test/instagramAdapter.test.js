@@ -151,6 +151,29 @@ test('getMedia picks the largest srcset entry when src is absent', () => {
   });
 });
 
+test('live feed: section action row made of role=button controls', () => {
+  withFixture('instagram/live-feed', ({ document }) => {
+    const posts = instagram.findPosts(document);
+    assert.equal(posts.length, 1);
+
+    const post = posts[0];
+    assert.equal(instagram.getUrl(post), 'https://www.instagram.com/p/Live123/');
+    assert.deepEqual(instagram.getAuthor(post), { name: 'ann.dev', handle: '' });
+    assert.equal(instagram.getText(post), 'A live caption.');
+    assert.deepEqual(instagram.getMedia(post), [
+      {
+        src: 'https://scontent.cdninstagram.com/v/t51.82787-15/post.jpg',
+        alt: 'Photo by Ann',
+        type: 'image',
+      },
+    ]);
+
+    const mount = instagram.getMountPoint(post);
+    assert.equal(mount.getAttribute('role'), 'button');
+    assert.ok(mount.querySelector('svg[aria-label="Поделиться"]'));
+  });
+});
+
 test('adapters methods are total on missing roots and nodes', () => {
   withFixture('instagram/feed', ({ document }) => {
     assert.deepEqual(instagram.findPosts(null), []);

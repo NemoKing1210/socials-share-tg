@@ -131,6 +131,10 @@ export const ACTION_ICONS = {
     ['path', { d: 'M8 7.25v3.5' }],
     ['path', { d: 'M8 5.25h.01' }],
   ]),
+  close: () => glyph([
+    ['path', { d: 'm4 4 8 8' }],
+    ['path', { d: 'm12 4-8 8' }],
+  ]),
 };
 
 /** Type glyphs the toast falls back to when no `icon` is given. */

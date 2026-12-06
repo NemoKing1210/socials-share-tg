@@ -35,12 +35,16 @@ test('registers with no host list and a live generator check', () => {
   );
 });
 
-test('match is false once the generator meta is removed, and true again after restore', () => {
+test('match survives a missing generator meta when the status markup is present', () => {
   const meta = document.querySelector('meta[name="generator"]');
   assert.ok(meta);
   meta.remove();
   try {
-    assert.equal(mastodon.match({ hostname: 'mastodon.social' }), false);
+    assert.equal(
+      mastodon.match({ hostname: 'mastodon.social' }),
+      true,
+      'current status markup alone identifies Mastodon',
+    );
   } finally {
     document.head.append(meta);
   }
@@ -114,7 +118,13 @@ test('getMedia returns absolute gallery images only', () => {
 
 test('mount, capture, title, theme and hidden chrome', () => {
   const post = topLevelPost();
-  assert.equal(mastodon.getMountPoint(post), post.querySelector('.status__action-bar'));
+  const bar = post.querySelector('.status__action-bar');
+  assert.equal(
+    mastodon.getMountPoint(post),
+    bar.querySelector('button:last-of-type'),
+    'the last control anchors the button inside the action row',
+  );
+  assert.equal(mastodon.getMountPoint(post).parentElement, bar);
   assert.equal(mastodon.getCaptureNode(post), post);
   assert.equal(mastodon.getTitle(post), '');
   assert.equal(mastodon.getTheme(post), 'light');
@@ -153,9 +163,11 @@ test('a detailed-status page is found, resolved and read as the focused post', (
       mastodon.getText(post),
       'The tide pools were full of small wonders this morning.',
     );
+    const bar = post.querySelector('.detailed-status__action-bar');
     assert.equal(
       mastodon.getMountPoint(post),
-      post.querySelector('.detailed-status__action-bar'),
+      bar.querySelector('button:last-of-type'),
+      'the detailed-status row anchors the button inside the row',
     );
   } finally {
     detailed.cleanup();
@@ -171,4 +183,46 @@ test('methods are total on a missing post', () => {
   assert.deepEqual(mastodon.getMedia(null), []);
   assert.equal(mastodon.getMountPoint(null), null);
   assert.equal(mastodon.getCaptureNode(null), null);
+});
+
+test('live feed: the React client markup without a generator meta', () => {
+  const live = loadFixture('mastodon/live-feed');
+  try {
+    assert.equal(mastodon.match({ hostname: 'mastodon.social' }), true);
+
+    const posts = mastodon.findPosts(live.document);
+    assert.equal(posts.length, 1);
+
+    const post = posts[0];
+    assert.equal(mastodon.getText(post), 'A live Mastodon post.');
+    assert.deepEqual(mastodon.getAuthor(post), { name: 'Ann Dev', handle: '@ann' });
+    assert.equal(mastodon.getUrl(post), 'https://mastodon.social/@ann/117424335791768954');
+    assert.equal(
+      mastodon.getMountPoint(post),
+      post.querySelector('._comp_status__actions button:last-of-type'),
+      'the last action control anchors the button inside the live row',
+    );
+    assert.deepEqual(mastodon.getMedia(post), []);
+    assert.equal(mastodon.resolvePost(post.querySelector('._comp_status_content__text')), post);
+  } finally {
+    live.cleanup();
+  }
+});
+
+test('the boot shell alone identifies Mastodon before the client renders', () => {
+  const shell = loadFixture('mastodon/boot-shell');
+  try {
+    // The static HTML has no generator meta and no status markup: the React
+    // mount is the only Mastodon-specific node at document_idle.
+    assert.equal(shell.document.querySelector('meta[name="generator"]'), null);
+    assert.equal(shell.document.querySelector('article'), null);
+    assert.ok(shell.document.querySelector('#mastodon'));
+    assert.equal(mastodon.match({ hostname: 'mastodon.social' }), true);
+
+    // The yet-empty shell yields no posts; the container observer mounts the
+    // buttons once the client fills it.
+    assert.deepEqual(mastodon.findPosts(shell.document), []);
+  } finally {
+    shell.cleanup();
+  }
 });

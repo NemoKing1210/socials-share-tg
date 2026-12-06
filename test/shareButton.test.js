@@ -121,6 +121,33 @@ test('mounts one button with a11y attributes and marks the post', () => {
   }
 });
 
+test('mounts into an open shadow root and injects its stylesheet', () => {
+  const { document, cleanup } = installDom('<article></article>');
+  try {
+    const post = document.querySelector('article');
+    const shadow = post.attachShadow({ mode: 'open' });
+    const share = document.createElement('button');
+    share.className = 'share';
+    shadow.append(share);
+
+    const shadowAdapter = adapter({
+      getMountPoint: (p) => p.shadowRoot.querySelector('.share'),
+    });
+    assert.equal(mountShareButton(shadowAdapter, post, () => {}), true);
+
+    const button = shadow.querySelector('.sst-share-btn');
+    assert.ok(button, 'the button lives inside the shadow root');
+    assert.ok(shadow.querySelector('style[data-sst-button]'), 'shadow styles were injected');
+    assert.equal(post.getAttribute(MARK_ATTR), '1');
+
+    // A second sync must find the shadow button, not duplicate it.
+    assert.equal(mountShareButton(shadowAdapter, post, () => {}), true);
+    assert.equal(shadow.querySelectorAll('.sst-share-btn').length, 1);
+  } finally {
+    cleanup();
+  }
+});
+
 test('mounting twice does not duplicate the button', () => {
   const { document, cleanup } = installDom('<article><div class="actions"></div></article>');
   try {

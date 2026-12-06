@@ -21,9 +21,19 @@ import {
 import { toAbsoluteUrl } from '../utils/url.js';
 
 /** Feed/timeline containers the lifecycle observes. */
-const CONTAINER_SELECTOR = 'main, [role="main"]';
-/** Action bars inside a post. */
-const MOUNT_SELECTOR = '[role="group"], [class*="action"]';
+const CONTAINER_SELECTOR = '[role="region"], main, [role="main"]';
+/** Post roots: legacy `article`, current pressable card. */
+const POST_SELECTOR = 'article, [data-pressable-container]';
+/** Legacy action bars. */
+const GROUP_SELECTOR = '[role="group"]';
+/** Current action controls. */
+const ACTION_SELECTOR = 'div[role="button"], button, [role="button"], a[role="button"]';
+/** Native share label, in the page's locale. */
+const SHARE_TEXT = /Поделиться|Share/i;
+/** A bare engagement count ("2 371", "1,2 тыс."), never post text. */
+const COUNT_TEXT = /^[\d\s.,]+(?:[KkMm]|тыс\.?|млн|K|M)?$/;
+/** Chrome labels that sit next to the body. */
+const CHROME_TEXT = /^(Оригинальное аудио|Original audio|Ещё|More|Посмотреть перевод|See translation)$/i;
 
 /** The current page href, or undefined outside a DOM. */
 function currentHref() {
@@ -75,7 +85,7 @@ function containerRoots(root) {
  * @returns {boolean}
  */
 function belongsToPost(node, post) {
-  return shadowClosest(node, 'article') === post;
+  return shadowClosest(node, POST_SELECTOR) === post;
 }
 
 /**
@@ -103,7 +113,11 @@ function followsSiblingPost(article, container) {
   if (!parent || parent === container) return false;
   let sibling = article.previousElementSibling;
   while (sibling) {
-    if (sibling.tagName === 'ARTICLE' && hasOwnTime(sibling)) return true;
+    try {
+      if (sibling.matches?.(POST_SELECTOR) && hasOwnTime(sibling)) return true;
+    } catch {
+      /* a hostile sibling is not a post */
+    }
     sibling = sibling.previousElementSibling;
   }
   return false;
@@ -130,12 +144,15 @@ function findPosts(root) {
   const articles = [];
   const seen = new Set();
   for (const container of containerRoots(root)) {
-    for (const article of safeQueryAll(container, 'article')) {
+    for (const article of safeQueryAll(container, POST_SELECTOR)) {
       if (seen.has(article)) continue;
       if (!hasOwnTime(article)) continue;
-      // A reply is a later sibling of the root post inside the same thread
-      // container, so it carries its own `time` but is not a post of its own.
-      if (followsSiblingPost(article, container)) continue;
+      // A legacy reply is a later sibling article of the root post inside the
+      // same thread container. Current pressable cards are independent feed
+      // items (including reply cards), so the heuristic applies only to
+      // `article` markup; on a permalink the page-URL filter below keeps the
+      // root post and drops the reply cards.
+      if (article.tagName === 'ARTICLE' && followsSiblingPost(article, container)) continue;
       seen.add(article);
       articles.push(article);
     }
@@ -174,6 +191,41 @@ function getUrl(post) {
 }
 
 /**
+ * The post's native share control, in legacy and current markup.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {Element|null}
+ */
+function shareControl(post) {
+  for (const control of safeQueryAll(post, ACTION_SELECTOR)) {
+    if (!belongsToPost(control, post)) continue;
+    const labels = [control.getAttribute('aria-label') ?? '', control.textContent ?? ''];
+    for (const title of safeQueryAll(control, 'title')) {
+      labels.push(title.textContent ?? '');
+    }
+    if (SHARE_TEXT.test(labels.join(' '))) return control;
+  }
+  return null;
+}
+
+/**
+ * The action bar that holds the post's controls.
+ *
+ * @param {Element|null|undefined} post
+ * @returns {Element|null}
+ */
+function actionRow(post) {
+  for (const group of safeQueryAll(post, GROUP_SELECTOR)) {
+    if (belongsToPost(group, post)) return group;
+  }
+  const share = shareControl(post);
+  const parent = share && share.parentElement;
+  // A control that is a direct child of the post has no row of its own; using
+  // the post as the row would hide the body from `getText`.
+  return parent && parent !== post ? parent : null;
+}
+
+/**
  * The post's own text blocks, joined with spaces; replies are excluded.
  *
  * @param {Element|null|undefined} post
@@ -183,16 +235,22 @@ function getText(post) {
   try {
     if (!post || typeof post.querySelectorAll !== 'function') return '';
 
+    const row = actionRow(post);
     const texts = [];
     for (const node of safeQueryAll(post, '[dir="auto"]')) {
       if (!belongsToPost(node, post)) continue;
-      // The header carries the username in a `[dir="auto"]` span; it is
-      // chrome, not post text.
-      if (shadowClosest(node, 'header')) continue;
+      // The action row carries engagement counts; they are not post text.
+      if (row && row.contains(node)) continue;
+      // The header handle, tag and timestamp all sit inside links.
+      if (shadowClosest(node, 'a')) continue;
+      if (node.closest('time') || node.querySelector('time')) continue;
       // Keep only the outermost text block; nested wrappers repeat the text.
       if (shadowClosest(node, '[dir="auto"]') !== node) continue;
       const text = textOf(node);
-      if (text !== '') texts.push(text);
+      if (text === '') continue;
+      if (COUNT_TEXT.test(text) || CHROME_TEXT.test(text)) continue;
+      if (text.startsWith('@')) continue;
+      texts.push(text);
     }
     return texts.join(' ');
   } catch {
@@ -243,9 +301,12 @@ function getMedia(post) {
     for (const image of safeQueryAll(post, 'img[src]')) {
       if (!belongsToPost(image, post)) continue;
       const alt = image.getAttribute('alt') ?? '';
-      // Avatars are identified by their header position and alt text.
+      // Avatars are identified by their header position, their profile link
+      // and their alt text.
       if (shadowClosest(image, 'header')) continue;
-      if (/profile/i.test(alt)) continue;
+      if (/profile|профил/i.test(alt)) continue;
+      const avatarLink = shadowClosest(image, 'a[href^="/@"]');
+      if (avatarLink && !/\/post\//.test(avatarLink.getAttribute('href') ?? '')) continue;
 
       const src = toAbsoluteUrl(image.getAttribute('src'), base);
       if (src === '' || seen.has(src)) continue;
@@ -260,7 +321,8 @@ function getMedia(post) {
 }
 
 /**
- * The post's action bar (like/reply/repost), never a reply's.
+ * The post's action bar (like/reply/repost), never a reply's. The current
+ * markup has no bar hook, so the native share control anchors the insertion.
  *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
@@ -268,10 +330,7 @@ function getMedia(post) {
 function getMountPoint(post) {
   try {
     if (!post || typeof post.querySelectorAll !== 'function') return null;
-    for (const node of safeQueryAll(post, MOUNT_SELECTOR)) {
-      if (!belongsToPost(node, post)) continue;
-      return node;
-    }
+    return shareControl(post) ?? actionRow(post);
   } catch {
     /* treat a broken action bar as absent */
   }
@@ -283,7 +342,7 @@ function getMountPoint(post) {
  * @returns {Element|null}
  */
 function resolvePost(node) {
-  return shadowClosest(node, 'article');
+  return shadowClosest(node, POST_SELECTOR);
 }
 
 /**

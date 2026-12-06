@@ -8,9 +8,21 @@
  */
 import { t } from '../../i18n/index.js';
 import { el } from '../../utils/dom.js';
+import { pageTheme } from '../../utils/theme.js';
 import { lockPageScroll, unlockPageScroll } from '../../utils/scrollLock.js';
 
 let dialogSeq = 0;
+
+/**
+ * Stamp the host page's theme on an injected overlay, so it follows the site
+ * rather than the operating system. The class also redefines the `--sst-*`
+ * tokens for the overlay's subtree.
+ *
+ * @param {HTMLElement} node
+ */
+function applyPageTheme(node) {
+  node.classList.add(pageTheme() === 'dark' ? 'sst-theme-dark' : 'sst-theme-light');
+}
 
 /**
  * @param {object} [options]
@@ -31,6 +43,7 @@ export function confirmDialog({
     let settled = false;
 
     const overlay = el('div', 'sst-confirm');
+    applyPageTheme(overlay);
     overlay.setAttribute('role', 'alertdialog');
     overlay.setAttribute('aria-modal', 'true');
 

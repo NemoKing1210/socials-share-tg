@@ -42,6 +42,28 @@ const BUTTON_CLASS = 'sst-share-btn';
 const MONO_CLASS = 'sst-share-btn--mono';
 
 /**
+ * Styles for a button mounted inside an open shadow root (Reddit). Document
+ * stylesheets do not cross a shadow boundary, so the root gets its own copy.
+ * Custom properties still inherit from the page's `:root`, hence the fallbacks.
+ */
+const SHADOW_BUTTON_CSS = [
+  '.sst-share-btn{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;',
+  'box-sizing:border-box;width:28px;height:28px;margin:0;margin-inline-start:6px;padding:0;',
+  'overflow:hidden;color:#fff;background:var(--sst-brand,#229ED9);border:0;border-radius:50%;',
+  'font:inherit;line-height:1;vertical-align:middle;cursor:pointer;appearance:none;',
+  'transition:background-color .15s ease,filter .15s ease}',
+  '.sst-share-btn svg{display:block;width:20px;height:20px}',
+  '.sst-share-btn:hover{background:var(--sst-brand-strong,#1a8bc4)}',
+  '.sst-share-btn:active{filter:brightness(.92)}',
+  '.sst-share-btn:focus-visible{outline:2px solid var(--sst-brand,#229ED9);outline-offset:2px}',
+  '.sst-share-btn--mono{color:inherit;background:transparent;border:1px solid currentColor}',
+  '.sst-share-btn--mono svg{filter:grayscale(1)}',
+  '.sst-share-btn--mono:hover{background:transparent}',
+  '.sst-share-btn[data-sst-adapter="reddit"]{width:32px;height:32px}',
+  '.sst-share-btn[data-sst-adapter="reddit"] svg{width:20px;height:20px}',
+].join('');
+
+/**
  * Activation data per button. A WeakMap keeps no reference to removed buttons
  * and survives host re-renders that reuse the node.
  *
@@ -168,7 +190,7 @@ export function mountShareButton(adapter, post, onActivate) {
 
   try {
     if (post.hasAttribute(MARK_ATTR)) {
-      if (post.querySelector(BUTTON_SELECTOR)) {
+      if (shadowQueryAll(post, BUTTON_SELECTOR).length > 0) {
         markPageMounted(post.ownerDocument || currentDocument());
         return true;
       }
@@ -178,6 +200,7 @@ export function mountShareButton(adapter, post, onActivate) {
 
     const button = createShareButton(adapter, post, onActivate);
     if (!attachButton(adapter, post, button)) return false;
+    ensureShadowStyles(button);
 
     post.setAttribute(MARK_ATTR, '1');
     markPageMounted(post.ownerDocument || currentDocument());
@@ -187,7 +210,7 @@ export function mountShareButton(adapter, post, onActivate) {
       onActivate: typeof onActivate === 'function' ? onActivate : () => {},
     });
 
-    return Boolean(post.querySelector(BUTTON_SELECTOR));
+    return shadowQueryAll(post, BUTTON_SELECTOR).length > 0;
   } catch (error) {
     log.warn(Codes.BUTTON_MOUNT, 'mounting the share button failed', error);
     return false;
@@ -241,10 +264,48 @@ function attachButton(adapter, post, button) {
   return false;
 }
 
-/** Whether `root` contains `node` (never throws). */
+/**
+ * Ensure a button mounted inside an open shadow root has its own stylesheet.
+ * Idempotent; a light-DOM button is left alone.
+ *
+ * @param {Element} button
+ */
+function ensureShadowStyles(button) {
+  try {
+    const root = typeof button.getRootNode === 'function' ? button.getRootNode() : null;
+    if (!root || !root.host) return;
+    if (typeof root.querySelector === 'function' && root.querySelector('style[data-sst-button]')) {
+      return;
+    }
+    const doc = button.ownerDocument || currentDocument();
+    if (!doc || typeof doc.createElement !== 'function') return;
+    const style = doc.createElement('style');
+    style.setAttribute('data-sst-button', '');
+    style.textContent = SHADOW_BUTTON_CSS;
+    (root.head || root).appendChild(style);
+  } catch {
+    /* styling is best-effort */
+  }
+}
+
+/** Whether `root` contains `node`, across open shadow boundaries (never throws). */
 function containsNode(root, node) {
   try {
-    return typeof root.contains === 'function' && root.contains(node);
+    if (typeof root.contains === 'function' && root.contains(node)) return true;
+
+    // A node in an open shadow root is not a `contains` descendant of its
+    // host; walk up through the host chain instead.
+    let current = node;
+    while (current) {
+      if (current === root) return true;
+      if (current.parentElement) {
+        current = current.parentElement;
+        continue;
+      }
+      const rootNode = typeof current.getRootNode === 'function' ? current.getRootNode() : null;
+      current = rootNode && rootNode.host ? rootNode.host : null;
+    }
+    return false;
   } catch {
     return false;
   }

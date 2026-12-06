@@ -2,13 +2,13 @@
  * Bluesky (`bsky.app`) site adapter.
  *
  * Bluesky's web client exposes `data-testid` hooks rather than stable semantic
- * markup. A feed post is the feed-item link (`a[data-testid^="feedItem-by-"]`,
- * also rendered as an `article` in some views) whose marker carries the
- * author's handle; the body is `postText` and the action row is the parent of
- * the `replyBtn`/`likeBtn`/`postShareBtn` controls (`PostControls` has no
- * action-row test id of its own). A quoted post can carry its own feed-item
- * marker inside the outer post, so every lookup is scoped to nodes whose
- * nearest post root is the post being read.
+ * markup. A feed post is the feed-item card (`[data-testid^="feedItem-by-"]`,
+ * rendered as a `div[role="link"]`, and as an `article` in some views) whose
+ * marker carries the author's handle; the body is `postText` and the action row
+ * is the parent of the `replyBtn`/`likeBtn`/`postShareBtn` controls
+ * (`PostControls` has no action-row test id of its own). A quoted post can
+ * carry its own feed-item marker inside the outer post, so every lookup is
+ * scoped to nodes whose nearest post root is the post being read.
  *
  * Every method is total: a hostile page, a detached node or a missing DOM
  * yields the documented safe default instead of throwing.
@@ -28,9 +28,13 @@ const BASE_URL = 'https://bsky.app';
 /** The feed-item test id prefix; the remainder is the author's handle. */
 const FEED_ITEM_PREFIX = 'feedItem-by-';
 
-/** Post roots: the feed-item link, or an article carrying the same marker. */
+/**
+ * Post roots: the feed-item card or an article carrying the same marker.
+ * The card used to be an `<a>`; the current web client renders it as a
+ * `div[role="link"]`, so the marker is matched on any element.
+ */
 const POST_SELECTOR =
-  'a[data-testid^="feedItem-by-"], article[data-testid^="feedItem"]';
+  '[data-testid^="feedItem-by-"], article[data-testid^="feedItem"]';
 /** The post body. */
 const TEXT_SELECTOR = '[data-testid="postText"]';
 /** The author's display name (absent on accounts that only show a handle). */

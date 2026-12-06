@@ -149,6 +149,7 @@ export default defineConfig({
           '*://*.twitter.com/*',
           '*://*.reddit.com/*',
           '*://*.vk.com/*',
+          '*://*.vk.ru/*',
           '*://*.linkedin.com/*',
           '*://*.facebook.com/*',
           '*://*.instagram.com/*',

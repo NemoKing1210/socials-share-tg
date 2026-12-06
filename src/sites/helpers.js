@@ -7,6 +7,11 @@
  */
 import { toAbsoluteUrl } from '../utils/url.js';
 
+// `pageTheme` is re-exported so adapters keep importing it from the site
+// helper module; the implementation lives in `utils/` because injected UI
+// needs it too and `ui/` may not import `sites/`.
+export { pageTheme } from '../utils/theme.js';
+
 /** Guard against pathological or cyclic shadow trees. */
 const MAX_SHADOW_DEPTH = 8;
 
@@ -179,65 +184,6 @@ export function imageSources(root) {
     }
   }
   return sources;
-}
-
-/**
- * Parse an `rgb()`/`rgba()` computed colour into its channels.
- *
- * @param {unknown} value
- * @returns {{ r: number, g: number, b: number, alpha: number }|null}
- */
-function parseRgb(value) {
-  if (typeof value !== 'string' || !/^rgba?\(/i.test(value.trim())) return null;
-  const numbers = value.match(/-?\d*\.?\d+/g);
-  if (!numbers || numbers.length < 3) return null;
-  return {
-    r: Number(numbers[0]),
-    g: Number(numbers[1]),
-    b: Number(numbers[2]),
-    alpha: numbers.length > 3 ? Number(numbers[3]) : 1,
-  };
-}
-
-/**
- * Resolve the page theme.
- *
- * A `meta[name="color-scheme"]` declaration wins; otherwise the body's
- * computed background luminance decides (below 128 is dark). Transparent
- * backgrounds and a missing DOM or `getComputedStyle` count as light.
- *
- * @returns {'light'|'dark'}
- */
-export function pageTheme() {
-  try {
-    const doc = globalThis.document;
-    if (!doc) return 'light';
-
-    const meta = doc.querySelector?.('meta[name="color-scheme"]');
-    const declared = meta?.getAttribute?.('content') ?? meta?.content;
-    if (typeof declared === 'string') {
-      const schemes = declared.toLowerCase();
-      if (schemes.includes('dark')) return 'dark';
-      if (schemes.includes('light')) return 'light';
-    }
-
-    const body = doc.body;
-    if (!body) return 'light';
-
-    const compute =
-      typeof globalThis.getComputedStyle === 'function'
-        ? globalThis.getComputedStyle
-        : null;
-    if (!compute) return 'light';
-
-    const color = parseRgb(compute(body)?.backgroundColor);
-    if (!color || color.alpha === 0) return 'light';
-
-    const luminance = color.r * 0.299 + color.g * 0.587 + color.b * 0.114;
-    return luminance < 128 ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
 }
 
 /**

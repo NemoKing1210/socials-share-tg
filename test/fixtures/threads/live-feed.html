@@ -1,0 +1,62 @@
+<!-- fixture-url: https://www.threads.com/@ann.dev -->
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Threads</title>
+  </head>
+  <body>
+    <main>
+      <div role="region">
+        <div class="feed">
+          <div data-pressable-container="true">
+            <a href="/@ann.dev">
+              <img src="https://cdn.example/avatar.jpg" alt="Фото профиля ann.dev" />
+            </a>
+            <div>
+              <a href="/@ann.dev"><span dir="auto">ann.dev</span></a>
+              <span dir="auto">
+                <a href="/@ann.dev/post/abc"><time datetime="2026-12-03T16:00:31.000Z">2 ч</time></a>
+              </span>
+            </div>
+            <div>
+              <div dir="auto">Live first line.</div>
+              <div dir="auto">Live second line.</div>
+            </div>
+            <a href="/@ann.dev/post/abc/media">
+              <img src="https://cdn.example/live.jpg" alt="A photo of the sea" />
+            </a>
+            <div>
+              <div role="button">
+                <svg role="img"><title>Поставить "Нравится"</title></svg>
+                <span dir="auto"><span>2 371</span></span>
+              </div>
+              <div role="button">
+                <svg role="img"><title>Комментировать</title></svg>
+                <span dir="auto"><span>277</span></span>
+              </div>
+              <div role="button">
+                <svg role="img"><title>Сделать репост</title></svg>
+                <span dir="auto"><span>96</span></span>
+              </div>
+              <div role="button">
+                <svg role="img"><title>Поделиться</title></svg>
+                <span dir="auto"><span>56</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- A reply card rendered as a sibling pressable in the same feed. -->
+          <div data-pressable-container="true">
+            <a href="/@bob.dev"><span dir="auto">bob.dev</span></a>
+            <span dir="auto">
+              <a href="/@bob.dev/post/reply1"><time datetime="2026-12-03T17:00:00.000Z">1 ч</time></a>
+            </span>
+            <div dir="auto">A reply card in the feed.</div>
+            <div role="button"><svg role="img"><title>Поделиться</title></svg></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

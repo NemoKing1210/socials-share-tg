@@ -153,6 +153,37 @@ test('post: text, media, author and URL ignore the reply chain', () => {
   });
 });
 
+test('live feed: pressable cards replace articles and role=group actions', () => {
+  withFixture('threads/live-feed', ({ document }) => {
+    const posts = threads.findPosts(document);
+    assert.equal(posts.length, 2, 'a sibling reply card is still a feed item');
+
+    const post = posts[0];
+    assert.equal(post.getAttribute('data-pressable-container'), 'true');
+    assert.equal(threads.getText(post), 'Live first line. Live second line.');
+    assert.ok(!threads.getText(post).includes('2 371'), 'engagement counts are not post text');
+    assert.deepEqual(threads.getAuthor(post), { name: 'ann.dev', handle: '' });
+    assert.equal(threads.getUrl(post), 'https://www.threads.com/@ann.dev/post/abc');
+    assert.deepEqual(threads.getMedia(post), [
+      { src: 'https://cdn.example/live.jpg', alt: 'A photo of the sea', type: 'image' },
+    ]);
+
+    const share = Array.from(post.querySelectorAll('div[role="button"]'))
+      .find((control) => control.textContent.includes('Поделиться'));
+    assert.ok(share, 'fixture contains the native share control');
+    assert.equal(threads.getMountPoint(post), share);
+    assert.equal(threads.resolvePost(share), post);
+
+    const second = posts[1];
+    assert.equal(threads.getText(second), 'A reply card in the feed.');
+    assert.equal(
+      threads.getMountPoint(second),
+      second.querySelector('div[role="button"]'),
+      'the sibling card gets its own share control',
+    );
+  });
+});
+
 test('adapter methods are total on missing roots and nodes', () => {
   withFixture('threads/feed', ({ document }) => {
     assert.deepEqual(threads.findPosts(null), []);

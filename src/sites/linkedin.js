@@ -18,32 +18,52 @@ import {
 } from './helpers.js';
 import { toAbsoluteUrl } from '../utils/url.js';
 
-/** Feed updates are identified by their activity urn. */
+/** Feed updates are identified by their activity urn (legacy markup). */
 const POST_SELECTOR = '[data-urn*="urn:li:activity"]';
+/**
+ * The current feed renders every card as a `[role="listitem"]`; only those
+ * carrying post content (body text or a share control) are updates, which
+ * excludes the composer, "suggested for you" cards and other chrome.
+ */
+const CARD_SELECTOR = '[role="listitem"]';
 /** The permalink urn inside a `data-urn` attribute. */
 const URN_PATTERN = /urn:li:activity:[A-Za-z0-9:_-]+/;
 /** Public permalink URL that carries the activity urn. */
 const PERMALINK_BASE = 'https://www.linkedin.com/feed/update/';
 /** Fallback permalink link on older/partial markup. */
-const PERMALINK_SELECTOR = 'a[href*="/feed/update/"]';
+const PERMALINK_SELECTOR =
+  'a[href*="/feed/update/"], a[href*="urn:li:activity"], a[href*="/posts/"]';
 /**
  * Post body, in modern and older markup. The text component is queried first
  * because the description wrapper can also hold the "see more" control.
  */
 const TEXT_SELECTOR = '.update-components-text';
+/** The current body: a span carrying this test id. */
+const NEW_TEXT_SELECTOR = '[data-testid="expandable-text-box"]';
 /** Older markup that exposes only the description wrapper. */
 const TEXT_FALLBACK_SELECTOR = '.feed-shared-update-v2__description';
 /** The "see more" control rendered inside the description wrapper. */
 const SEE_MORE_BUTTON_SELECTOR = '.feed-shared-inline-show-more-text__button';
-/** Actor name, with the accessible variant as a fallback. */
+/** Actor name, with the accessible variant as a fallback (legacy markup). */
 const AUTHOR_SELECTORS =
   '.update-components-actor__name, .update-components-actor__title span[aria-hidden="true"]';
+/** Current author links. */
+const NEW_AUTHOR_SELECTOR =
+  'a[href*="/in/"], a[href*="/company/"], a[href*="/showcase/"], a[href*="/school/"]';
 /** Post media, in modern and older markup. */
 const MEDIA_SELECTORS = '.update-components-image img, .feed-shared-image img';
-/** The action bar the share button mounts into. */
+/** Current post media: LinkedIn's own image CDN. */
+const NEW_MEDIA_SELECTOR = 'img[src*="licdn.com/dms/image"], img[src*="dms.licdn.com"]';
+/** The action bar the share button mounts into (legacy markup). */
 const MOUNT_SELECTORS = '.social-details-social-actions, .feed-shared-social-action-bar';
 /** Class-name fallback when LinkedIn renames the action bar. */
 const MOUNT_FALLBACK_SELECTOR = '[class*="social-actions"]';
+/** The native share control, in the current localized markup. */
+const SHARE_CONTROL_SELECTOR =
+  'button[aria-label*="Поделиться"], button[aria-label*="Share"], '
+  + '[role="button"][aria-label*="Поделиться"], [role="button"][aria-label*="Share"]';
+/** Assets that are chrome (logos, avatars, placeholders), never post media. */
+const CHROME_IMAGE = /company-logo|profile-displayphoto|ghost|placeholder/i;
 
 /**
  * First match for `selector` under `post`, or null.
@@ -54,6 +74,35 @@ const MOUNT_FALLBACK_SELECTOR = '[class*="social-actions"]';
  */
 function first(post, selector) {
   return shadowQueryAll(post, selector)[0] ?? null;
+}
+
+/** The current page href, or undefined outside a DOM. */
+function currentHref() {
+  try {
+    if (typeof location !== 'undefined' && location && typeof location.href === 'string') {
+      return location.href || undefined;
+    }
+  } catch {
+    /* location can be unavailable in a sandboxed context */
+  }
+  return undefined;
+}
+
+/**
+ * Whether a `[role="listitem"]` card is a feed update rather than chrome
+ * (composer, suggested people, navigation).
+ *
+ * @param {Element} card
+ * @returns {boolean}
+ */
+function isFeedUpdate(card) {
+  try {
+    return card.querySelector(NEW_TEXT_SELECTOR) !== null
+      || card.querySelector(TEXT_SELECTOR) !== null
+      || card.querySelector(SHARE_CONTROL_SELECTOR) !== null;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -75,7 +124,9 @@ function outermost(elements) {
  */
 function findPosts(root) {
   try {
-    return outermost(shadowQueryAll(root, POST_SELECTOR));
+    const legacy = outermost(shadowQueryAll(root, POST_SELECTOR));
+    if (legacy.length > 0) return legacy;
+    return outermost(shadowQueryAll(root, CARD_SELECTOR).filter(isFeedUpdate));
   } catch {
     return [];
   }
@@ -87,7 +138,7 @@ function findPosts(root) {
  */
 function resolvePost(node) {
   try {
-    return shadowClosest(node, POST_SELECTOR);
+    return shadowClosest(node, POST_SELECTOR) ?? shadowClosest(node, CARD_SELECTOR);
   } catch {
     return null;
   }
@@ -108,7 +159,11 @@ function getUrl(post) {
     }
 
     const link = first(post, PERMALINK_SELECTOR);
-    return link ? toAbsoluteUrl(link.getAttribute('href')) : '';
+    if (link) return toAbsoluteUrl(link.getAttribute('href')) || currentHref() || '';
+
+    // The current feed no longer renders the activity urn. On a permalink page
+    // the page URL is the post; on the feed this is the best available link.
+    return currentHref() ?? '';
   } catch {
     return '';
   }
@@ -127,7 +182,17 @@ function getTitle() {
  */
 function getAuthor(post) {
   try {
-    return { name: textOf(first(post, AUTHOR_SELECTORS)), handle: '' };
+    const legacy = textOf(first(post, AUTHOR_SELECTORS));
+    if (legacy !== '') return { name: legacy, handle: '' };
+
+    for (const link of shadowQueryAll(post, NEW_AUTHOR_SELECTOR)) {
+      const text = textOf(link);
+      if (text === '') continue;
+      // The surrounding frame renders "View company" style labels.
+      if (/^(Просмотреть|View)\b/i.test(text)) continue;
+      return { name: text, handle: '' };
+    }
+    return { name: '', handle: '' };
   } catch {
     return { name: '', handle: '' };
   }
@@ -139,7 +204,9 @@ function getAuthor(post) {
  */
 function getText(post) {
   try {
-    const node = first(post, TEXT_SELECTOR) ?? first(post, TEXT_FALLBACK_SELECTOR);
+    const node = first(post, TEXT_SELECTOR)
+      ?? first(post, NEW_TEXT_SELECTOR)
+      ?? first(post, TEXT_FALLBACK_SELECTOR);
     if (!node) return '';
 
     // The control sits inside the wrapper the text is read from, so drop it
@@ -171,8 +238,14 @@ function getMedia(post) {
   const media = [];
   try {
     const seen = new Set();
-    for (const image of shadowQueryAll(post, MEDIA_SELECTORS)) {
-      const src = toAbsoluteUrl(image.getAttribute('src'));
+    const images = [
+      ...shadowQueryAll(post, MEDIA_SELECTORS),
+      ...shadowQueryAll(post, NEW_MEDIA_SELECTOR),
+    ];
+    for (const image of images) {
+      const raw = image.getAttribute('src') ?? '';
+      if (CHROME_IMAGE.test(raw)) continue;
+      const src = toAbsoluteUrl(raw);
       if (src === '' || seen.has(src)) continue;
       seen.add(src);
       media.push({ src, alt: image.getAttribute('alt') ?? '', type: 'image' });
@@ -189,7 +262,11 @@ function getMedia(post) {
  */
 function getMountPoint(post) {
   try {
-    return first(post, MOUNT_SELECTORS) ?? first(post, MOUNT_FALLBACK_SELECTOR);
+    const legacy = first(post, MOUNT_SELECTORS) ?? first(post, MOUNT_FALLBACK_SELECTOR);
+    if (legacy) return legacy;
+    // The current action row has no stable hook; the share control does.
+    // Returning the control itself puts our button right beside it.
+    return first(post, SHARE_CONTROL_SELECTOR);
   } catch {
     return null;
   }

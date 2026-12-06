@@ -120,6 +120,35 @@ test('the permalink fixture exposes the see-more button and text', () => {
   }
 });
 
+test('live feed: listitem cards with expandable text and a localized share control', () => {
+  const { document, cleanup, window } = loadFixture('linkedin/live-feed');
+  try {
+    const posts = linkedin.findPosts(document);
+    assert.equal(posts.length, 1, 'suggested cards and the composer are not posts');
+
+    const post = posts[0];
+    assert.equal(post.getAttribute('role'), 'listitem');
+    assert.equal(linkedin.getText(post), 'A live post body.');
+    assert.deepEqual(linkedin.getAuthor(post), { name: 'Acme', handle: '' });
+    assert.deepEqual(linkedin.getMedia(post), [
+      { src: 'https://media.licdn.com/dms/image/v2/post.jpg', alt: 'Post image', type: 'image' },
+    ]);
+    assert.equal(
+      linkedin.getUrl(post),
+      window.location.href,
+      'without an activity urn the page URL is the best available link',
+    );
+    assert.equal(
+      linkedin.getMountPoint(post),
+      post.querySelector('button[aria-label="Поделиться"]'),
+      'our button mounts beside the native share control',
+    );
+    assert.equal(linkedin.resolvePost(post.querySelector('[data-testid="expandable-text-box"]')), post);
+  } finally {
+    cleanup();
+  }
+});
+
 test('every method is total on missing input', () => {
   assert.deepEqual(linkedin.findPosts(null), []);
   assert.equal(linkedin.resolvePost(null), null);

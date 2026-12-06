@@ -364,7 +364,7 @@ export function syncPosts() {
     for (const post of posts) {
       try {
         const ok = mountShareButton(adapter, post, activate);
-        if (ok && post.querySelector('.sst-share-btn')) mounted += 1;
+        if (ok && shadowQueryAll(post, '.sst-share-btn').length > 0) mounted += 1;
       } catch (error) {
         log.warn(Codes.BUTTON_MOUNT, 'mounting a post failed', error);
       }

@@ -18,14 +18,14 @@ after(() => {
 
 const vk = getSiteById('vk');
 
-test('registers a vk adapter that resolves vk.com and its subdomains', () => {
+test('registers a vk adapter that resolves vk.com, vk.ru and their subdomains', () => {
   assert.ok(vk, 'importing src/sites/vk.js must register the adapter');
   assert.equal(vk.id, 'vk');
   assert.equal(vk.name, 'VK');
-  assert.deepEqual(vk.hosts, ['vk.com']);
+  assert.deepEqual(vk.hosts, ['vk.com', 'vk.ru']);
   assert.equal(vk.containerSelector, '#feed_wall, .feed_wall, main');
 
-  for (const hostname of ['vk.com', 'm.vk.com', 'www.vk.com']) {
+  for (const hostname of ['vk.com', 'm.vk.com', 'www.vk.com', 'vk.ru', 'm.vk.ru']) {
     const loc = { hostname, href: `https://${hostname}/feed` };
     assert.equal(resolveSite(loc)?.id, 'vk', `https://${hostname}/ must resolve to vk`);
   }

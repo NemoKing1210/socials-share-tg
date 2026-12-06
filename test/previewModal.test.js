@@ -113,6 +113,25 @@ test('opening builds the dialog, object-URL image, copy button and download link
   }
 });
 
+test('the preview modal follows the host page theme', () => {
+  const { window, document, cleanup } = installDom(
+    '<meta name="color-scheme" content="dark"><button id="opener">open</button>',
+  );
+  const stubs = stubObjectUrls(window);
+
+  try {
+    openPreviewModal({ blob: makeBlob(window), filename: 'post.png' });
+    const root = document.querySelector('.sst-preview');
+    assert.ok(root);
+    assert.equal(root.classList.contains('sst-theme-dark'), true);
+    assert.equal(root.classList.contains('sst-theme-light'), false);
+  } finally {
+    closePreviewModal();
+    stubs.restore();
+    cleanup();
+  }
+});
+
 test('closing revokes the object URL once, unlocks scroll and is idempotent', () => {
   const { window, document, cleanup } = installDom();
   const stubs = stubObjectUrls(window);

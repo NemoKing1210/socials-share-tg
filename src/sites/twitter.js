@@ -14,16 +14,20 @@ import { registerSite } from './index.js';
 import { pageTheme, textOf } from './helpers.js';
 import { toAbsoluteUrl } from '../utils/url.js';
 
-/** Marker shared by every post article, including nested quotes. */
-const ARTICLE_SELECTOR = 'article[data-testid="tweet"]';
-/** Display name and handle live together under this test id. */
+/** Post root. X uses plain `article` since the 2026 markup rewrite. */
+const ARTICLE_SELECTOR = 'article';
+/** Display name and handle live together under this test id (legacy markup). */
 const USER_NAME_SELECTOR = '[data-testid="User-Name"]';
-/** The post body. */
-const TWEET_TEXT_SELECTOR = '[data-testid="tweetText"]';
-/** Photo media inside a post. */
-const PHOTO_SELECTOR = '[data-testid="tweetPhoto"] img';
-/** Action rows and other groups. */
+/** The post body: legacy test id, then the current `whitespace-pre-wrap` block. */
+const TWEET_TEXT_SELECTOR = '[data-testid="tweetText"], div.whitespace-pre-wrap';
+/** Photo media inside a post (legacy test id and current media anchors). */
+const PHOTO_SELECTOR = '[data-testid="tweetPhoto"] img, [data-engagement-action="media"] img, img[src*="/media/"]';
+/** Native engagement controls; the share control is the row's last action. */
+const SHARE_SELECTOR = '[data-engagement-action="share"]';
+/** Action rows and other groups (legacy markup). */
 const GROUP_SELECTOR = '[role="group"]';
+/** A status permalink, excluding the `/analytics` link next to the timestamp. */
+const STATUS_HREF = /\/status\/\d+(?:[/?#]|$)/;
 
 /** The current page href, or undefined outside a DOM. */
 function currentHref() {
@@ -95,6 +99,24 @@ function textPieces(root) {
 }
 
 /**
+ * Whether `element` looks like a post rather than an unrelated `article`
+ * (X also uses `article` for some cards).
+ *
+ * @param {Element} element
+ * @returns {boolean}
+ */
+function isPostArticle(element) {
+  try {
+    return element.matches?.('[data-testid="tweet"]') === true
+      || element.querySelector(TWEET_TEXT_SELECTOR) !== null
+      || element.querySelector(SHARE_SELECTOR) !== null
+      || element.querySelector(GROUP_SELECTOR) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * @param {Document|Element|ShadowRoot|null|undefined} root
  * @returns {Element[]} outermost post articles only
  */
@@ -102,6 +124,7 @@ function findPosts(root) {
   if (!root || typeof root.querySelectorAll !== 'function') return [];
   try {
     return Array.from(root.querySelectorAll(ARTICLE_SELECTOR))
+      .filter(isPostArticle)
       // `closest` includes the element itself, so test the *parent*: a post is
       // outermost when no ancestor is another post article (a quoted post is
       // nested inside the outer post's article).
@@ -125,19 +148,23 @@ function resolvePost(node) {
 }
 
 /**
- * The post's own action row. Groups inside a nested quoted post are skipped.
+ * The post's own action row. The current markup exposes the native share
+ * control (the row's last action), so our button lands right beside it; the
+ * legacy markup exposes the action `[role="group"]`.
  *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
  */
 function getMountPoint(post) {
+  for (const share of ownNodes(post, SHARE_SELECTOR)) return share;
   for (const group of ownNodes(post, GROUP_SELECTOR)) return group;
   return null;
 }
 
 /**
- * Permalink of the outer post: a `/status/` link containing a `<time>`, else
- * the first such link.
+ * Permalink of the outer post: a `/status/` link containing a `<time>`
+ * (legacy markup), else the first own `/status/<id>` link that is not the
+ * `/analytics` sibling.
  *
  * @param {Element|null|undefined} post
  * @returns {string}
@@ -145,9 +172,10 @@ function getMountPoint(post) {
 function getUrl(post) {
   if (!post || typeof post.querySelectorAll !== 'function') return '';
   try {
-    const links = Array.from(post.querySelectorAll('a[href*="/status/"]'));
+    const links = ownNodes(post, 'a[href*="/status/"]');
     const withTime = links.find((link) => link.querySelector('time'));
-    const link = withTime ?? links[0];
+    const status = links.find((link) => STATUS_HREF.test(link.getAttribute('href') ?? ''));
+    const link = withTime ?? status ?? links[0];
     if (!link) return '';
     return toAbsoluteUrl(link.getAttribute('href'), currentHref());
   } catch {
@@ -165,7 +193,9 @@ function getTitle() {
 }
 
 /**
- * Display name and `@handle` from the outer post's `User-Name` block.
+ * Display name and `@handle` from the outer post. The legacy `User-Name` block
+ * is read first; the current markup exposes the name and the handle as two
+ * profile anchors (`a[href="/handle"]`, one of them labelled `@handle`).
  *
  * @param {Element|null|undefined} post
  * @returns {{ name: string, handle: string }}
@@ -173,27 +203,50 @@ function getTitle() {
 function getAuthor(post) {
   try {
     const node = ownNode(post, USER_NAME_SELECTOR);
-    if (!node) return { name: '', handle: '' };
-
-    let name = '';
-    let handle = '';
-    for (const piece of textPieces(node)) {
-      if (piece.startsWith('@')) {
-        if (handle === '') handle = piece;
-      } else if (name === '') {
-        name = piece;
+    if (node) {
+      let name = '';
+      let handle = '';
+      for (const piece of textPieces(node)) {
+        if (piece.startsWith('@')) {
+          if (handle === '') handle = piece;
+        } else if (name === '') {
+          name = piece;
+        }
       }
-    }
 
-    if (name === '' && handle === '') {
+      if (name !== '' || handle !== '') return { name, handle };
+
       const fallback = textOf(node);
       const at = fallback.indexOf('@');
       if (at > 0) {
-        name = fallback.slice(0, at).trim();
-        handle = fallback.slice(at).trim();
-      } else {
-        name = fallback;
+        return { name: fallback.slice(0, at).trim(), handle: fallback.slice(at).trim() };
       }
+      return { name: fallback, handle: '' };
+    }
+
+    // Current markup: the avatar link and the name link share the profile
+    // href; the separate handle link carries the `@handle` label.
+    let name = '';
+    let handle = '';
+    for (const link of ownNodes(post, 'a[href]')) {
+      const href = link.getAttribute('href') ?? '';
+      // Only a single path segment is a profile link (`/status/…` is not).
+      if (!/^\/[^/?#]+\/?$/.test(href)) continue;
+      const text = textOf(link);
+      if (text === '') continue;
+      if (text.startsWith('@')) {
+        if (handle === '') handle = text;
+      } else if (name === '') {
+        name = text;
+      }
+      if (name !== '' && handle !== '') break;
+    }
+
+    if (handle === '') {
+      const profile = ownNodes(post, 'a[href]')
+        .map((link) => link.getAttribute('href') ?? '')
+        .find((href) => /^\/[^/?#]+\/?$/.test(href));
+      if (profile) handle = `@${profile.split('/').filter(Boolean)[0]}`;
     }
     return { name, handle };
   } catch {
@@ -231,6 +284,8 @@ function getMedia(post) {
     const raw = image.getAttribute('src') || image.getAttribute('data-src') || '';
     const src = toAbsoluteUrl(raw, base);
     if (src === '' || seen.has(src)) continue;
+    // Avatars are served from `/profile_images/`; they are never post media.
+    if (src.includes('/profile_images/')) continue;
     seen.add(src);
     media.push({ src, alt: image.getAttribute('alt') || '', type: 'image' });
   }
