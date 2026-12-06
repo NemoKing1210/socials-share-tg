@@ -40,11 +40,20 @@ export default Object.freeze({
   'settings.cancel': 'キャンセル',
   'settings.reset': 'リセット',
   'settings.search': '設定を検索',
+  'settings.close': "閉じる",
+  'settings.width': 'パネル幅（px）',
+  'settings.widthHint': 'パネルの左端をドラッグするか、{min}〜{max} の値を入力してください',
+  'settings.resize': '設定パネルの幅を変更',
   'settings.searchEmpty': '見つかりませんでした',
   'settings.saved': '保存しました',
   'settings.confirmReset': 'すべての設定をリセットしますか？',
   'settings.confirmResetDesc':
     'すべてのオプションが初期値に戻ります。この操作は元に戻せません。',
+
+  // 設定タブのグループ
+  'group.main': '一般',
+  'group.publishing': '公開',
+  'group.system': 'システム',
 
   // 設定タブ
   'tab.general': '一般',
@@ -94,6 +103,8 @@ export default Object.freeze({
   'share.templateDesc': 'Telegram に送信するテキスト。{text} は投稿のテキストに置き換えられます。',
   'share.templateHint': '使用可能: {text}、{title}、{author}、{handle}、{site}',
   'share.preview': 'プレビュー',
+  'share.previewChat': 'Telegram のプレビュー',
+  'share.previewSample': 'メッセージは Telegram でこのように表示されます。',
   'share.trim': '投稿テキストの上限（文字数）',
   'share.trimDesc': 'これより長いテキストはこの長さに切り詰められます',
   'share.actions': 'メニューの操作',

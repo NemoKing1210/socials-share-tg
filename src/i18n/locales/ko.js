@@ -40,10 +40,19 @@ export default Object.freeze({
   'settings.cancel': '취소',
   'settings.reset': '초기화',
   'settings.search': '설정 검색',
+  'settings.close': "닫기",
+  'settings.width': '패널 너비(px)',
+  'settings.widthHint': '패널 왼쪽 가장자리를 끌거나 {min}에서 {max} 사이의 값을 입력하세요',
+  'settings.resize': '설정 패널 너비 조정',
   'settings.searchEmpty': '결과 없음',
   'settings.saved': '저장됨',
   'settings.confirmReset': '모든 설정을 초기화할까요?',
   'settings.confirmResetDesc': '모든 옵션이 기본값으로 돌아갑니다. 이 작업은 되돌릴 수 없습니다.',
+
+  // 설정 탭 그룹
+  'group.main': '일반',
+  'group.publishing': '게시',
+  'group.system': '시스템',
 
   // 설정 탭
   'tab.general': '일반',
@@ -93,6 +102,8 @@ export default Object.freeze({
   'share.templateDesc': 'Telegram으로 보낼 텍스트입니다. {text}는 게시물 텍스트로 바뀝니다.',
   'share.templateHint': '사용 가능: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': '미리보기',
+  'share.previewChat': 'Telegram 미리보기',
+  'share.previewSample': '메시지가 Telegram에서 이렇게 표시됩니다.',
   'share.trim': '게시물 텍스트 제한(문자)',
   'share.trimDesc': '더 긴 텍스트는 이 길이로 잘립니다',
   'share.actions': '메뉴 작업',

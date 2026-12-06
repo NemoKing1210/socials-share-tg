@@ -41,11 +41,20 @@ export default Object.freeze({
   'settings.cancel': 'Cancel',
   'settings.reset': 'Reset',
   'settings.search': 'Search settings',
+  'settings.close': "Close",
+  'settings.width': 'Panel width (px)',
+  'settings.widthHint': 'Drag the left edge of the panel or enter a value between {min} and {max}',
+  'settings.resize': 'Resize settings panel',
   'settings.searchEmpty': 'Nothing found',
   'settings.saved': 'Saved',
   'settings.confirmReset': 'Reset all settings?',
   'settings.confirmResetDesc':
     'Every option returns to its default value. This cannot be undone.',
+
+  // Settings nav groups
+  'group.main': 'Main',
+  'group.publishing': 'Publishing',
+  'group.system': 'System',
 
   // Settings tabs
   'tab.general': 'General',
@@ -95,6 +104,8 @@ export default Object.freeze({
   'share.templateDesc': 'Text sent to Telegram. {text} is replaced with the post text.',
   'share.templateHint': 'Available: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Preview',
+  'share.previewChat': 'Telegram preview',
+  'share.previewSample': 'This is how the message will look in Telegram.',
   'share.trim': 'Post text limit (characters)',
   'share.trimDesc': 'Longer text is trimmed to this length',
   'share.actions': 'Menu actions',

@@ -40,11 +40,20 @@ export default Object.freeze({
   'settings.cancel': 'Abbrechen',
   'settings.reset': 'Zurücksetzen',
   'settings.search': 'Einstellungen durchsuchen',
+  'settings.close': "Schließen",
+  'settings.width': 'Panelbreite (px)',
+  'settings.widthHint': 'Ziehen Sie die linke Kante des Panels oder geben Sie einen Wert zwischen {min} und {max} ein',
+  'settings.resize': 'Breite des Einstellungsfensters ändern',
   'settings.searchEmpty': 'Nichts gefunden',
   'settings.saved': 'Gespeichert',
   'settings.confirmReset': 'Alle Einstellungen zurücksetzen?',
   'settings.confirmResetDesc':
     'Alle Optionen werden auf ihre Standardwerte zurückgesetzt. Dies kann nicht rückgängig gemacht werden.',
+
+  // Gruppen der Einstellungs-Tabs
+  'group.main': 'Allgemein',
+  'group.publishing': 'Veröffentlichen',
+  'group.system': 'System',
 
   // Einstellungsregister
   'tab.general': 'Allgemein',
@@ -94,6 +103,8 @@ export default Object.freeze({
   'share.templateDesc': 'An Telegram gesendeter Text. {text} wird durch den Beitragstext ersetzt.',
   'share.templateHint': 'Verfügbar: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Vorschau',
+  'share.previewChat': 'Telegram-Vorschau',
+  'share.previewSample': 'So wird die Nachricht in Telegram aussehen.',
   'share.trim': 'Textlimit für Beiträge (Zeichen)',
   'share.trimDesc': 'Längerer Text wird auf diese Länge gekürzt',
   'share.actions': 'Menüeinträge',

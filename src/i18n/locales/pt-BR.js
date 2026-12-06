@@ -41,11 +41,20 @@ export default Object.freeze({
   'settings.cancel': 'Cancelar',
   'settings.reset': 'Redefinir',
   'settings.search': 'Pesquisar configurações',
+  'settings.close': "Fechar",
+  'settings.width': 'Largura do painel (px)',
+  'settings.widthHint': 'Arraste a borda esquerda do painel ou informe um valor entre {min} e {max}',
+  'settings.resize': 'Redimensionar o painel de configurações',
   'settings.searchEmpty': 'Nada encontrado',
   'settings.saved': 'Salvo',
   'settings.confirmReset': 'Redefinir todas as configurações?',
   'settings.confirmResetDesc':
     'Todas as opções voltam ao valor padrão. Esta ação não pode ser desfeita.',
+
+  // Grupos de abas
+  'group.main': 'Geral',
+  'group.publishing': 'Publicação',
+  'group.system': 'Sistema',
 
   // Abas de configurações
   'tab.general': 'Geral',
@@ -95,6 +104,8 @@ export default Object.freeze({
   'share.templateDesc': 'Texto enviado ao Telegram. {text} é substituído pelo texto da publicação.',
   'share.templateHint': 'Disponível: {text}, {title}, {author}, {handle}, {site}',
   'share.preview': 'Pré-visualização',
+  'share.previewChat': 'Pré-visualização no Telegram',
+  'share.previewSample': 'É assim que a mensagem vai aparecer no Telegram.',
   'share.trim': 'Limite de texto (caracteres)',
   'share.trimDesc': 'Textos mais longos são cortados neste comprimento',
   'share.actions': 'Ações do menu',

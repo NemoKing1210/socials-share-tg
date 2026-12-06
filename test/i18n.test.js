@@ -29,6 +29,25 @@ test('locale list matches the language whitelist in core constants', () => {
   assert.deepEqual(SUPPORTED_LANGUAGES, ['auto', ...SUPPORTED_LOCALES]);
 });
 
+test('the settings dock keys exist in every locale', () => {
+  const keys = [
+    'group.main',
+    'group.publishing',
+    'group.system',
+    'settings.width',
+    'settings.widthHint',
+    'settings.resize',
+    'share.previewChat',
+    'share.previewSample',
+  ];
+  for (const locale of Object.keys(TRANSLATIONS)) {
+    for (const key of keys) {
+      assert.equal(typeof TRANSLATIONS[locale][key], 'string', `${locale} ${key}`);
+      assert.ok(TRANSLATIONS[locale][key].length > 0, `${locale} ${key} is non-empty`);
+    }
+  }
+});
+
 test('automatic locale falls back to English when navigator is unavailable', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   try {
