@@ -12,6 +12,8 @@
 import {
   DEFAULT_SETTINGS,
   getDefaults,
+  PANEL_WIDTH_MAX,
+  PANEL_WIDTH_MIN,
   SETTINGS_KEY,
   SHARE_TEXT_TRIM_MAX,
   SUPPORTED_LANGUAGES,
@@ -227,6 +229,18 @@ function normalizeScreenshot(raw, fallback) {
 }
 
 /**
+ * @param {unknown} raw
+ * @param {{ width: number }} fallback
+ * @returns {{ width: number }}
+ */
+function normalizePanel(raw, fallback) {
+  const source = isPlainObject(raw) ? raw : {};
+  return {
+    width: normalizeInteger(source.width, fallback.width, PANEL_WIDTH_MIN, PANEL_WIDTH_MAX),
+  };
+}
+
+/**
  * Keep exactly the fallback's site keys, as booleans.
  *
  * @param {unknown} raw
@@ -257,6 +271,7 @@ function normalizeSettings(raw) {
     logging: normalizeLogging(source.logging, fallback.logging),
     toasts: normalizeToasts(source.toasts, fallback.toasts),
     button: normalizeButton(source.button, fallback.button),
+    panel: normalizePanel(source.panel, fallback.panel),
     share: normalizeShare(source.share, fallback.share),
     screenshot: normalizeScreenshot(source.screenshot, fallback.screenshot),
     sites: normalizeSites(source.sites, fallback.sites),

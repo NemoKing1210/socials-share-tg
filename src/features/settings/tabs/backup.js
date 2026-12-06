@@ -39,6 +39,7 @@ const SETTINGS_KEYS = [
   'logging',
   'toasts',
   'button',
+  'panel',
   'share',
   'screenshot',
   'sites',

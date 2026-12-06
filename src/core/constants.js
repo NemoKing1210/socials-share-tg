@@ -53,6 +53,11 @@ export const SITE_IDS = Object.freeze([
 /** Screenshot width cap in CSS pixels. */
 export const SCREENSHOT_MAX_WIDTH = 2160;
 
+/** Settings dock width bounds and default, in CSS pixels. */
+export const PANEL_WIDTH_MIN = 380;
+export const PANEL_WIDTH_MAX = 1200;
+export const PANEL_WIDTH_DEFAULT = 720;
+
 /** Longest post text kept by the share payload. */
 export const SHARE_TEXT_TRIM_MAX = 2000;
 
@@ -101,6 +106,7 @@ export const DEFAULT_SETTINGS = deepFreeze({
   logging: { enabled: false },
   toasts: { enabled: true, position: 'bottom-right', duration: 4000 },
   button: { style: 'brand', showTooltip: true },
+  panel: { width: PANEL_WIDTH_DEFAULT },
   share: {
     target: 'web',
     textTemplate: '{text}',

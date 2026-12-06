@@ -81,3 +81,21 @@ test('a corrupt read still yields defaults and buffers nothing when logging is d
   assert.equal(getSettings().enabled, true);
   assert.equal(getLogEntries().length, 0);
 });
+
+test('panel width defaults to 720 and normalises into its bounds', async () => {
+  freshStorage();
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+  const {
+    PANEL_WIDTH_DEFAULT,
+    PANEL_WIDTH_MAX,
+    PANEL_WIDTH_MIN,
+  } = await import('../src/core/constants.js');
+
+  assert.equal(PANEL_WIDTH_DEFAULT, 720);
+  assert.deepEqual(normalizeImportedSettings({}).panel, { width: 720 });
+  assert.equal(normalizeImportedSettings({ panel: { width: 9999 } }).panel.width, PANEL_WIDTH_MAX);
+  assert.equal(normalizeImportedSettings({ panel: { width: 1 } }).panel.width, PANEL_WIDTH_MIN);
+  assert.equal(normalizeImportedSettings({ panel: { width: 'nonsense' } }).panel.width, 720);
+  assert.equal(normalizeImportedSettings({ panel: { width: 733.6 } }).panel.width, 734);
+  assert.deepEqual(normalizeImportedSettings({ panel: null }).panel, { width: 720 });
+});
