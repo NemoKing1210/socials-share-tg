@@ -73,6 +73,7 @@ export function registerPage(page) {
     pages.set(id, {
       id,
       group: typeof page.group === 'string' ? page.group : '',
+      groupKey: typeof page.groupKey === 'string' ? page.groupKey : '',
       icon: typeof page.icon === 'string' || typeof page.icon === 'function' ? page.icon : '',
       labelKey: typeof page.labelKey === 'string' ? page.labelKey : '',
       descKey: typeof page.descKey === 'string' ? page.descKey : '',
@@ -495,6 +496,18 @@ function clearDockGeometry() {
   }
 }
 
+/**
+ * The visible label for a nav group: a literal `group` wins, then the
+ * localized `groupKey`, then nothing.
+ *
+ * @param {object} page
+ * @returns {string}
+ */
+function groupText(page) {
+  if (page.group) return page.group;
+  return page.groupKey ? t(page.groupKey) : '';
+}
+
 /** @returns {string|null} */
 function firstPageId() {
   for (const id of pages.keys()) return id;
@@ -513,12 +526,13 @@ function buildNav(current) {
 
   const grouped = new Map();
   for (const page of pages.values()) {
-    if (!grouped.has(page.group)) grouped.set(page.group, []);
-    grouped.get(page.group).push(page);
+    const key = page.group || page.groupKey;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(page);
   }
 
   for (const [group, groupPages] of grouped) {
-    if (group) nav.appendChild(el('div', 'sst-panel__group-title', group));
+    if (group) nav.appendChild(el('div', 'sst-panel__group-title', groupText(groupPages[0])));
     for (const page of groupPages) {
       const item = el('button', 'sst-panel__nav-item');
       item.type = 'button';
@@ -578,6 +592,11 @@ function renderActivePage(current) {
     return;
   }
 
+  const head = el('header', 'sst-panel__page-head');
+  head.appendChild(el('h3', 'sst-panel__page-title', page.labelKey ? t(page.labelKey) : page.id));
+  if (page.descKey) head.appendChild(el('p', 'sst-panel__page-desc', t(page.descKey)));
+  current.body.appendChild(head);
+
   try {
     page.render(current.body, current.draft);
   } catch (error) {
@@ -600,11 +619,14 @@ function applySearch(current) {
 
   const query = current.search.value.trim().toLowerCase();
   const entries = toArray(
-    current.body.querySelectorAll('.sst-row, .sst-field, .sst-section'),
+    current.body.querySelectorAll('.sst-row, .sst-field'),
   );
+
+  const sections = toArray(current.body.querySelectorAll('.sst-section'));
 
   if (!query) {
     for (const entry of entries) entry.hidden = false;
+    for (const section of sections) section.hidden = false;
     hideEmpty(current);
     return;
   }
@@ -614,6 +636,19 @@ function applySearch(current) {
     const match = (entry.textContent || '').toLowerCase().includes(query);
     entry.hidden = !match;
     if (match) matches += 1;
+  }
+
+  // A card disappears with its rows; a card with no rows of its own (a
+  // heading plus prose) is matched on its own text instead.
+  for (const section of sections) {
+    const own = toArray(section.querySelectorAll('.sst-row, .sst-field'));
+    if (own.length > 0) {
+      section.hidden = own.every((entry) => entry.hidden);
+      continue;
+    }
+    const textMatches = (section.textContent || '').toLowerCase().includes(query);
+    section.hidden = !textMatches;
+    if (textMatches) matches += 1;
   }
 
   if (matches > 0) hideEmpty(current);

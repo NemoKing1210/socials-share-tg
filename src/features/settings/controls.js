@@ -54,15 +54,39 @@ function buildLabel(title, hint) {
 }
 
 /**
- * A titled group of rows.
+ * A titled group of rows, rendered as a card the way the Telegram settings
+ * screens group their options.
  *
- * @param {{ title?: string, hint?: string }} [options]
+ * The returned element is the section itself, but `appendChild`/`append`
+ * forward into the card, so a caller can keep appending rows to the value it
+ * got back. `section.card` exposes the card directly.
+ *
+ * @param {{ title?: string, hint?: string, nested?: boolean }} [options]
  * @returns {HTMLDivElement}
  */
-export function createSection({ title = '', hint = '' } = {}) {
-  const section = el('div', 'sst-section');
-  if (title) section.appendChild(el('h3', 'sst-section__title', title));
-  if (hint) section.appendChild(el('small', 'sst-hint', hint));
+export function createSection({ title = '', hint = '', nested = false } = {}) {
+  const section = el('div', nested ? 'sst-section sst-section--nested' : 'sst-section');
+  if (title) section.appendChild(el('h4', 'sst-section__title', title));
+  if (hint) section.appendChild(el('p', 'sst-section__hint', hint));
+
+  const card = el('div', 'sst-section__card');
+  section.appendChild(card);
+
+  // Rows belong in the card, not beside the header.
+  const baseAppendChild = section.appendChild.bind(section);
+  const baseAppend = section.append.bind(section);
+  section.appendChild = (node) => {
+    if (node === card || node.classList?.contains('sst-section__title')
+      || node.classList?.contains('sst-section__hint')) {
+      return baseAppendChild(node);
+    }
+    card.appendChild(node);
+    return node;
+  };
+  section.append = (...nodes) => {
+    for (const node of nodes) section.appendChild(node);
+  };
+  section.card = card;
   return section;
 }
 

@@ -570,6 +570,10 @@ test('initSettingsFeature registers the six pages once and maps tab aliases', ()
     const ids = Array.from(document.querySelectorAll('.sst-panel__nav-item'))
       .map((item) => item.dataset.pageId);
     assert.deepEqual(ids, ['general', 'sites', 'sharing', 'screenshot', 'backup', 'about']);
+
+    const groups = Array.from(document.querySelectorAll('.sst-panel__group-title'))
+      .map((node) => node.textContent);
+    assert.deepEqual(groups, [t('group.main'), t('group.publishing'), t('group.system')]);
     closeSettingsPanel();
 
     openSettings('share');

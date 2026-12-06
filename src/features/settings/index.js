@@ -39,6 +39,7 @@ let initialized = false;
 export function registerPages() {
   registerPage({
     id: 'general',
+    groupKey: 'group.main',
     icon: ACTION_ICONS.settings,
     labelKey: 'tab.general',
     descKey: 'tab.general.desc',
@@ -46,6 +47,7 @@ export function registerPages() {
   });
   registerPage({
     id: 'sites',
+    groupKey: 'group.main',
     icon: ACTION_ICONS.open,
     labelKey: 'tab.sites',
     descKey: 'tab.sites.desc',
@@ -53,6 +55,7 @@ export function registerPages() {
   });
   registerPage({
     id: 'sharing',
+    groupKey: 'group.publishing',
     icon: ACTION_ICONS.link,
     labelKey: 'tab.sharing',
     descKey: 'tab.sharing.desc',
@@ -60,6 +63,7 @@ export function registerPages() {
   });
   registerPage({
     id: 'screenshot',
+    groupKey: 'group.publishing',
     icon: ACTION_ICONS.screenshot,
     labelKey: 'tab.screenshot',
     descKey: 'tab.screenshot.desc',
@@ -67,6 +71,7 @@ export function registerPages() {
   });
   registerPage({
     id: 'backup',
+    groupKey: 'group.system',
     icon: ACTION_ICONS.copy,
     labelKey: 'tab.backup',
     descKey: 'tab.backup.desc',
@@ -74,6 +79,7 @@ export function registerPages() {
   });
   registerPage({
     id: 'about',
+    groupKey: 'group.system',
     icon: ACTION_ICONS.info,
     labelKey: 'tab.about',
     descKey: 'tab.about.desc',

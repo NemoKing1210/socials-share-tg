@@ -69,7 +69,7 @@ function keydown(document, window, key) {
   document.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true }));
 }
 
-/** Mirrors the panel's own focusable selector. */
+/** All focusable controls in a container, as a browser would order them. */
 const FOCUSABLE_SELECTOR = [
   'button:not([disabled])',
   'input:not([disabled])',
@@ -82,15 +82,6 @@ const FOCUSABLE_SELECTOR = [
 function focusablesIn(container) {
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
     .filter((node) => !node.closest('[hidden]'));
-}
-
-function pressTab(document, window, shiftKey = false) {
-  document.dispatchEvent(new window.KeyboardEvent('keydown', {
-    key: 'Tab',
-    shiftKey,
-    bubbles: true,
-    cancelable: true,
-  }));
 }
 
 /** A pointer press/release on `target`, as a browser would dispatch it. */
@@ -156,8 +147,7 @@ test('opening before any page is registered shows an empty dialog', () => {
     openSettingsPanel();
     const panel = document.querySelector('.sst-panel');
     assert.ok(panel);
-    assert.equal(panel.getAttribute('role'), 'dialog');
-    assert.equal(panel.getAttribute('aria-modal'), 'true');
+    assert.equal(panel.getAttribute('role'), 'complementary');
     assert.ok(document.querySelector('.sst-panel__nav'));
     assert.ok(document.querySelector('.sst-panel__body'));
     assert.ok(document.querySelector('.sst-panel__search'));
@@ -308,118 +298,53 @@ test('Cancel and Escape discard the draft and leave settings untouched', () => {
   }
 });
 
-test('Tab and Shift+Tab wrap focus inside the panel dialog', () => {
+test('the dock does not trap Tab and keeps the page interactive', () => {
   setup();
   try {
     registerFocusPage();
     openSettingsPanel('focus-traptest');
 
-    const overlay = document.querySelector('.sst-panel');
-    const dialog = document.querySelector('.sst-panel__dialog');
-    const items = focusablesIn(overlay);
+    const panel = document.querySelector('.sst-panel');
+    const items = focusablesIn(panel);
     assert.ok(items.length > 2, 'the panel has several focusable controls');
-    const first = items[0];
-    const last = items[items.length - 1];
 
-    last.focus();
-    assert.equal(document.activeElement, last);
-    pressTab(document, env.window);
-    assert.equal(document.activeElement, first, 'Tab from the last wraps to the first');
-    assert.ok(dialog.contains(document.activeElement));
-
-    first.focus();
-    assert.equal(document.activeElement, first);
-    pressTab(document, env.window, true);
-    assert.equal(document.activeElement, last, 'Shift+Tab from the first wraps to the last');
-    assert.ok(dialog.contains(document.activeElement));
-  } finally {
-    teardown();
-  }
-});
-
-test('Tab from the focused overlay lands on the first control inside the dialog', () => {
-  setup();
-  try {
-    registerFocusPage();
-    openSettingsPanel('focus-traptest');
-
-    const overlay = document.querySelector('.sst-panel');
-    const dialog = document.querySelector('.sst-panel__dialog');
-    const items = focusablesIn(overlay);
-    const first = items[0];
-    const last = items[items.length - 1];
-
-    // The c0f59d1 edge: the overlay itself holds focus after opening.
-    overlay.focus();
-    assert.equal(document.activeElement, overlay);
-    pressTab(document, env.window);
-    assert.notEqual(document.activeElement, overlay);
-    assert.equal(document.activeElement, first);
-    assert.ok(dialog.contains(document.activeElement), 'focus moves inside the dialog');
-
-    overlay.focus();
-    assert.equal(document.activeElement, overlay);
-    pressTab(document, env.window, true);
-    assert.equal(document.activeElement, last);
-    assert.ok(dialog.contains(document.activeElement), 'focus stays inside the dialog');
-  } finally {
-    teardown();
-  }
-});
-
-test('keyboard focus never leaves the dialog across a full forward and backward cycle', () => {
-  setup();
-  try {
-    registerFocusPage();
-    openSettingsPanel('focus-traptest');
-
-    const overlay = document.querySelector('.sst-panel');
-    const dialog = document.querySelector('.sst-panel__dialog');
-    const items = focusablesIn(overlay);
-    const count = items.length;
-    assert.ok(count > 2);
-
-    items[0].focus();
-    for (let step = 0; step < count; step += 1) {
-      assert.ok(dialog.contains(document.activeElement), `forward step ${step}`);
-      pressTab(document, env.window);
+    // Every control in the rail is reachable in the document's own order.
+    for (const item of items) {
+      item.focus();
+      assert.equal(document.activeElement, item);
     }
-    assert.equal(document.activeElement, items[0], 'a forward cycle returns to the first');
-    assert.ok(dialog.contains(document.activeElement));
 
-    for (let step = 0; step < count; step += 1) {
-      assert.ok(dialog.contains(document.activeElement), `backward step ${step}`);
-      pressTab(document, env.window, true);
-    }
-    assert.equal(document.activeElement, items[0], 'a backward cycle returns to the first');
-    assert.ok(dialog.contains(document.activeElement));
+    // Tab is never intercepted, so focus can move to the page and back.
+    const event = new env.window.KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      cancelable: true,
+    });
+    document.dispatchEvent(event);
+    assert.equal(event.defaultPrevented, false);
   } finally {
     teardown();
   }
 });
 
-test('a pointer interaction outside the dialog closes the panel and releases scroll lock', () => {
-  setup();
+test('a click on the host page leaves the dock open', () => {
+  setup('<main id="host-page"><p>Host content</p></main>');
   try {
     registerFocusPage();
     openSettingsPanel('focus-traptest');
 
-    const overlay = document.querySelector('.sst-panel');
-    const dialog = document.querySelector('.sst-panel__dialog');
-    assert.ok(overlay);
-    assert.equal(document.documentElement.classList.contains('sst-modal-open'), true);
+    const panel = document.querySelector('.sst-panel');
+    assert.ok(panel);
+    assert.equal(document.documentElement.classList.contains('sst-dock-open'), true);
 
-    // A press/release inside the dialog must not dismiss the panel.
-    pointerClick(env.window, dialog);
+    // A press/release inside the rail must not dismiss it.
+    pointerClick(env.window, panel);
     assert.equal(isSettingsPanelOpen(), true);
-    assert.equal(document.documentElement.classList.contains('sst-modal-open'), true);
 
-    // A press/release on the overlay (outside the dialog) does.
-    pointerClick(env.window, overlay);
-    assert.equal(isSettingsPanelOpen(), false);
-    assert.equal(document.querySelector('.sst-panel'), null);
-    assert.equal(document.documentElement.classList.contains('sst-modal-open'), false,
-      'closing releases the page scroll lock');
+    // Neither does interacting with the page the dock sits next to.
+    pointerClick(env.window, document.getElementById('host-page'));
+    assert.equal(isSettingsPanelOpen(), true);
+    assert.ok(document.querySelector('.sst-panel'));
   } finally {
     teardown();
   }
@@ -741,5 +666,93 @@ test('getScriptVersion reads GM_info and falls back to 0.1.0', () => {
   } finally {
     if (previous === undefined) delete globalThis.GM_info;
     else globalThis.GM_info = previous;
+  }
+});
+
+import { createSection } from '../src/features/settings/controls.js';
+import { t } from '../src/i18n/index.js';
+
+test('nav groups use localized group keys and the page head owns the tab title', () => {
+  setup();
+  try {
+    registerPage({
+      id: 'general',
+      groupKey: 'group.main',
+      labelKey: 'tab.general',
+      descKey: 'tab.general.desc',
+      render: (body) => body.appendChild(createRow({ label: 'General body' })),
+    });
+    registerPage({
+      id: 'sharing',
+      groupKey: 'group.publishing',
+      labelKey: 'tab.sharing',
+      descKey: 'tab.sharing.desc',
+      render: (body) => body.appendChild(createRow({ label: 'Sharing body' })),
+    });
+
+    openSettingsPanel('general');
+    const nav = document.querySelector('.sst-panel__nav');
+    assert.ok(nav.textContent.includes(t('group.main')));
+    assert.ok(nav.textContent.includes(t('group.publishing')));
+
+    const head = document.querySelector('.sst-panel__page-head');
+    assert.ok(head);
+    assert.equal(head.querySelector('.sst-panel__page-title').textContent, t('tab.general'));
+    assert.equal(head.querySelector('.sst-panel__page-desc').textContent, t('tab.general.desc'));
+
+    document.querySelector('.sst-panel__nav-item[data-page-id="sharing"]').click();
+    assert.equal(
+      document.querySelector('.sst-panel__page-title').textContent,
+      t('tab.sharing'),
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('a section puts its rows in a card and forwards appended children', () => {
+  setup();
+  try {
+    const section = createSection({ title: 'Caps', hint: 'Hint' });
+    const row = createRow({ label: 'Inside' });
+    section.appendChild(row);
+
+    const card = section.querySelector('.sst-section__card');
+    assert.ok(card);
+    assert.equal(card.contains(row), true);
+    assert.equal(section.querySelector('.sst-section__title').textContent, 'Caps');
+
+    const second = createRow({ label: 'Second' });
+    section.append(second);
+    assert.equal(card.contains(second), true);
+  } finally {
+    teardown();
+  }
+});
+
+test('search collapses a card whose rows are all filtered out', () => {
+  setup();
+  try {
+    registerPage({
+      id: 'search-cards',
+      labelKey: 'tab.general',
+      render: (body) => {
+        body.appendChild(createSection({ title: 'Alpha card' }))
+          .appendChild(createRow({ label: 'Alpha option' }));
+        body.appendChild(createSection({ title: 'Beta card' }))
+          .appendChild(createRow({ label: 'Beta option' }));
+      },
+    });
+
+    openSettingsPanel('search-cards');
+    const cards = Array.from(document.querySelectorAll('.sst-section'));
+    const search = document.querySelector('.sst-panel__search');
+    search.value = 'alpha';
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+
+    assert.equal(cards[0].hidden, false);
+    assert.equal(cards[1].hidden, true);
+  } finally {
+    teardown();
   }
 });
