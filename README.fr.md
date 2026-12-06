@@ -42,7 +42,7 @@ Le script résout un adaptateur par hôte. Un site n’est traité que lorsque s
 |------|-------|-----------|
 | X (Twitter) | `x.com`, `twitter.com` | Les publications sont des `article` ; les publications citées restent rattachées à la publication externe |
 | Reddit | `reddit.com` et sous-domaines | Interface actuelle `shreddit-post` (shadow roots ouverts) et ancien Reddit |
-| VK | `vk.com` et sous-domaines | Publications du mur et du fil sur ordinateur, ainsi que le balisage mobile |
+| VK | `vk.com`, `vk.ru` et sous-domaines | Publications du mur et du fil sur ordinateur, ainsi que le balisage mobile |
 | LinkedIn | `linkedin.com` et sous-domaines | Mises à jour du fil ; la troncature « voir plus » est capturée telle qu’affichée |
 | Facebook | `facebook.com` et sous-domaines | Publications `role="article"` ; les noms de classe changent souvent |
 | Instagram | `instagram.com` et sous-domaines | Publications du fil, permaliens et reels |
@@ -50,7 +50,7 @@ Le script résout un adaptateur par hôte. Un site n’est traité que lorsque s
 | TikTok | `tiktok.com` et sous-domaines | Pages vidéo et cartes du fil ; l’image de couverture sert d’image |
 | Threads | `threads.com`, `threads.net` | Publications en `article` ; les réponses imbriquées sont exclues |
 | Bluesky | `bsky.app` | Éléments du fil et pages de publication |
-| Mastodon | toute instance fédérée | Détecté via la balise meta `generator` de la page ; pas de liste d’hôtes fixe |
+| Mastodon | toute instance fédérée | Détecté via ses pages `/@utilisateur` et la coque du client ou la balise meta `generator` ; pas de liste d’hôtes fixe |
 | Pinterest | `pinterest.com` et sous-domaines | Cartes d’épingles |
 | Habr | `habr.com` et sous-domaines | Extraits de listes et page de l’article |
 | Medium | `medium.com` et sous-domaines | Uniquement `medium.com` en 0.1.0 ; les domaines de publications personnalisées ne sont pas encore pris en charge |
@@ -79,7 +79,7 @@ La capture est copiée dans le presse-papiers ; Telegram n’est **pas** ouvert 
 
 ## Paramètres
 
-Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis **Paramètres** / **À propos** en bas du menu de partage. Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements.
+Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis **Paramètres** / **À propos** en bas du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème clair ou sombre du site. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram. Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements.
 
 | Clé | Valeur par défaut | Remarques |
 |-----|-------------------|-----------|
@@ -91,6 +91,7 @@ Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_setti
 | `toasts.duration` | `4000` | Millisecondes ; `0` garde la notification jusqu’à sa fermeture (maximum 120000) |
 | `button.style` | `brand` | `brand` (bleu Telegram) ou `mono` |
 | `button.showTooltip` | `true` | Infobulle au survol et au focus |
+| `panel.width` | `720` | Largeur choisie du panneau en pixels CSS (380–1200) ; la largeur affichée est plafonnée à 65 % de la fenêtre |
 | `share.target` | `web` | `web` ouvre Telegram Web ; `desktop` ouvre l’application de bureau Telegram |
 | `share.textTemplate` | `{text}` | Jetons : `{text}`, `{title}`, `{author}`, `{handle}`, `{site}` ; 500 caractères maximum |
 | `share.textTrim` | `1000` | Limite du texte de la publication en caractères (0–2000) |
@@ -117,7 +118,7 @@ L’onglet Sauvegarde exporte cet enregistrement en JSON, importe un fichier enr
 - **L’accès réseau se limite aux images.** Les seules requêtes sont la récupération d’images de la publication capturée via `GM_xmlhttpRequest`, plus la navigation vers un lien profond Telegram. Les images récupérées sont converties en data URLs en mémoire et ne sont jamais envoyées.
 - **`@connect *` est nécessaire car les images des publications proviennent de CDN arbitraires.** Le proxy n’accepte que des URL d’image absolues `http:`/`https:` découvertes dans la publication cliquée. Il ne lit jamais le texte de la page, les cookies, les jetons, les mots de passe ni le stockage du site, et n’exécute jamais le contenu récupéré.
 - **Les écritures dans le presse-papiers n’ont lieu que sur une action explicite du menu.** Le script ne lit pas le presse-papiers.
-- **`@match` énumère les sites pris en charge.** Le script ne s'exécute que sur les 14 sites dotés d'un adaptateur, plus Mastodon (fédéré : détecté par ses pages `/@utilisateur` et sa balise `meta[name="generator"]`). Sur tout autre hôte, il n'est pas chargé. Sont exclus `telegram.org`, `web.telegram.org` et l'URL raw du script lui-même.
+- **`@match` énumère les sites pris en charge.** Le script ne s'exécute que sur les 14 sites dotés d'un adaptateur, plus Mastodon (fédéré : détecté par ses pages `/@utilisateur` et la coque du client ou sa balise `meta[name="generator"]`). Sur tout autre hôte, il n'est pas chargé. Sont exclus `telegram.org`, `web.telegram.org` et l'URL raw du script lui-même.
 - **L’interface injectée n’affiche que des libellés et un bouton.** Elle ne peut pas servir à lire ou à exfiltrer les données de la page.
 
 La déclaration complète sur le traitement des données et la procédure de signalement des vulnérabilités se trouvent dans [SECURITY.md](SECURITY.md).

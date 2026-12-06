@@ -543,9 +543,25 @@ and mount success rate for the current page.
   reduced-motion respected.
 - All injected classes and ids are `sst-`-prefixed; nothing restyles page
   classes; the only page-level rule is the `sst-busy` capture-hide rule.
-- Panel opens as a modal `<dialog>` (native top layer, focus trap, Escape)
-  with a left tab rail, a search field filtering rows, and Save/Cancel
-  footer; draft-based editing, only Save writes.
+- Settings open as a docked panel on the right edge, not a modal: it sits
+  below the share menu in the top layer, holds no scrim and no focus trap,
+  and shifts the page aside by its own width (`padding-right` on `body`
+  while `html.sst-dock-open`), so the page stays scrollable and editable.
+- The dock is resizable from its left edge: an 8 px separator (pointer drag
+  plus arrow/Home/End keys and a double-click or Enter reset) sets a chosen
+  width between 380 and 1200 px; the default is 720 px and the stored width
+  is the chosen one, while the rendered width is capped at 65% of the
+  viewport so the page never disappears. Below 900 px the rail is full
+  width and the separator is hidden.
+- The panel has a header with the title and close button, a full-width
+  search, a grouped tab rail (caps group titles: Main, Publishing, System),
+  a scrolling body and a Save/Cancel/Reset footer; each page opens with a
+  title and one-line description. Draft-based editing, only Save writes.
+- Settings surfaces (dock and confirm dialog) take a Telegram-style palette
+  scoped to `.sst-panel`/`.sst-confirm` — brand `#3390ec`, white cards on a
+  `#f4f4f5` rail, 56 px rows with hairline separators — with a
+  `.sst-theme-dark` override (brand `#5288c1`, `#232e3c` surface). The
+  share menu, toasts and preview modal keep the neutral shared palette.
 
 ## 11. Settings
 
@@ -559,6 +575,7 @@ README):
   logging: { enabled: false },
   toasts: { enabled: true, position: 'bottom-right', duration: 4000 },
   button: { style: 'brand', showTooltip: true },
+  panel: { width: 720 },           // chosen dock width, 380–1200
   share: {
     target: 'web',                 // 'web' | 'desktop'
     textTemplate: '{text}',        // tokens: {text} {title} {author} {handle} {site}
@@ -584,18 +601,25 @@ README):
 }
 ```
 
-Tabs:
+Tabs (grouped in the rail as Main: General, Sites; Publishing: Sharing,
+Screenshot; System: Backup, About):
 
-- **General** — enabled, language, toasts (position/duration), button style.
+- **General** — enabled, language, toasts (position/duration), button style,
+  dock width (number field, 380–1200 px, sharing its value with the
+  separator drag).
 - **Sites** — one switch per adapter with its id/name, generic switch with a
   warning, "diagnose this page" button (logs and shows a small result).
-- **Sharing** — target web/desktop, text template with token help and live
-  preview, trim, per-action switches.
+- **Sharing** — target web/desktop, text template with token help and a
+  Telegram chat preview of the rendered message, trim, per-action switches.
 - **Screenshot** — scale, max height, image-settle time, source caption,
   hide site chrome, with a note about clipboard requirements.
-- **Backup** — export JSON, import JSON, reset to defaults (confirm).
+- **Backup** — export JSON, import JSON, reset to defaults (confirm; also
+  restores the 720 px dock).
 - **About** — version, links (repo, issues, security), license,
   third-party licenses, "not affiliated with Telegram" notice.
+
+Pages are laid out as cards: a caps section title, an optional description,
+and rows with a label, an explanatory hint and a control.
 
 ## 12. Hosts and match strategy
 
@@ -666,7 +690,11 @@ Snapchat web.
   and a button.
 - Branding: official Telegram mark used as an affordance; "not affiliated
   with Telegram or the sites it runs on" stated in README, About and
-  SECURITY. No Telegram-like chrome, no fake chat UI.
+  SECURITY. The settings surfaces may echo Telegram's palette, row and card
+  layout, and the share tab may render a chat-style bubble clearly labelled
+  as a preview. Fabricated messages, receipts, accounts or status bars are
+  still out: every bubble either shows the user's own template output or is
+  marked as sample text.
 - Userscript metadata is minimal; `@connect *` is documented as a
   consequence of capturing arbitrary CDNs.
 

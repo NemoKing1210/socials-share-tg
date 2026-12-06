@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 |------|------|------|
 | X (Twitter) | `x.com`、`twitter.com` | 帖子是 `article`；引用帖仍归属于外层帖子 |
 | Reddit | `reddit.com` 及其子域 | 当前 `shreddit-post` 界面（开放的 shadow root）和旧版 Reddit |
-| VK | `vk.com` 及其子域 | 桌面端的墙帖和动态流帖子，以及移动端标记 |
+| VK | `vk.com`、`vk.ru` 及其子域 | 桌面端的墙帖和动态流帖子，以及移动端标记 |
 | LinkedIn | `linkedin.com` 及其子域 | 动态更新；“查看更多”的截断按显示状态截取 |
 | Facebook | `facebook.com` 及其子域 | `role="article"` 帖子；类名经常变化 |
 | Instagram | `instagram.com` 及其子域 | 动态帖子、永久链接和 reels |
@@ -50,7 +50,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | TikTok | `tiktok.com` 及其子域 | 视频页和动态流卡片；封面帧就是图片 |
 | Threads | `threads.com`、`threads.net` | 帖子为 `article`；嵌套回复会被排除 |
 | Bluesky | `bsky.app` | 动态流条目和帖子页 |
-| Mastodon | 任意联邦实例 | 通过页面的 `generator` meta 标签检测；没有固定主机列表 |
+| Mastodon | 任意联邦实例 | 通过 `/@用户名` 页面、客户端外壳或 `generator` meta 标签检测；没有固定主机列表 |
 | Pinterest | `pinterest.com` 及其子域 | Pin 卡片 |
 | Habr | `habr.com` 及其子域 | 列表摘要和文章页 |
 | Medium | `medium.com` 及其子域 | 0.1.0 仅支持 `medium.com`；暂不支持自定义发布域名 |
@@ -79,7 +79,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 
 ## 设置
 
-设置由用户脚本管理器存储在 `sst_settings_v1` 下，并以 `localStorage` 作为后备。可通过管理器中该脚本的菜单命令，或分享菜单底部的 **设置** / **关于** 打开面板。面板编辑的是草稿；只有 **保存** 才会写入更改。
+设置由用户脚本管理器存储在 `sst_settings_v1` 下，并以 `localStorage` 作为后备。可通过管理器中该脚本的菜单命令，或分享菜单底部的 **设置** / **关于** 打开面板。面板从右侧打开并推开页面，因此在对照页面查看设置时页面仍可使用；拖动其左边缘可调整宽度（默认 720 px，380–1200 px），面板跟随站点的浅色或深色主题。标签页按“常规”“发送”“系统”标题分组，每个页面以简短说明开头，“发送”标签页会预览发送到 Telegram 的消息。面板编辑的是草稿；只有 **保存** 才会写入更改。
 
 | 键 | 默认值 | 说明 |
 |----|--------|------|
@@ -91,6 +91,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `toasts.duration` | `4000` | 毫秒；`0` 表示通知保留到手动关闭（最多 120000） |
 | `button.style` | `brand` | `brand`（Telegram 蓝）或 `mono` |
 | `button.showTooltip` | `true` | 悬停和聚焦时显示提示 |
+| `panel.width` | `720` | 所选面板宽度（CSS 像素，380–1200）；实际显示宽度上限为窗口的 65 % |
 | `share.target` | `web` | `web` 打开 Telegram Web；`desktop` 打开 Telegram 桌面应用 |
 | `share.textTemplate` | `{text}` | 令牌：`{text}`、`{title}`、`{author}`、`{handle}`、`{site}`；最多 500 个字符 |
 | `share.textTrim` | `1000` | 帖子文字长度限制（字符，0–2000） |
@@ -117,7 +118,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 - **网络访问仅用于图片。** 唯一的请求是通过 `GM_xmlhttpRequest` 获取正在截取的帖子的图片，以及跳转到 Telegram 深链接。获取的图片会在内存中转换为 data URL，绝不会被上传。
 - **需要 `@connect *`，因为帖子图片来自任意 CDN。** 代理只接受在所点击帖子中发现的绝对 `http:`/`https:` 图片 URL。它从不读取页面文字、Cookie、令牌、密码或站点存储，也从不执行获取的内容。
 - **只有明确的菜单操作才会写入剪贴板。** 脚本不会读取剪贴板。
-- **`@match` 列出支持的站点。** 脚本仅在带适配器的 14 个站点运行，另外还有 Mastodon（联邦式：通过 `/@用户名` 页面匹配，并用 `meta[name="generator"]` 标签识别）。其他域名不会加载脚本。排除 `telegram.org`、`web.telegram.org` 以及脚本自身的 raw 地址。
+- **`@match` 列出支持的站点。** 脚本仅在带适配器的 14 个站点运行，另外还有 Mastodon（联邦式：通过 `/@用户名` 页面匹配，并用客户端外壳或 `meta[name="generator"]` 标签识别）。其他域名不会加载脚本。排除 `telegram.org`、`web.telegram.org` 以及脚本自身的 raw 地址。
 - **注入的界面只显示标签和一个按钮。** 它不能被用来读取或窃取页面数据。
 
 完整的数据处理说明和漏洞报告流程见 [SECURITY.md](SECURITY.md)。

@@ -42,7 +42,7 @@ O script resolve um adaptador por host. Um site só é tratado quando seu adapta
 |------|-------|-------------|
 | X (Twitter) | `x.com`, `twitter.com` | As publicações são `article`; as citações permanecem ligadas à publicação externa |
 | Reddit | `reddit.com` e subdomínios | Interface atual `shreddit-post` (shadow roots abertos) e Reddit antigo |
-| VK | `vk.com` e subdomínios | Publicações do mural e do feed no desktop, além da marcação móvel |
+| VK | `vk.com`, `vk.ru` e subdomínios | Publicações do mural e do feed no desktop, além da marcação móvel |
 | LinkedIn | `linkedin.com` e subdomínios | Atualizações do feed; o corte de “ver mais” é capturado como exibido |
 | Facebook | `facebook.com` e subdomínios | Publicações com `role="article"`; os nomes de classe mudam com frequência |
 | Instagram | `instagram.com` e subdomínios | Publicações do feed, links permanentes e reels |
@@ -50,7 +50,7 @@ O script resolve um adaptador por host. Um site só é tratado quando seu adapta
 | TikTok | `tiktok.com` e subdomínios | Páginas de vídeo e cartões do feed; o quadro de capa é a imagem |
 | Threads | `threads.com`, `threads.net` | Publicações como `article`; respostas aninhadas são excluídas |
 | Bluesky | `bsky.app` | Itens do feed e páginas de publicação |
-| Mastodon | qualquer instância federada | Detectado pela meta tag `generator` da página; não há lista fixa de hosts |
+| Mastodon | qualquer instância federada | Detectado pelas páginas `/@usuário` e pelo shell do cliente ou pela meta tag `generator`; não há lista fixa de hosts |
 | Pinterest | `pinterest.com` e subdomínios | Cartões de pins |
 | Habr | `habr.com` e subdomínios | Trechos de listas e a página do artigo |
 | Medium | `medium.com` e subdomínios | Apenas `medium.com` em 0.1.0; domínios de publicações personalizadas ainda não são compatíveis |
@@ -79,7 +79,7 @@ A captura é copiada para a área de transferência; o Telegram **não** é aber
 
 ## Configurações
 
-O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou por **Configurações** / **Sobre** no fim do menu de compartilhamento. O painel edita um rascunho; somente **Salvar** grava alterações.
+O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou por **Configurações** / **Sobre** no fim do menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram. O painel edita um rascunho; somente **Salvar** grava alterações.
 
 | Chave | Padrão | Observações |
 |-------|--------|-------------|
@@ -91,6 +91,7 @@ O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, c
 | `toasts.duration` | `4000` | Milissegundos; `0` mantém o aviso até ser fechado (máximo 120000) |
 | `button.style` | `brand` | `brand` (azul do Telegram) ou `mono` |
 | `button.showTooltip` | `true` | Dica ao passar o mouse e ao focar |
+| `panel.width` | `720` | Largura escolhida do painel em pixels CSS (380–1200); a largura exibida é limitada a 65 % da janela |
 | `share.target` | `web` | `web` abre o Telegram Web; `desktop` abre o aplicativo de desktop do Telegram |
 | `share.textTemplate` | `{text}` | Tokens: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; no máximo 500 caracteres |
 | `share.textTrim` | `1000` | Limite do texto da publicação em caracteres (0–2000) |
@@ -117,7 +118,7 @@ A aba Backup exporta esse mesmo registro como JSON, importa um arquivo salvo ant
 - **O acesso à rede se limita a imagens.** As únicas requisições são downloads de imagens da publicação capturada via `GM_xmlhttpRequest`, além da navegação para um deep link do Telegram. As imagens baixadas são convertidas em data URLs na memória e nunca são enviadas.
 - **`@connect *` é necessário porque as imagens das publicações vêm de CDNs arbitrárias.** O proxy aceita apenas URLs de imagem absolutas `http:`/`https:` encontradas na publicação clicada. Nunca lê texto da página, cookies, tokens, senhas ou o armazenamento do site, e nunca executa o conteúdo baixado.
 - **Gravações na área de transferência só acontecem por uma ação explícita do menu.** O script não lê a área de transferência.
-- **`@match` lista os sites suportados.** O script só roda nos 14 sites com adaptador e no Mastodon (federado: reconhecido pelas páginas `/@usuário` e pela tag `meta[name="generator"]`). Em qualquer outro host ele nem é carregado. Ficam de fora `telegram.org`, `web.telegram.org` e a própria URL raw do script.
+- **`@match` lista os sites suportados.** O script só roda nos 14 sites com adaptador e no Mastodon (federado: reconhecido pelas páginas `/@usuário` e pelo shell do cliente ou pela tag `meta[name="generator"]`). Em qualquer outro host ele nem é carregado. Ficam de fora `telegram.org`, `web.telegram.org` e a própria URL raw do script.
 - **A interface injetada mostra apenas rótulos e um botão.** Ela não pode ser usada para ler ou exfiltrar dados da página.
 
 A declaração completa de tratamento de dados e o processo de relato de vulnerabilidades estão em [SECURITY.md](SECURITY.md).

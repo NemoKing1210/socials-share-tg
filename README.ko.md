@@ -42,7 +42,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 |--------|--------|------|
 | X (Twitter) | `x.com`, `twitter.com` | 게시물은 `article`입니다. 인용 게시물은 바깥 게시물에 그대로 속합니다 |
 | Reddit | `reddit.com` 및 하위 도메인 | 현재 `shreddit-post` UI(열린 shadow root)와 구 Reddit |
-| VK | `vk.com` 및 하위 도메인 | 데스크톱 담벼락/피드 게시물과 모바일 마크업 |
+| VK | `vk.com`, `vk.ru` 및 하위 도메인 | 데스크톱 담벼락/피드 게시물과 모바일 마크업 |
 | LinkedIn | `linkedin.com` 및 하위 도메인 | 피드 업데이트. "더 보기" 잘림은 표시된 그대로 캡처합니다 |
 | Facebook | `facebook.com` 및 하위 도메인 | `role="article"` 게시물. 클래스 이름이 자주 바뀝니다 |
 | Instagram | `instagram.com` 및 하위 도메인 | 피드 게시물, 고유 링크, 릴스 |
@@ -50,7 +50,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | TikTok | `tiktok.com` 및 하위 도메인 | 동영상 페이지와 피드 카드. 포스터 프레임이 이미지입니다 |
 | Threads | `threads.com`, `threads.net` | 게시물은 `article`입니다. 중첩된 답글은 제외됩니다 |
 | Bluesky | `bsky.app` | 피드 항목과 게시물 페이지 |
-| Mastodon | 모든 연합 인스턴스 | 페이지의 `generator` 메타 태그로 감지합니다. 고정 호스트 목록은 없습니다 |
+| Mastodon | 모든 연합 인스턴스 | `/@사용자명` 페이지와 클라이언트 셸 또는 `generator` 메타 태그로 감지합니다. 고정 호스트 목록은 없습니다 |
 | Pinterest | `pinterest.com` 및 하위 도메인 | 핀 카드 |
 | Habr | `habr.com` 및 하위 도메인 | 목록 요약과 문서 페이지 |
 | Medium | `medium.com` 및 하위 도메인 | 0.1.0에서는 `medium.com`만 지원합니다. 사용자 지정 발행 도메인은 아직 지원하지 않습니다 |
@@ -79,7 +79,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 
 ## 설정
 
-설정은 유저스크립트 관리자가 `sst_settings_v1` 아래에 저장하며 `localStorage`를 대체 수단으로 사용합니다. 패널은 관리자의 스크립트 메뉴 명령 또는 공유 메뉴 하단의 **설정** / **정보**에서 엽니다. 패널은 초안을 편집하고 **저장** 만 변경 사항을 기록합니다.
+설정은 유저스크립트 관리자가 `sst_settings_v1` 아래에 저장하며 `localStorage`를 대체 수단으로 사용합니다. 패널은 관리자의 스크립트 메뉴 명령 또는 공유 메뉴 하단의 **설정** / **정보**에서 엽니다. 오른쪽에서 열려 페이지를 밀어내므로 설정과 페이지를 비교하면서 페이지를 계속 사용할 수 있습니다. 왼쪽 가장자리를 끌어 너비를 조절하며(기본 720 px, 380–1200 px), 사이트의 밝은/어두운 테마를 따릅니다. 탭은 일반, 게시, 시스템 제목 아래로 묶여 있고, 각 페이지는 짧은 설명으로 시작하며, 게시 탭은 Telegram으로 보낼 메시지를 미리 보여 줍니다. 패널은 초안을 편집하고 **저장** 만 변경 사항을 기록합니다.
 
 | 키 | 기본값 | 비고 |
 |----|--------|------|
@@ -91,6 +91,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 | `toasts.duration` | `4000` | 밀리초. `0`은 닫을 때까지 알림 유지(최대 120000) |
 | `button.style` | `brand` | `brand`(Telegram 파란색) 또는 `mono` |
 | `button.showTooltip` | `true` | 호버 및 포커스 시 툴팁 |
+| `panel.width` | `720` | CSS 픽셀 단위의 선택한 패널 너비(380–1200). 표시 너비는 창의 65 %로 제한됩니다 |
 | `share.target` | `web` | `web`은 Telegram Web을 엽니다. `desktop`은 Telegram 데스크톱 앱을 엽니다 |
 | `share.textTemplate` | `{text}` | 토큰: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`. 최대 500자 |
 | `share.textTrim` | `1000` | 게시물 텍스트 한도(문자, 0–2000) |
@@ -117,7 +118,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 - **네트워크 접근은 이미지로 제한됩니다.** 유일한 요청은 캡처하는 게시물의 이미지를 `GM_xmlhttpRequest`로 가져오는 것과 Telegram 딥 링크로 이동하는 것입니다. 가져온 이미지는 메모리에서 data URL로 변환되며 절대 업로드되지 않습니다.
 - **`@connect *`가 필요한 이유는 게시물 이미지가 임의의 CDN에서 오기 때문입니다.** 프록시는 클릭한 게시물에서 발견된 절대 `http:`/`https:` 이미지 URL만 허용합니다. 페이지 텍스트, 쿠키, 토큰, 비밀번호 또는 사이트 저장소를 읽지 않으며 가져온 콘텐츠를 실행하지도 않습니다.
 - **클립보드 쓰기는 명시적인 메뉴 작업에서만 발생합니다.** 스크립트는 클립보드를 읽지 않습니다.
-- **`@match` 는 지원 사이트를 나열합니다.** 스크립트는 어댑터가 있는 14개 사이트와 Mastodon(연합형: `/@사용자명` 페이지로 일치하고 `meta[name="generator"]` 태그로 판별)에서만 실행됩니다. 그 외 호스트에서는 로드되지 않습니다. `telegram.org`, `web.telegram.org`, 스크립트 자체의 raw URL은 제외됩니다.
+- **`@match` 는 지원 사이트를 나열합니다.** 스크립트는 어댑터가 있는 14개 사이트와 Mastodon(연합형: `/@사용자명` 페이지로 일치하고 클라이언트 셸 또는 `meta[name="generator"]` 태그로 판별)에서만 실행됩니다. 그 외 호스트에서는 로드되지 않습니다. `telegram.org`, `web.telegram.org`, 스크립트 자체의 raw URL은 제외됩니다.
 - **주입된 UI는 라벨과 버튼만 표시합니다.** 페이지 데이터를 읽거나 유출하는 데 사용할 수 없습니다.
 
 전체 데이터 처리 설명과 취약점 보고 절차는 [SECURITY.md](SECURITY.md)에 있습니다.

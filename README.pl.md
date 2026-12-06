@@ -42,7 +42,7 @@ Skrypt wybiera jeden adapter na host. Witryna jest obsługiwana tylko wtedy, gdy
 |---------|-------|-------|
 | X (Twitter) | `x.com`, `twitter.com` | Wpisy to `article`; cytowane wpisy pozostają częścią zewnętrznego wpisu |
 | Reddit | `reddit.com` i subdomeny | Obecny interfejs `shreddit-post` (otwarte shadow roots) i stary Reddit |
-| VK | `vk.com` i subdomeny | Wpisy ściany i kanału na komputerze oraz znacznik mobilny |
+| VK | `vk.com`, `vk.ru` i subdomeny | Wpisy ściany i kanału na komputerze oraz znacznik mobilny |
 | LinkedIn | `linkedin.com` i subdomeny | Aktualizacje kanału; obcięcie „zobacz więcej” jest przechwytywane tak, jak jest wyświetlane |
 | Facebook | `facebook.com` i subdomeny | Wpisy `role="article"`; nazwy klas często się zmieniają |
 | Instagram | `instagram.com` i subdomeny | Wpisy kanału, stałe linki i reels |
@@ -50,7 +50,7 @@ Skrypt wybiera jeden adapter na host. Witryna jest obsługiwana tylko wtedy, gdy
 | TikTok | `tiktok.com` i subdomeny | Strony wideo i karty kanału; obrazem jest klatka okładki |
 | Threads | `threads.com`, `threads.net` | Wpisy jako `article`; zagnieżdżone odpowiedzi są wykluczane |
 | Bluesky | `bsky.app` | Elementy kanału i strony wpisów |
-| Mastodon | dowolna instancja federacyjna | Wykrywana przez meta tag `generator` strony; brak stałej listy hostów |
+| Mastodon | dowolna instancja federacyjna | Wykrywana po stronach `/@użytkownik` oraz powłoce klienta lub meta tagu `generator`; brak stałej listy hostów |
 | Pinterest | `pinterest.com` i subdomeny | Karty pinów |
 | Habr | `habr.com` i subdomeny | Skróty z list i strona artykułu |
 | Medium | `medium.com` i subdomeny | W 0.1.0 tylko `medium.com`; własne domeny publikacji nie są jeszcze obsługiwane |
@@ -79,7 +79,7 @@ Zrzut jest kopiowany do schowka; Telegram **nie** otwiera się automatycznie. Na
 
 ## Ustawienia
 
-Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez **Ustawienia** / **O programie** na dole menu udostępniania. Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany.
+Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez **Ustawienia** / **O programie** na dole menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a podąża za jasnym lub ciemnym motywem witryny. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama. Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany.
 
 | Klucz | Domyślnie | Uwagi |
 |-------|-----------|-------|
@@ -91,6 +91,7 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `toasts.duration` | `4000` | Milisekundy; `0` pozostawia powiadomienie do zamknięcia (maksymalnie 120000) |
 | `button.style` | `brand` | `brand` (niebieski Telegrama) lub `mono` |
 | `button.showTooltip` | `true` | Podpowiedź po najechaniu i przy fokusie |
+| `panel.width` | `720` | Wybrana szerokość panelu w pikselach CSS (380–1200); wyświetlana szerokość jest ograniczona do 65 % okna |
 | `share.target` | `web` | `web` otwiera Telegram Web; `desktop` otwiera aplikację Telegram na komputer |
 | `share.textTemplate` | `{text}` | Tokeny: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; maksymalnie 500 znaków |
 | `share.textTrim` | `1000` | Limit tekstu wpisu w znakach (0–2000) |
@@ -117,7 +118,7 @@ Karta „Kopia zapasowa” eksportuje ten sam rekord jako JSON, importuje wcześ
 - **Dostęp sieciowy ogranicza się do obrazów.** Jedyne żądania to pobieranie obrazów przechwytywanego wpisu przez `GM_xmlhttpRequest` oraz przejście do deep linku Telegrama. Pobrane obrazy są konwertowane na data URL w pamięci i nigdy nie są wysyłane.
 - **`@connect *` jest wymagane, ponieważ obrazy wpisów pochodzą z dowolnych CDN.** Proxy akceptuje tylko bezwzględne adresy obrazów `http:`/`https:` znalezione w klikniętym wpisie. Nigdy nie czyta tekstu strony, plików cookie, tokenów, haseł ani pamięci witryny i nigdy nie wykonuje pobranej treści.
 - **Zapis do schowka następuje wyłącznie w wyniku jawnej akcji w menu.** Skrypt nie czyta schowka.
-- **`@match` wylicza obsługiwane witryny.** Skrypt działa tylko na 14 witrynach z adapterem oraz na Mastodon (federacyjny: dopasowany po stronach `/@użytkownik` i rozpoznawany po tagu `meta[name="generator"]`). Na innych hostach w ogóle się nie ładuje. Wykluczone są `telegram.org`, `web.telegram.org` oraz własny adres raw skryptu.
+- **`@match` wylicza obsługiwane witryny.** Skrypt działa tylko na 14 witrynach z adapterem oraz na Mastodon (federacyjny: dopasowany po stronach `/@użytkownik` i rozpoznawany po powłoce klienta lub tagu `meta[name="generator"]`). Na innych hostach w ogóle się nie ładuje. Wykluczone są `telegram.org`, `web.telegram.org` oraz własny adres raw skryptu.
 - **Wstrzyknięty interfejs pokazuje tylko etykiety i przycisk.** Nie można go użyć do odczytu ani wycieku danych strony.
 
 Pełne oświadczenie o przetwarzaniu danych i procedura zgłaszania luk bezpieczeństwa znajdują się w [SECURITY.md](SECURITY.md).

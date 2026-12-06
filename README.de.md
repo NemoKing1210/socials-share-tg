@@ -42,7 +42,7 @@ Das Skript löst pro Host genau einen Adapter auf. Eine Website wird nur behande
 |---------|-------|----------|
 | X (Twitter) | `x.com`, `twitter.com` | Beiträge sind `article`-Elemente; zitierte Beiträge bleiben am äußeren Beitrag |
 | Reddit | `reddit.com` und Subdomains | Aktuelle `shreddit-post`-Oberfläche (offene Shadow Roots) und altes Reddit |
-| VK | `vk.com` und Subdomains | Wand- und Feed-Beiträge am Desktop sowie mobile Auszeichnung |
+| VK | `vk.com`, `vk.ru` und Subdomains | Wand- und Feed-Beiträge am Desktop sowie mobile Auszeichnung |
 | LinkedIn | `linkedin.com` und Subdomains | Feed-Updates; „Mehr anzeigen“-Kürzung wird wie dargestellt erfasst |
 | Facebook | `facebook.com` und Subdomains | Beiträge mit `role="article"`; Klassennamen ändern sich häufig |
 | Instagram | `instagram.com` und Subdomains | Feed-Beiträge, Permalinks und Reels |
@@ -50,7 +50,7 @@ Das Skript löst pro Host genau einen Adapter auf. Eine Website wird nur behande
 | TikTok | `tiktok.com` und Subdomains | Videoseiten und Feed-Karten; das Standbild ist das Bild |
 | Threads | `threads.com`, `threads.net` | Beiträge als `article`; verschachtelte Antworten werden ausgeschlossen |
 | Bluesky | `bsky.app` | Feed-Einträge und Beitragsseiten |
-| Mastodon | jede föderierte Instanz | Wird über das `generator`-Meta-Tag der Seite erkannt; keine feste Hostliste |
+| Mastodon | jede föderierte Instanz | Wird über die `/@username`-Seiten und die Client-Hülle oder das `generator`-Meta-Tag erkannt; keine feste Hostliste |
 | Pinterest | `pinterest.com` und Subdomains | Pin-Karten |
 | Habr | `habr.com` und Subdomains | Listenausschnitte und die Artikelseite |
 | Medium | `medium.com` und Subdomains | In 0.1.0 nur `medium.com`; eigene Publikationsdomains werden noch nicht unterstützt |
@@ -79,7 +79,7 @@ Der Screenshot wird in die Zwischenablage kopiert; Telegram wird **nicht** autom
 
 ## Einstellungen
 
-Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über** unten im Teilen-Menü. Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt Änderungen.
+Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über** unten im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem hellen oder dunklen Thema der Seite. Die Tabs sind unter den Überschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht. Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt Änderungen.
 
 | Schlüssel | Standard | Hinweise |
 |-----------|----------|----------|
@@ -91,6 +91,7 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `toasts.duration` | `4000` | Millisekunden; `0` lässt die Benachrichtigung bis zum Schließen stehen (maximal 120000) |
 | `button.style` | `brand` | `brand` (Telegram-Blau) oder `mono` |
 | `button.showTooltip` | `true` | Tooltip bei Hover und Fokus |
+| `panel.width` | `720` | Gewählte Breite des Panels in CSS-Pixeln (380–1200); die angezeigte Breite ist auf 65 % des Fensters begrenzt |
 | `share.target` | `web` | `web` öffnet Telegram Web; `desktop` öffnet die Telegram-Desktop-App |
 | `share.textTemplate` | `{text}` | Token: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; höchstens 500 Zeichen |
 | `share.textTrim` | `1000` | Zeichenlimit für den Beitragstext (0–2000) |
@@ -117,7 +118,7 @@ Der Tab „Sicherung“ exportiert denselben Datensatz als JSON, importiert eine
 - **Netzwerkzugriff beschränkt sich auf Bilder.** Die einzigen Anfragen sind Bildabrufe für den aufgenommenen Beitrag über `GM_xmlhttpRequest` sowie die Navigation zu einem Telegram-Deep-Link. Abgerufene Bilder werden im Arbeitsspeicher in Data-URLs umgewandelt und niemals hochgeladen.
 - **`@connect *` ist nötig, weil Beitragsbilder von beliebigen CDNs stammen.** Der Proxy akzeptiert nur absolute `http:`/`https:`-Bild-URLs, die im angeklickten Beitrag gefunden wurden. Er liest keine Seitentexte, Cookies, Tokens, Passwörter oder Website-Speicher und führt abgerufene Inhalte nicht aus.
 - **Schreibzugriffe auf die Zwischenablage erfolgen nur durch eine ausdrückliche Menüaktion.** Das Skript liest die Zwischenablage nicht.
-- **`@match` listet die unterstützten Websites.** Das Skript läuft nur auf den 14 Websites mit eigenem Adapter sowie auf Mastodon (föderiert: erkannt über die `/@username`-Seiten und das `meta[name="generator"]`-Tag). Auf anderen Hosts wird es gar nicht geladen. Ausgenommen sind `telegram.org`, `web.telegram.org` und die eigene Raw-URL des Skripts.
+- **`@match` listet die unterstützten Websites.** Das Skript läuft nur auf den 14 Websites mit eigenem Adapter sowie auf Mastodon (föderiert: erkannt über die `/@username`-Seiten und die Client-Hülle oder das `meta[name="generator"]`-Tag). Auf anderen Hosts wird es gar nicht geladen. Ausgenommen sind `telegram.org`, `web.telegram.org` und die eigene Raw-URL des Skripts.
 - **Eingeblendete Oberfläche zeigt nur Beschriftungen und eine Schaltfläche.** Sie kann nicht zum Lesen oder Ausleiten von Seitendaten verwendet werden.
 
 Die vollständige Erklärung zur Datenverarbeitung und der Prozess zur Meldung von Sicherheitslücken stehen in [SECURITY.md](SECURITY.md).

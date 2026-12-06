@@ -53,8 +53,9 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/features/screenshot/shadowStyles.js` | Collect open shadow-root and adopted stylesheets for capture |
 | `src/features/screenshot/capture.js` | `modern-screenshot` wrapper: scale/width clamp, filter, background, shadow CSS, height clamp |
 | `src/features/screenshot/index.js` | Orchestration: pending `ClipboardItem`, toasts, preview-modal fallback, page restore |
-| `src/features/settings/panel.js` | Modal shell, draft editing, search, page registration, import/reset |
-| `src/features/settings/controls.js` | Section/row/field/switch/select/input/textarea/button factories |
+| `src/features/settings/panel.js` | Docked right-side rail: page head, resizer and live width, page shift, theme, draft editing, search, page registration, import/reset |
+| `src/features/settings/dock.js` | DOM-free geometry for the chosen width, the rendered (capped) width, page offset and full-rail breakpoint |
+| `src/features/settings/controls.js` | Section cards and row/field/switch/select/input/textarea/button factories |
 | `src/features/settings/confirm.js` | Confirmation dialog for destructive actions |
 | `src/features/settings/index.js` | Registers the six pages and exposes the panel opener and diagnosis hook |
 | `src/features/settings/tabs/*.js` | General, Sites, Sharing, Screenshot, Backup and About page renderers |
@@ -68,9 +69,10 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/utils/image.js` | Blob/data-URL conversion, image loading, canvas fitting, PNG encoding |
 | `src/utils/navigation.js` | `watchNavigation()` for pushState/popstate/turbo/pjax |
 | `src/utils/scrollLock.js` | Body scroll lock used by modal UI |
+| `src/utils/theme.js` | Host page theme detection and the matching `sst-theme-*` class |
 | `src/utils/text.js` | `trimShareText()` and `applyTemplate()` |
 | `src/utils/url.js` | `toAbsoluteUrl()`, `isHttpUrl()` |
-| `src/styles/tokens.css` | `--sst-*` design tokens, light/dark values |
+| `src/styles/tokens.css` | `--sst-*` design tokens; every surface lives in both the light `:root` and the dark `.sst-theme-dark` blocks |
 | `src/styles/app.css` | Injected stylesheet; every selector is `sst-` scoped |
 
 ## Site adapter contract
@@ -158,7 +160,7 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 2. `getSettings()` reads `sst_settings_v1` through `GM_getValue`, falling back to `localStorage`, parses JSON and runs `normalizeSettings()`.
 3. Normalisation is total: unknown values fall back to defaults; numbers are clamped to the documented ranges; action and site keys are kept to exactly the known set.
 4. `saveSettings()` normalises and writes; it never emits events. The caller emits the `settings:*` bus events after a successful save.
-5. The settings panel edits a draft (`getDraft()`), renders registered pages through `registerPage()`, and writes only on Save. Import runs through `normalizeImportedSettings()` so a malformed or older backup cannot inject unknown values.
+5. The settings panel edits a draft (`getDraft()`), renders registered pages through `registerPage()`, and writes only on Save. Import runs through `normalizeImportedSettings()` so a malformed or older backup cannot inject unknown values. The dock width is `panel.width`, normalised to 380–1200 px; the draft keeps the user's chosen width and the renderer caps it at 65% of the viewport, so resizing the window never rewrites the setting.
 6. Convenience getters (`getToastsSettings`, `getButtonSettings`, `getShareSettings`, `getScreenshotSettings`, `isSiteEnabled`, `getLanguage`) read through the same store.
 
 ## Invariants
@@ -166,7 +168,8 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 - No document-wide observer, scan loop or timer runs on unmatched or disabled hosts.
 - Adapters never touch the network, storage, clipboard or UI.
 - The screenshot never leaves the browser; there is no upload path in the code.
-- All injected classes and ids are `sst-`-prefixed; the script does not restyle page classes.
+- All injected classes and ids are `sst-`-prefixed; the script does not restyle page classes. While the settings dock is open it adds `sst-dock-open` to `<html>` and pads `body` by the rail width so the page is pushed aside, never covered; those are the only page-level rules besides the `sst-busy` capture hide. A drag adds `sst-dock-resizing` to `<html>` for the duration, which suspends the page's padding transition.
+- Every settings colour comes from a token. `tokens.css` scopes a Telegram palette to `.sst-panel` and `.sst-confirm` (light and, through `.sst-theme-dark`, dark); the share menu, toasts and preview modal keep the neutral shared palette.
 - Storage key is `sst_settings_v1`; injected CSS prefix is `sst-`.
 - Every locale has the same keys in the same order; English is the reference and fallback.
 - Clipboard writes happen only from a user gesture.

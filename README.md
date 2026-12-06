@@ -42,7 +42,7 @@ The script resolves one adapter per host. A site is handled only when its adapte
 |------|-------|-------|
 | X (Twitter) | `x.com`, `twitter.com` | Posts are articles; quoted posts stay attached to the outer post |
 | Reddit | `reddit.com` and subdomains | Current `shreddit-post` UI (open shadow roots) and old Reddit |
-| VK | `vk.com` and subdomains | Desktop wall/feed posts and mobile markup |
+| VK | `vk.com`, `vk.ru` and subdomains | Desktop wall/feed posts and mobile markup |
 | LinkedIn | `linkedin.com` and subdomains | Feed updates; "see more" truncation is captured as shown |
 | Facebook | `facebook.com` and subdomains | `role="article"` posts; class names change often |
 | Instagram | `instagram.com` and subdomains | Feed posts, permalinks and reels |
@@ -50,7 +50,7 @@ The script resolves one adapter per host. A site is handled only when its adapte
 | TikTok | `tiktok.com` and subdomains | Video pages and feed cards; the poster frame is the image |
 | Threads | `threads.com`, `threads.net` | Posts as articles; nested replies are excluded |
 | Bluesky | `bsky.app` | Feed items and post pages |
-| Mastodon | any federated instance | Detected through the page's `generator` meta tag; no fixed host list |
+| Mastodon | any federated instance | Detected through its `/@username` pages and client shell or `generator` meta tag; no fixed host list |
 | Pinterest | `pinterest.com` and subdomains | Pin cards |
 | Habr | `habr.com` and subdomains | List snippets and the article page |
 | Medium | `medium.com` and subdomains | `medium.com` only in 0.1.0; custom publication domains are not supported yet |
@@ -79,7 +79,7 @@ The screenshot is copied to the clipboard; Telegram is **not** opened automatica
 
 ## Settings
 
-Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the panel from the manager's script menu command, or from **Settings** / **About** at the bottom of the share menu. The panel edits a draft; only **Save** writes changes.
+Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from **Settings** / **About** at the bottom of the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the site's light or dark theme. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram. The dock edits a draft; only **Save** writes changes.
 
 | Key | Default | Notes |
 |-----|---------|-------|
@@ -91,6 +91,7 @@ Settings are stored by the userscript manager under `sst_settings_v1` with a `lo
 | `toasts.duration` | `4000` | Milliseconds; `0` keeps the toast until dismissed (max 120000) |
 | `button.style` | `brand` | `brand` (Telegram blue) or `mono` |
 | `button.showTooltip` | `true` | Tooltip on hover and focus |
+| `panel.width` | `720` | Chosen dock width in CSS pixels (380–1200); the rendered width is capped at 65% of the window |
 | `share.target` | `web` | `web` opens Telegram Web; `desktop` opens the Telegram desktop app |
 | `share.textTemplate` | `{text}` | Tokens: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; max 500 characters |
 | `share.textTrim` | `1000` | Post text limit in characters (0–2000) |
@@ -117,7 +118,7 @@ The Backup tab exports the same record as JSON, imports a previously saved file 
 - **Network access is limited to images.** The only requests are image fetches for the post being captured, made with `GM_xmlhttpRequest`, plus the navigation to a Telegram deep link. Fetched images are converted to data URLs in memory and never uploaded.
 - **`@connect *` is required because post images come from arbitrary CDNs.** The proxy accepts only absolute `http:`/`https:` image URLs discovered in the clicked post. It never reads page text, cookies, tokens, passwords or site storage, and it never executes fetched content.
 - **Clipboard writes happen only from an explicit menu action.** The script does not read the clipboard.
-- **`@match` lists the supported sites.** The script runs only on the 14 sites it has adapters for, plus Mastodon (federated, so it is matched by its `/@username` pages and recognised by its `meta[name="generator"]` tag). A host outside that list never loads the script. `telegram.org`, `web.telegram.org` and the script's own raw-file URL are excluded.
+- **`@match` lists the supported sites.** The script runs only on the 14 sites it has adapters for, plus Mastodon (federated, so it is matched by its `/@username` pages and recognised by its client shell or `meta[name="generator"]` tag). A host outside that list never loads the script. `telegram.org`, `web.telegram.org` and the script's own raw-file URL are excluded.
 - **Injected UI only renders labels and a button.** It cannot be used to read or exfiltrate page data.
 
 See [SECURITY.md](SECURITY.md) for the full data-handling statement and the vulnerability-reporting process.
