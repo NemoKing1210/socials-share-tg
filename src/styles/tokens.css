@@ -34,7 +34,7 @@
   --sst-z-menu: 2147483000;
   --sst-z-toast: 2147483001;
   --sst-z-modal: 2147483002;
-  --sst-z-dock: 2147483003;
+  --sst-z-dock: 2147482999;
   --sst-dock-width: 720px;
   --sst-dock-offset: 0px;
   --sst-ease: cubic-bezier(.2, .8, .2, 1);

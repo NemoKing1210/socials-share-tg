@@ -554,3 +554,27 @@ test('a host that throws on setPointerCapture cannot break dragging', () => {
     teardown();
   }
 });
+
+test('a stored width the window cannot fit renders capped but stays in the draft', () => {
+  setup();
+  try {
+    localStorage.setItem('sst_settings_v1', JSON.stringify({ panel: { width: 1200 } }));
+    setViewport(1000);
+    registerGeneral();
+    openSettingsPanel('general');
+
+    const resizer = document.querySelector('.sst-panel__resizer');
+    // 65% of 1000 px is 650 px rendered, while the stored width is untouched.
+    assert.equal(document.documentElement.style.getPropertyValue('--sst-dock-width'), '650px');
+    assert.equal(document.documentElement.style.getPropertyValue('--sst-dock-offset'), '650px');
+    assert.equal(resizer.getAttribute('aria-valuenow'), '1200');
+
+    // Widening the window restores the chosen width without a write.
+    setViewport(2000);
+    env.window.dispatchEvent(new env.window.Event('resize'));
+    assert.equal(document.documentElement.style.getPropertyValue('--sst-dock-width'), '1200px');
+    assert.equal(resizer.getAttribute('aria-valuenow'), '1200');
+  } finally {
+    teardown();
+  }
+});

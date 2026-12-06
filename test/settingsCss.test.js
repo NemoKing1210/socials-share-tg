@@ -158,3 +158,14 @@ test('the chat preview is a themed bubble stream', () => {
   assert.match(appCss, /\.sst-chat__bubble--out\s*\{[^}]*background:\s*var\(--sst-bubble-out\)/);
   assert.match(appCss, /\.sst-chat__bubble--in\s*\{[^}]*background:\s*var\(--sst-bubble-in\)/);
 });
+
+test('the share menu and preview render above the dock', () => {
+  const z = (token) => {
+    const match = tokensCss.match(new RegExp(`${token}:\\s*(\\d+)`));
+    assert.ok(match, `${token} is declared`);
+    return Number(match[1]);
+  };
+  assert.ok(z('--sst-z-dock') < z('--sst-z-menu'), 'the share menu paints above the dock');
+  assert.ok(z('--sst-z-dock') < z('--sst-z-modal'), 'the preview modal paints above the dock');
+  assert.ok(z('--sst-z-dock') < z('--sst-z-toast'), 'toasts paint above the dock');
+});

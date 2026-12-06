@@ -33,6 +33,7 @@
 // @match              *://*.twitter.com/*
 // @match              *://*.reddit.com/*
 // @match              *://*.vk.com/*
+// @match              *://*.vk.ru/*
 // @match              *://*.linkedin.com/*
 // @match              *://*.facebook.com/*
 // @match              *://*.instagram.com/*
