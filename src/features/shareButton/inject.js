@@ -56,9 +56,10 @@ const SHADOW_BUTTON_CSS = [
   '.sst-share-btn:hover{background:var(--sst-brand-strong,#1a8bc4)}',
   '.sst-share-btn:active{filter:brightness(.92)}',
   '.sst-share-btn:focus-visible{outline:2px solid var(--sst-brand,#229ED9);outline-offset:2px}',
-  '.sst-share-btn--mono{color:inherit;background:transparent;border:1px solid currentColor}',
-  '.sst-share-btn--mono svg{filter:grayscale(1)}',
-  '.sst-share-btn--mono:hover{background:transparent}',
+  '.sst-share-btn--mono{color:inherit;background:transparent;border:0}',
+  '.sst-share-btn--mono svg circle{fill:none}',
+  '.sst-share-btn--mono svg path{fill:currentColor}',
+  '.sst-share-btn--mono:hover{background:color-mix(in srgb,currentColor 12%,transparent)}',
   '.sst-share-btn[data-sst-adapter="reddit"]{width:32px;height:32px}',
   '.sst-share-btn[data-sst-adapter="reddit"] svg{width:20px;height:20px}',
 ].join('');
