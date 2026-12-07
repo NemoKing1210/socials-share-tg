@@ -1196,14 +1196,23 @@ html.sst-dock-resizing * {
   border-top: 1px solid var(--sst-separator);
 }
 
+/*
+ * Field colours are declared as inline `!important` reads of these tokens
+ * (`shieldFieldControl` in `controls.js`), because a host skin forcing values
+ * on every input with `!important` beats any injected stylesheet. Every rule
+ * here moves the tokens only and never redeclares `background`, `border-color`
+ * or `color`: a shorthand like `background:` would reset the longhand the
+ * inline declaration drives and bring the skin's colour back.
+ */
 .sst-input,
 .sst-select,
 .sst-panel__search {
+  --sst-field-bg: var(--sst-surface-raised);
+  --sst-field-border: transparent;
+  --sst-field-text: var(--sst-text);
   min-width: 0;
   padding: 8px 12px;
-  color: var(--sst-text);
-  background: var(--sst-surface-raised);
-  border: 1px solid transparent;
+  border: 1px solid var(--sst-field-border);
   border-radius: 10px;
   font: inherit;
   font-size: 14px;
@@ -1213,14 +1222,14 @@ html.sst-dock-resizing * {
 .sst-input:hover,
 .sst-select:hover,
 .sst-panel__search:hover {
-  border-color: var(--sst-border-strong);
+  --sst-field-border: var(--sst-border-strong);
 }
 
 .sst-input:focus,
 .sst-select:focus,
 .sst-panel__search:focus {
-  background: var(--sst-surface);
-  border-color: var(--sst-brand);
+  --sst-field-bg: var(--sst-surface);
+  --sst-field-border: var(--sst-brand);
   outline: 2px solid var(--sst-brand-soft);
   outline-offset: 0;
 }

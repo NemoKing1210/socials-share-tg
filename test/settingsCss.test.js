@@ -169,3 +169,20 @@ test('the share menu and preview render above the dock', () => {
   assert.ok(z('--sst-z-dock') < z('--sst-z-modal'), 'the preview modal paints above the dock');
   assert.ok(z('--sst-z-dock') < z('--sst-z-toast'), 'toasts paint above the dock');
 });
+
+test('field state rules move the shielded tokens instead of redeclaring colours', () => {
+  const base = appCss.match(/\.sst-input,\s*\.sst-select,\s*\.sst-panel__search\s*\{([^}]*)\}/);
+  assert.ok(base, 'the base field rule exists');
+  assert.match(base[1], /--sst-field-bg:\s*var\(--sst-surface-raised\)/);
+  assert.match(base[1], /--sst-field-border:\s*transparent/);
+  assert.match(base[1], /--sst-field-text:\s*var\(--sst-text\)/);
+
+  const hover = appCss.match(/\.sst-input:hover,\s*\.sst-select:hover,\s*\.sst-panel__search:hover\s*\{([^}]*)\}/);
+  assert.ok(hover, 'the hover rule exists');
+  assert.match(hover[1], /--sst-field-border:\s*var\(--sst-border-strong\)/);
+
+  const focus = appCss.match(/\.sst-input:focus,\s*\.sst-select:focus,\s*\.sst-panel__search:focus\s*\{([^}]*)\}/);
+  assert.ok(focus, 'the focus rule exists');
+  assert.match(focus[1], /--sst-field-bg:\s*var\(--sst-surface\)/);
+  assert.match(focus[1], /--sst-field-border:\s*var\(--sst-brand\)/);
+});

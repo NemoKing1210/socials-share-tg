@@ -756,3 +756,54 @@ test('search collapses a card whose rows are all filtered out', () => {
     teardown();
   }
 });
+
+test('settings field controls are shielded from host skin !important rules', () => {
+  setup();
+  try {
+    const controls = {
+      text: createTextInput({ label: 'Text' }),
+      number: createNumberInput({ label: 'Number' }),
+      area: createTextArea({ label: 'Area' }),
+      select: createSelect({ options: [{ value: 'a', label: 'A' }], label: 'Pick' }),
+    };
+    for (const [name, control] of Object.entries(controls)) {
+      const style = control.getAttribute('style') || '';
+      for (const [property, token] of [
+        ['background-color', '--sst-field-bg'],
+        ['border-color', '--sst-field-border'],
+        ['color', '--sst-field-text'],
+      ]) {
+        assert.match(
+          style,
+          new RegExp(`${property}:\\s*var\\(${token}\\)\\s*!important`),
+          `${name}: ${property} is inline !important and reads ${token}`,
+        );
+      }
+      // The shield must not clobber the element's own declarations.
+      assert.doesNotMatch(style, /(?:display|width|padding)\s*:/,
+        `${name}: unrelated declarations are untouched`);
+    }
+  } finally {
+    teardown();
+  }
+});
+
+test('the settings search field is shielded from host skin !important rules', () => {
+  setup();
+  try {
+    registerPage({ id: 'general', labelKey: 'tab.general', render() {} });
+    openSettingsPanel('general');
+    const search = document.querySelector('.sst-panel__search');
+    assert.ok(search, 'the search field exists');
+    const style = search.getAttribute('style') || '';
+    for (const [property, token] of [
+      ['background-color', '--sst-field-bg'],
+      ['border-color', '--sst-field-border'],
+      ['color', '--sst-field-text'],
+    ]) {
+      assert.match(style, new RegExp(`${property}:\\s*var\\(${token}\\)\\s*!important`));
+    }
+  } finally {
+    teardown();
+  }
+});

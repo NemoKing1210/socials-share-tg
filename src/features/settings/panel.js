@@ -19,7 +19,7 @@ import { showToast } from '../../ui/toast.js';
 import { el, toArray } from '../../utils/dom.js';
 import { pageThemeClass } from '../../utils/theme.js';
 import { confirmDialog } from './confirm.js';
-import { createButton } from './controls.js';
+import { createButton, shieldFieldControl } from './controls.js';
 import { DOCK_DEFAULT, DOCK_MAX, DOCK_MIN, DOCK_STEP, DOCK_STEP_LARGE, clampChosenWidth, clampDockWidth, dockOffset, isFullDock } from './dock.js';
 
 const log = createLogger('settings-panel');
@@ -201,6 +201,7 @@ export function openSettingsPanel(pageId) {
   search.type = 'search';
   search.placeholder = t('settings.search');
   search.setAttribute('aria-label', t('settings.search'));
+  shieldFieldControl(search);
   header.appendChild(search);
   panel.appendChild(header);
 

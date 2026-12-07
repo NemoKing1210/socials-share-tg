@@ -11,6 +11,30 @@ import { el } from '../../utils/dom.js';
 
 let controlSeq = 0;
 
+/**
+ * Shield a form control from host skins that force colours on every input,
+ * textarea or select with `!important`. An injected stylesheet loses that
+ * fight regardless of specificity, but an inline `!important` declaration
+ * wins it. Each declaration reads a `--sst-field-*` custom property, so the
+ * stylesheet's hover and focus rules still work by redefining those tokens.
+ *
+ * @param {HTMLElement} control
+ * @returns {HTMLElement} the same control
+ */
+export function shieldFieldControl(control) {
+  if (!control || typeof control.getAttribute !== 'function'
+    || typeof control.setAttribute !== 'function') return control;
+  const shield = 'background-color: var(--sst-field-bg) !important; '
+    + 'border-color: var(--sst-field-border) !important; '
+    + 'color: var(--sst-field-text) !important;';
+  const existing = control.getAttribute('style');
+  if (existing && existing.includes('--sst-field-bg')) return control;
+  // Written as an attribute, not `style.setProperty`, because the DOM CSSOM
+  // drops `!important` from custom-property values in some engines.
+  control.setAttribute('style', existing ? `${existing.replace(/;?\s*$/, ';')} ${shield}` : shield);
+  return control;
+}
+
 const TONE_CLASSES = {
   primary: 'sst-btn sst-btn--primary',
   ghost: 'sst-btn sst-btn--ghost',
@@ -189,7 +213,7 @@ export function createSelect({
   select.addEventListener('change', () => {
     if (typeof onChange === 'function') onChange(select.value);
   });
-  return select;
+  return shieldFieldControl(select);
 }
 
 /**
@@ -228,7 +252,7 @@ export function createNumberInput({
     input.value = String(next);
     if (typeof onChange === 'function') onChange(next);
   });
-  return input;
+  return shieldFieldControl(input);
 }
 
 /**
@@ -253,7 +277,7 @@ export function createTextInput({
   input.addEventListener('input', () => {
     if (typeof onChange === 'function') onChange(input.value);
   });
-  return input;
+  return shieldFieldControl(input);
 }
 
 /**
@@ -280,7 +304,7 @@ export function createTextArea({
   area.addEventListener('input', () => {
     if (typeof onChange === 'function') onChange(area.value);
   });
-  return area;
+  return shieldFieldControl(area);
 }
 
 /**
