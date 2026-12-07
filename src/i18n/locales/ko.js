@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': '링크 복사',
   'menu.copyText': '텍스트 복사',
   'menu.settings': '설정',
-  'menu.about': '정보',
+  'menu.about': '스크립트 정보',
   'menu.screenshotHint': '게시물이 이미지로 저장됩니다',
   'menu.imageHint': '보낼 게시물 이미지를 하나 선택하세요',
 
@@ -65,8 +65,8 @@ export default Object.freeze({
   'tab.screenshot.desc': '스크린샷 촬영 방식',
   'tab.backup': '백업',
   'tab.backup.desc': '설정 내보내기, 가져오기 또는 초기화',
-  'tab.about': '정보',
-  'tab.about.desc': '버전, 링크 및 라이선스',
+  'tab.about': '스크립트 정보',
+  'tab.about.desc': '무엇인지, 누가 만들며, 문제를 어디에 알리는지',
 
   // 일반 설정
   'general.enabled': '확장 프로그램 활성화',
@@ -139,10 +139,25 @@ export default Object.freeze({
 
   // 정보
   'about.version': '버전',
-  'about.links': '링크',
   'about.license': '라이선스',
   'about.thirdParty': '타사 소프트웨어',
   'about.disclaimer': 'Telegram 및 지원되는 사이트와 제휴하지 않습니다.',
+  'about.tagline': '소셜 사이트의 게시물을 Telegram으로 공유합니다. 링크, 텍스트, 스크린샷.',
+  'about.author': '작성자',
+  'about.authorDesc': '개발 및 유지 관리',
+  'about.project': '프로젝트',
+  'about.projectDesc': '소스 코드, 버그 보고, 보안 보고',
+  'about.repo': '소스 코드',
+  'about.openRepo': '저장소 열기',
+  'about.issues': '버그 신고',
+  'about.issuesDesc': '버튼이 안 보이거나 다른 게시물이 공유되었나요?',
+  'about.reportBug': '이슈 열기',
+  'about.security': '보안',
+  'about.securityDesc': '취약점은 이슈가 아니라 비공개로 알려 주세요',
+  'about.reportSecurity': '보안 정책',
+  'about.legal': '라이선스',
+  'about.legalDesc': '이 스크립트는 MIT 라이선스이며 라이브러리 하나를 포함합니다',
+  'about.thirdPartyDesc': '포함된 유일한 의존성',
 
   // 알림 위치
   'toastPos.bottom-right': '오른쪽 아래',

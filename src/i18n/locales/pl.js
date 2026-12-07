@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': 'Kopiuj link',
   'menu.copyText': 'Kopiuj tekst',
   'menu.settings': 'Ustawienia',
-  'menu.about': 'O programie',
+  'menu.about': 'O skrypcie',
   'menu.screenshotHint': 'Wpis zostanie zapisany jako obraz',
   'menu.imageHint': 'Wybierz jeden z obrazów wpisu do wysłania',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'Jak wykonywany jest zrzut ekranu',
   'tab.backup': 'Kopia zapasowa',
   'tab.backup.desc': 'Eksportuj, importuj lub resetuj ustawienia',
-  'tab.about': 'O programie',
-  'tab.about.desc': 'Wersja, linki i licencja',
+  'tab.about': 'O skrypcie',
+  'tab.about.desc': 'Czym jest, kto go tworzy i gdzie zgłaszać problemy',
 
   // Ustawienia ogólne
   'general.enabled': 'Włącz rozszerzenie',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // O programie
   'about.version': 'Wersja',
-  'about.links': 'Linki',
   'about.license': 'Licencja',
   'about.thirdParty': 'Oprogramowanie innych firm',
   'about.disclaimer': 'Brak powiązań z Telegramem ani obsługiwanymi witrynami.',
+  'about.tagline': 'Udostępnia posty z serwisów społecznościowych w Telegramie: link, tekst lub zrzut.',
+  'about.author': 'Autor',
+  'about.authorDesc': 'Tworzony i utrzymywany przez',
+  'about.project': 'Projekt',
+  'about.projectDesc': 'Kod źródłowy, zgłoszenia błędów i bezpieczeństwa',
+  'about.repo': 'Kod źródłowy',
+  'about.openRepo': 'Otwórz repozytorium',
+  'about.issues': 'Zgłoś błąd',
+  'about.issuesDesc': 'Brak przycisku albo udostępniono zły post?',
+  'about.reportBug': 'Otwórz zgłoszenie',
+  'about.security': 'Bezpieczeństwo',
+  'about.securityDesc': 'Podatności zgłaszaj prywatnie, nie w zgłoszeniu',
+  'about.reportSecurity': 'Polityka bezpieczeństwa',
+  'about.legal': 'Licencja',
+  'about.legalDesc': 'Skrypt ma licencję MIT i zawiera jedną bibliotekę',
+  'about.thirdPartyDesc': 'Jedyna dołączona zależność',
 
   // Pozycje powiadomień
   'toastPos.bottom-right': 'Prawy dolny',

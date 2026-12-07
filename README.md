@@ -69,7 +69,7 @@ Clicking the Telegram button opens a keyboard-navigable menu. Items that cannot 
 | 5 | Copy link | Always | Copies the post URL |
 | 6 | Copy text | The post has text | Copies the post text, trimmed to the configured limit |
 
-Settings and About are available below the actions.
+Settings and About the script are available below the actions.
 
 ### What "Send screenshot" means
 
@@ -79,7 +79,7 @@ The screenshot is copied to the clipboard; Telegram is **not** opened automatica
 
 ## Settings
 
-Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from **Settings** / **About** at the bottom of the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the site's light or dark theme. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram. The dock edits a draft; only **Save** writes changes.
+Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from **Settings** / **About the script** at the bottom of the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the site's light or dark theme. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram. The dock edits a draft; only **Save** writes changes.
 
 | Key | Default | Notes |
 |-----|---------|-------|

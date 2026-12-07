@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': 'Link kopieren',
   'menu.copyText': 'Text kopieren',
   'menu.settings': 'Einstellungen',
-  'menu.about': 'Über',
+  'menu.about': 'Über das Skript',
   'menu.screenshotHint': 'Der Beitrag wird als Bild gespeichert',
   'menu.imageHint': 'Wählen Sie eines der Bilder des Beitrags zum Senden',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'Wie der Screenshot aufgenommen wird',
   'tab.backup': 'Sicherung',
   'tab.backup.desc': 'Einstellungen exportieren, importieren oder zurücksetzen',
-  'tab.about': 'Über',
-  'tab.about.desc': 'Version, Links und Lizenz',
+  'tab.about': 'Über das Skript',
+  'tab.about.desc': 'Was es ist, wer es macht und wo Probleme gemeldet werden',
 
   // Allgemeine Einstellungen
   'general.enabled': 'Erweiterung aktivieren',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // Über
   'about.version': 'Version',
-  'about.links': 'Links',
   'about.license': 'Lizenz',
   'about.thirdParty': 'Drittanbieter-Software',
   'about.disclaimer': 'Nicht mit Telegram oder den unterstützten Websites verbunden.',
+  'about.tagline': 'Teilt Beiträge aus sozialen Netzwerken in Telegram: Link, Text oder Screenshot.',
+  'about.author': 'Autor',
+  'about.authorDesc': 'Entwickelt und gepflegt von',
+  'about.project': 'Projekt',
+  'about.projectDesc': 'Quellcode, Fehlerberichte und Sicherheitsmeldungen',
+  'about.repo': 'Quellcode',
+  'about.openRepo': 'Repository öffnen',
+  'about.issues': 'Fehler melden',
+  'about.issuesDesc': 'Button fehlt oder falscher Beitrag?',
+  'about.reportBug': 'Issue öffnen',
+  'about.security': 'Sicherheit',
+  'about.securityDesc': 'Schwachstellen bitte privat melden, nicht als Issue',
+  'about.reportSecurity': 'Sicherheitsrichtlinie',
+  'about.legal': 'Lizenz',
+  'about.legalDesc': 'Das Skript steht unter MIT und bündelt eine Laufzeitbibliothek',
+  'about.thirdPartyDesc': 'Die einzige gebündelte Abhängigkeit',
 
   // Positionen der Benachrichtigungen
   'toastPos.bottom-right': 'Unten rechts',

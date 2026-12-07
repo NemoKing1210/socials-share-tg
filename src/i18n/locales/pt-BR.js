@@ -12,7 +12,7 @@ export default Object.freeze({
   'menu.copyLink': 'Copiar link',
   'menu.copyText': 'Copiar texto',
   'menu.settings': 'Configurações',
-  'menu.about': 'Sobre',
+  'menu.about': 'Sobre o script',
   'menu.screenshotHint': 'A publicação é salva como imagem',
   'menu.imageHint': 'Escolha uma das imagens da publicação para enviar',
 
@@ -67,8 +67,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'Como a captura é feita',
   'tab.backup': 'Backup',
   'tab.backup.desc': 'Exportar, importar ou redefinir as configurações',
-  'tab.about': 'Sobre',
-  'tab.about.desc': 'Versão, links e licença',
+  'tab.about': 'Sobre o script',
+  'tab.about.desc': 'O que é, quem faz e onde relatar problemas',
 
   // Configurações gerais
   'general.enabled': 'Ativar a extensão',
@@ -141,10 +141,25 @@ export default Object.freeze({
 
   // Sobre
   'about.version': 'Versão',
-  'about.links': 'Links',
   'about.license': 'Licença',
   'about.thirdParty': 'Software de terceiros',
   'about.disclaimer': 'Não é afiliado ao Telegram nem aos sites compatíveis.',
+  'about.tagline': 'Compartilha publicações de redes sociais no Telegram: link, texto ou captura.',
+  'about.author': 'Autor',
+  'about.authorDesc': 'Desenvolvido e mantido por',
+  'about.project': 'Projeto',
+  'about.projectDesc': 'Código-fonte, relatos de falhas e de segurança',
+  'about.repo': 'Código-fonte',
+  'about.openRepo': 'Abrir o repositório',
+  'about.issues': 'Relatar um problema',
+  'about.issuesDesc': 'O botão sumiu ou foi a publicação errada?',
+  'about.reportBug': 'Abrir uma issue',
+  'about.security': 'Segurança',
+  'about.securityDesc': 'Relate vulnerabilidades em particular, não em uma issue',
+  'about.reportSecurity': 'Política de segurança',
+  'about.legal': 'Licença',
+  'about.legalDesc': 'O script usa a licença MIT e inclui uma biblioteca',
+  'about.thirdPartyDesc': 'A única dependência incluída',
 
   // Posições das notificações
   'toastPos.bottom-right': 'Inferior direita',

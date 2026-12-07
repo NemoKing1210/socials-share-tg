@@ -69,7 +69,7 @@ Ein Klick auf die Telegram-Schaltfläche öffnet ein per Tastatur bedienbares Me
 | 5 | Link kopieren | Immer | Kopiert die Beitrags-URL |
 | 6 | Text kopieren | Der Beitrag enthält Text | Kopiert den Beitragstext, gekürzt auf das eingestellte Limit |
 
-Unter den Aktionen stehen Einstellungen und Über.
+Unter den Aktionen stehen Einstellungen und Über das Skript.
 
 ### Was „Screenshot senden“ bedeutet
 
@@ -79,7 +79,7 @@ Der Screenshot wird in die Zwischenablage kopiert; Telegram wird **nicht** autom
 
 ## Einstellungen
 
-Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über** unten im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem hellen oder dunklen Thema der Seite. Die Tabs sind unter den Überschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht. Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt Änderungen.
+Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über das Skript** unten im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem hellen oder dunklen Thema der Seite. Die Tabs sind unter den Über das Skriptschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht. Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt Änderungen.
 
 | Schlüssel | Standard | Hinweise |
 |-----------|----------|----------|

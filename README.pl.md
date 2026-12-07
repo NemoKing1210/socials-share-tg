@@ -69,7 +69,7 @@ Kliknięcie przycisku Telegrama otwiera menu obsługiwane klawiaturą. Pozycje, 
 | 5 | Kopiuj link | Zawsze | Kopiuje adres wpisu |
 | 6 | Kopiuj tekst | Wpis zawiera tekst | Kopiuje tekst wpisu przycięty do skonfigurowanego limitu |
 
-Pod akcjami znajdują się Ustawienia i O programie.
+Pod akcjami znajdują się Ustawienia i O skrypcie.
 
 ### Co oznacza „Wyślij zrzut ekranu”
 
@@ -79,7 +79,7 @@ Zrzut jest kopiowany do schowka; Telegram **nie** otwiera się automatycznie. Na
 
 ## Ustawienia
 
-Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez **Ustawienia** / **O programie** na dole menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a podąża za jasnym lub ciemnym motywem witryny. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama. Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany.
+Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez **Ustawienia** / **O skrypcie** na dole menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a podąża za jasnym lub ciemnym motywem witryny. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama. Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany.
 
 | Klucz | Domyślnie | Uwagi |
 |-------|-----------|-------|

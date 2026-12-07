@@ -69,7 +69,7 @@ Clicar no botão do Telegram abre um menu navegável pelo teclado. Itens que nã
 | 5 | Copiar link | Sempre | Copia a URL da publicação |
 | 6 | Copiar texto | A publicação tem texto | Copia o texto da publicação, cortado no limite configurado |
 
-Abaixo das ações ficam Configurações e Sobre.
+Abaixo das ações ficam Configurações e Sobre o script.
 
 ### O que significa “Enviar captura”
 
@@ -79,7 +79,7 @@ A captura é copiada para a área de transferência; o Telegram **não** é aber
 
 ## Configurações
 
-O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou por **Configurações** / **Sobre** no fim do menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram. O painel edita um rascunho; somente **Salvar** grava alterações.
+O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou por **Configurações** / **Sobre o script** no fim do menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram. O painel edita um rascunho; somente **Salvar** grava alterações.
 
 | Chave | Padrão | Observações |
 |-------|--------|-------------|

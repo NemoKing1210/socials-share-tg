@@ -12,7 +12,7 @@ export default Object.freeze({
   'menu.copyLink': '复制链接',
   'menu.copyText': '复制文字',
   'menu.settings': '设置',
-  'menu.about': '关于',
+  'menu.about': '关于脚本',
   'menu.screenshotHint': '帖子将保存为图片',
   'menu.imageHint': '选择帖子中的一张图片发送',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': '截图的拍摄方式',
   'tab.backup': '备份',
   'tab.backup.desc': '导出、导入或重置设置',
-  'tab.about': '关于',
-  'tab.about.desc': '版本、链接和许可证',
+  'tab.about': '关于脚本',
+  'tab.about.desc': '它是什么、由谁开发以及在哪里反馈问题',
 
   // 常规设置
   'general.enabled': '启用扩展',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // 关于
   'about.version': '版本',
-  'about.links': '链接',
   'about.license': '许可证',
   'about.thirdParty': '第三方软件',
   'about.disclaimer': '与 Telegram 及所支持的网站无关联。',
+  'about.tagline': '把社交网站上的帖子分享到 Telegram：链接、文字或截图。',
+  'about.author': '作者',
+  'about.authorDesc': '开发和维护者',
+  'about.project': '项目',
+  'about.projectDesc': '源代码、错误报告和安全报告',
+  'about.repo': '源代码',
+  'about.openRepo': '打开仓库',
+  'about.issues': '反馈错误',
+  'about.issuesDesc': '按钮没出现，或者分享错了帖子？',
+  'about.reportBug': '提交 issue',
+  'about.security': '安全',
+  'about.securityDesc': '请私下报告漏洞，不要提交 issue',
+  'about.reportSecurity': '安全政策',
+  'about.legal': '许可证',
+  'about.legalDesc': '脚本采用 MIT 许可证，并内置一个库',
+  'about.thirdPartyDesc': '唯一内置的依赖',
 
   // 通知位置
   'toastPos.bottom-right': '右下',

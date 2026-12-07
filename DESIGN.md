@@ -179,7 +179,7 @@ Default items, in order (each independently enabled in Settings → Sharing):
 | 5 | Copy link | always | URL in clipboard, toast |
 | 6 | Copy text | post has text | text in clipboard, toast |
 | — | Settings | always | opens the settings panel |
-| — | About | always | opens the About tab |
+| — | About the script | always | opens the About the script tab |
 
 The menu is "flexible" in the sense that it reflects content (items 3/4
 hidden when nothing to share) and settings (any item can be turned off);
@@ -602,7 +602,7 @@ README):
 ```
 
 Tabs (grouped in the rail as Main: General, Sites; Publishing: Sharing,
-Screenshot; System: Backup, About):
+Screenshot; System: Backup, About the script):
 
 - **General** — enabled, language, toasts (position/duration), button style,
   dock width (number field, 380–1200 px, sharing its value with the
@@ -615,8 +615,10 @@ Screenshot; System: Backup, About):
   hide site chrome, with a note about clipboard requirements.
 - **Backup** — export JSON, import JSON, reset to defaults (confirm; also
   restores the 720 px dock).
-- **About** — version, links (repo, issues, security), license,
-  third-party licenses, "not affiliated with Telegram" notice.
+- **About the script** — a hero with the script name, tagline and version;
+  the author; project links (source, bug reports, security policy); license
+  and the bundled third-party library; the "not affiliated with Telegram"
+  notice.
 
 Pages are laid out as cards: a caps section title, an optional description,
 and rows with a label, an explanatory hint and a control.

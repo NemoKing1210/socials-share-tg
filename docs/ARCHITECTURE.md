@@ -58,7 +58,7 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/features/settings/controls.js` | Section cards and row/field/switch/select/input/textarea/button factories |
 | `src/features/settings/confirm.js` | Confirmation dialog for destructive actions |
 | `src/features/settings/index.js` | Registers the six pages and exposes the panel opener and diagnosis hook |
-| `src/features/settings/tabs/*.js` | General, Sites, Sharing, Screenshot, Backup and About page renderers |
+| `src/features/settings/tabs/*.js` | General, Sites, Sharing, Screenshot, Backup and About the script page renderers |
 | `src/ui/shareMenu.js` | Popover menu: ARIA, keyboard, viewport clamping, theme classes |
 | `src/ui/toast.js` | Notifications with optional persistent actions |
 | `src/ui/previewModal.js` | Screenshot fallback with Copy and Download |

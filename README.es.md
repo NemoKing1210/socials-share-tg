@@ -69,7 +69,7 @@ Al hacer clic en el botón de Telegram se abre un menú navegable con el teclado
 | 5 | Copiar enlace | Siempre | Copia la URL de la publicación |
 | 6 | Copiar texto | La publicación tiene texto | Copia el texto de la publicación, recortado al límite configurado |
 
-Debajo de las acciones están Ajustes y Acerca de.
+Debajo de las acciones están Ajustes y Acerca del script.
 
 ### Qué significa «Enviar captura»
 
@@ -79,7 +79,7 @@ La captura se copia al portapapeles; Telegram **no** se abre automáticamente. D
 
 ## Ajustes
 
-El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localStorage` como alternativa. El panel se abre desde el comando de menú del script en el gestor o desde **Ajustes** / **Acerca de** al final del menú de compartir. Se abre a la derecha y desplaza la página, de modo que sigue siendo usable mientras comparas los ajustes con ella; arrastra su borde izquierdo para cambiar su ancho (720 px por defecto, 380–1200 px) y adopta el tema claro u oscuro del sitio. Las pestañas se agrupan bajo General, Publicación y Sistema, cada página abre con una breve descripción y la pestaña Publicación muestra una vista previa del mensaje que se enviará a Telegram. El panel edita un borrador; solo **Guardar** escribe cambios.
+El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localStorage` como alternativa. El panel se abre desde el comando de menú del script en el gestor o desde **Ajustes** / **Acerca del script** al final del menú de compartir. Se abre a la derecha y desplaza la página, de modo que sigue siendo usable mientras comparas los ajustes con ella; arrastra su borde izquierdo para cambiar su ancho (720 px por defecto, 380–1200 px) y adopta el tema claro u oscuro del sitio. Las pestañas se agrupan bajo General, Publicación y Sistema, cada página abre con una breve descripción y la pestaña Publicación muestra una vista previa del mensaje que se enviará a Telegram. El panel edita un borrador; solo **Guardar** escribe cambios.
 
 | Clave | Valor predeterminado | Notas |
 |-------|----------------------|-------|

@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': 'リンクをコピー',
   'menu.copyText': 'テキストをコピー',
   'menu.settings': '設定',
-  'menu.about': 'このアプリについて',
+  'menu.about': 'スクリプトについて',
   'menu.screenshotHint': '投稿は画像として保存されます',
   'menu.imageHint': '送信する投稿内の画像を 1 つ選択してください',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'スクリーンショットの撮影方法',
   'tab.backup': 'バックアップ',
   'tab.backup.desc': '設定のエクスポート、インポート、リセット',
-  'tab.about': 'このアプリについて',
-  'tab.about.desc': 'バージョン、リンク、ライセンス',
+  'tab.about': 'スクリプトについて',
+  'tab.about.desc': 'これは何か、誰が作っているか、問題の報告先',
 
   // 一般設定
   'general.enabled': '拡張機能を有効にする',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // このアプリについて
   'about.version': 'バージョン',
-  'about.links': 'リンク',
   'about.license': 'ライセンス',
   'about.thirdParty': 'サードパーティ製ソフトウェア',
   'about.disclaimer': 'Telegram および対応サイトとは提携していません。',
+  'about.tagline': 'ソーシャルサイトの投稿を Telegram に共有します。リンク・テキスト・スクリーンショット。',
+  'about.author': '作者',
+  'about.authorDesc': '開発・保守',
+  'about.project': 'プロジェクト',
+  'about.projectDesc': 'ソースコード、不具合報告、セキュリティ報告',
+  'about.repo': 'ソースコード',
+  'about.openRepo': 'リポジトリを開く',
+  'about.issues': '不具合を報告',
+  'about.issuesDesc': 'ボタンが出ない、別の投稿が共有された？',
+  'about.reportBug': 'issue を作成',
+  'about.security': 'セキュリティ',
+  'about.securityDesc': '脆弱性は issue ではなく非公開でご報告ください',
+  'about.reportSecurity': 'セキュリティポリシー',
+  'about.legal': 'ライセンス',
+  'about.legalDesc': 'MIT ライセンスで、ライブラリを 1 つ同梱しています',
+  'about.thirdPartyDesc': '同梱されている唯一の依存関係',
 
   // 通知の位置
   'toastPos.bottom-right': '右下',

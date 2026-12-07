@@ -186,3 +186,21 @@ test('field state rules move the shielded tokens instead of redeclaring colours'
   assert.match(focus[1], /--sst-field-bg:\s*var\(--sst-surface\)/);
   assert.match(focus[1], /--sst-field-border:\s*var\(--sst-brand\)/);
 });
+
+test('a page section header aligns with the card, not with its rows', () => {
+  const card = appCss.match(/\.sst-section__card > \.sst-hint,\s*\.sst-section__card > \.sst-callout\s*\{([^}]*)\}/);
+  assert.ok(card, 'the in-card hint rule exists');
+  assert.match(card[1], /padding:\s*12px 16px/, 'an in-card hint sits on the row inset');
+
+  // Inline headers above a card are a flush first card: no side inset of
+  // 12px chirping to the left of the rows, no doubled gap before the card.
+  const title = appCss.match(/\.sst-section__title\s*\{([^}]*)\}/);
+  assert.match(title[1], /padding:\s*0 16px/, 'the caps title aligns with the card rows');
+  const hint = appCss.match(/\.sst-section__hint\s*\{([^}]*)\}/);
+  assert.match(hint[1], /padding:\s*0 16px/, 'the header hint aligns with the card rows');
+
+  const nested = appCss.match(/\.sst-section--nested\s+\.sst-section__title,\s*\.sst-section--nested\s+\.sst-section__hint\s*\{([^}]*)\}/);
+  assert.ok(nested, 'the nested header rule exists');
+  assert.doesNotMatch(nested[1], /padding-top/, 'a nested card adds no extra gap');
+  assert.match(nested[1], /padding:\s*12px 16px 6px/, 'a nested header uses the row inset 12px 16px 6px');
+});

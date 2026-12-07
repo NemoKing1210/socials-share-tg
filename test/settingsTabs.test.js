@@ -672,3 +672,53 @@ test('Sharing tab previews the template as a Telegram chat', () => {
     teardown();
   }
 });
+
+test('About reads as "About the script" and names the script', () => {
+  setup();
+  try {
+    const container = makeContainer();
+    renderAbout(container, getDraft());
+
+    // The page says what it is about, not which browser API it is.
+    assert.equal(t('tab.about'), 'About the script');
+    assert.equal(t('menu.about'), 'About the script');
+    assert.equal(t('tab.about'), t('menu.about'));
+
+    const hero = container.querySelector('.sst-about__hero');
+    assert.ok(hero, 'the page opens with a hero');
+    assert.ok(hero.textContent.includes('Share to Telegram'), 'the script name is shown');
+  } finally {
+    teardown();
+  }
+});
+
+test('About describes the script, its author and where to report problems', () => {
+  setup();
+  try {
+    const container = makeContainer();
+    renderAbout(container, getDraft());
+
+    assert.ok(container.textContent.includes(t('about.tagline')), 'the tagline is shown');
+
+    const rows = Array.from(container.querySelectorAll('.sst-row'));
+    const authorRow = rows.find((row) => row.textContent.includes(t('about.author')));
+    assert.ok(authorRow, 'the author row exists');
+    const authorLink = authorRow.querySelector('a');
+    assert.equal(authorLink.href, 'https://github.com/NemoKing1210');
+    assert.equal(authorLink.rel.includes('noopener'), true);
+
+    const linkRows = Array.from(container.querySelectorAll('.sst-row'));
+    for (const [label, href] of [
+      [t('about.repo'), 'https://github.com/NemoKing1210/socials-share-tg'],
+      [t('about.issues'), 'https://github.com/NemoKing1210/socials-share-tg/issues'],
+      [t('about.security'), 'https://github.com/NemoKing1210/socials-share-tg/security'],
+    ]) {
+      const row = linkRows.find((node) => node.textContent.includes(label));
+      assert.ok(row, `${label} row exists`);
+      assert.equal(row.querySelector('a').href, href);
+      assert.equal(row.querySelector('a').target, '_blank');
+    }
+  } finally {
+    teardown();
+  }
+});

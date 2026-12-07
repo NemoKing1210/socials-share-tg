@@ -69,7 +69,7 @@ Un clic sur le bouton Telegram ouvre un menu utilisable au clavier. Les élémen
 | 5 | Copier le lien | Toujours | Copie l’URL de la publication |
 | 6 | Copier le texte | La publication contient du texte | Copie le texte de la publication, tronqué à la limite configurée |
 
-Paramètres et À propos se trouvent sous les actions.
+Paramètres et À propos du script se trouvent sous les actions.
 
 ### Ce que signifie « Envoyer une capture »
 
@@ -79,7 +79,7 @@ La capture est copiée dans le presse-papiers ; Telegram n’est **pas** ouvert 
 
 ## Paramètres
 
-Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis **Paramètres** / **À propos** en bas du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème clair ou sombre du site. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram. Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements.
+Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis **Paramètres** / **À propos du script** en bas du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème clair ou sombre du site. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram. Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements.
 
 | Clé | Valeur par défaut | Remarques |
 |-----|-------------------|-----------|

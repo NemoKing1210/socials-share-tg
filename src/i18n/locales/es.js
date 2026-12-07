@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': 'Copiar enlace',
   'menu.copyText': 'Copiar texto',
   'menu.settings': 'Ajustes',
-  'menu.about': 'Acerca de',
+  'menu.about': 'Acerca del script',
   'menu.screenshotHint': 'La publicación se guarda como imagen',
   'menu.imageHint': 'Elige una de las imágenes de la publicación para enviarla',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'Cómo se realiza la captura',
   'tab.backup': 'Copia de seguridad',
   'tab.backup.desc': 'Exportar, importar o restablecer los ajustes',
-  'tab.about': 'Acerca de',
-  'tab.about.desc': 'Versión, enlaces y licencia',
+  'tab.about': 'Acerca del script',
+  'tab.about.desc': 'Qué es, quién lo hace y dónde informar de problemas',
 
   // Ajustes generales
   'general.enabled': 'Activar la extensión',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // Acerca de
   'about.version': 'Versión',
-  'about.links': 'Enlaces',
   'about.license': 'Licencia',
   'about.thirdParty': 'Software de terceros',
   'about.disclaimer': 'No está afiliado a Telegram ni a los sitios compatibles.',
+  'about.tagline': 'Comparte publicaciones de redes sociales en Telegram: enlace, texto o captura.',
+  'about.author': 'Autor',
+  'about.authorDesc': 'Desarrollado y mantenido por',
+  'about.project': 'Proyecto',
+  'about.projectDesc': 'Código fuente, informes de errores y de seguridad',
+  'about.repo': 'Código fuente',
+  'about.openRepo': 'Abrir el repositorio',
+  'about.issues': 'Informar de un error',
+  'about.issuesDesc': '¿Falta el botón o se compartió otra publicación?',
+  'about.reportBug': 'Abrir una incidencia',
+  'about.security': 'Seguridad',
+  'about.securityDesc': 'Informa de las vulnerabilidades en privado, no en una incidencia',
+  'about.reportSecurity': 'Política de seguridad',
+  'about.legal': 'Licencia',
+  'about.legalDesc': 'El script tiene licencia MIT e incluye una biblioteca',
+  'about.thirdPartyDesc': 'La única dependencia incluida',
 
   // Posiciones de las notificaciones
   'toastPos.bottom-right': 'Abajo a la derecha',

@@ -12,7 +12,7 @@ export default Object.freeze({
   'menu.copyLink': 'Copy link',
   'menu.copyText': 'Copy text',
   'menu.settings': 'Settings',
-  'menu.about': 'About',
+  'menu.about': 'About the script',
   'menu.screenshotHint': 'The post is captured as an image',
   'menu.imageHint': 'Choose one of the post images to send',
 
@@ -67,8 +67,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'How the screenshot is captured',
   'tab.backup': 'Backup',
   'tab.backup.desc': 'Export, import or reset settings',
-  'tab.about': 'About',
-  'tab.about.desc': 'Version, links and license',
+  'tab.about': 'About the script',
+  'tab.about.desc': 'What it is, who makes it and where to report problems',
 
   // General settings
   'general.enabled': 'Enable the extension',
@@ -141,10 +141,25 @@ export default Object.freeze({
 
   // About
   'about.version': 'Version',
-  'about.links': 'Links',
   'about.license': 'License',
   'about.thirdParty': 'Third-party software',
   'about.disclaimer': 'Not affiliated with Telegram or any of the supported sites.',
+  'about.tagline': 'Shares posts from social sites to Telegram, link, text or screenshot.',
+  'about.author': 'Author',
+  'about.authorDesc': 'The script is developed and maintained by',
+  'about.project': 'Project',
+  'about.projectDesc': 'Source code, bug reports and security reports',
+  'about.repo': 'Source code',
+  'about.openRepo': 'Open the repository',
+  'about.issues': 'Bug reports',
+  'about.issuesDesc': 'Found a broken button or a wrong post?',
+  'about.reportBug': 'Open an issue',
+  'about.security': 'Security',
+  'about.securityDesc': 'Please report vulnerabilities privately, not in an issue',
+  'about.reportSecurity': 'Security policy',
+  'about.legal': 'License',
+  'about.legalDesc': 'The script is MIT-licensed and bundles one runtime library',
+  'about.thirdPartyDesc': 'The only bundled dependency',
 
   // Toast positions
   'toastPos.bottom-right': 'Bottom right',

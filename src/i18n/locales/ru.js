@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': 'Копировать ссылку',
   'menu.copyText': 'Копировать текст',
   'menu.settings': 'Настройки',
-  'menu.about': 'О расширении',
+  'menu.about': 'О скрипте',
   'menu.screenshotHint': 'Пост сохраняется как изображение',
   'menu.imageHint': 'Выберите одну из картинок поста для отправки',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'Как снимается скриншот',
   'tab.backup': 'Резервная копия',
   'tab.backup.desc': 'Экспорт, импорт и сброс настроек',
-  'tab.about': 'О расширении',
-  'tab.about.desc': 'Версия, ссылки и лицензия',
+  'tab.about': 'О скрипте',
+  'tab.about.desc': 'Что это, кто делает и куда сообщать о проблемах',
 
   // Общие настройки
   'general.enabled': 'Включить расширение',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // О расширении
   'about.version': 'Версия',
-  'about.links': 'Ссылки',
   'about.license': 'Лицензия',
   'about.thirdParty': 'Сторонние компоненты',
   'about.disclaimer': 'Проект не связан с Telegram и сайтами, для которых предназначен.',
+  'about.tagline': 'Отправляет посты с соцсетей в Telegram: ссылкой, текстом или скриншотом.',
+  'about.author': 'Автор',
+  'about.authorDesc': 'Скрипт разрабатывает и поддерживает',
+  'about.project': 'Проект',
+  'about.projectDesc': 'Исходный код, сообщения об ошибках и об уязвимостях',
+  'about.repo': 'Исходный код',
+  'about.openRepo': 'Открыть репозиторий',
+  'about.issues': 'Сообщить об ошибке',
+  'about.issuesDesc': 'Кнопка не появилась или отправился не тот пост?',
+  'about.reportBug': 'Открыть issue',
+  'about.security': 'Безопасность',
+  'about.securityDesc': 'Об уязвимостях просим сообщать приватно, а не в issue',
+  'about.reportSecurity': 'Политика безопасности',
+  'about.legal': 'Лицензия',
+  'about.legalDesc': 'Скрипт распространяется под MIT и включает одну библиотеку',
+  'about.thirdPartyDesc': 'Единственная встроенная зависимость',
 
   // Положения уведомлений
   'toastPos.bottom-right': 'Снизу справа',

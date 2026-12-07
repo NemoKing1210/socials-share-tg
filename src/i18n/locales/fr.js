@@ -11,7 +11,7 @@ export default Object.freeze({
   'menu.copyLink': 'Copier le lien',
   'menu.copyText': 'Copier le texte',
   'menu.settings': 'Paramètres',
-  'menu.about': 'À propos',
+  'menu.about': 'À propos du script',
   'menu.screenshotHint': 'La publication est enregistrée sous forme d’image',
   'menu.imageHint': 'Choisissez une des images de la publication à envoyer',
 
@@ -66,8 +66,8 @@ export default Object.freeze({
   'tab.screenshot.desc': 'Comment la capture est réalisée',
   'tab.backup': 'Sauvegarde',
   'tab.backup.desc': 'Exporter, importer ou réinitialiser les paramètres',
-  'tab.about': 'À propos',
-  'tab.about.desc': 'Version, liens et licence',
+  'tab.about': 'À propos du script',
+  'tab.about.desc': 'Ce qu’il fait, qui le développe et où signaler les problèmes',
 
   // Paramètres généraux
   'general.enabled': 'Activer l’extension',
@@ -140,10 +140,25 @@ export default Object.freeze({
 
   // À propos
   'about.version': 'Version',
-  'about.links': 'Liens',
   'about.license': 'Licence',
   'about.thirdParty': 'Logiciels tiers',
   'about.disclaimer': 'Non affilié à Telegram ni aux sites pris en charge.',
+  'about.tagline': 'Partage les publications des réseaux sociaux dans Telegram : lien, texte ou capture.',
+  'about.author': 'Auteur',
+  'about.authorDesc': 'Développé et maintenu par',
+  'about.project': 'Projet',
+  'about.projectDesc': 'Code source, rapports de bogues et de sécurité',
+  'about.repo': 'Code source',
+  'about.openRepo': 'Ouvrir le dépôt',
+  'about.issues': 'Signaler un bogue',
+  'about.issuesDesc': 'Bouton absent ou mauvaise publication ?',
+  'about.reportBug': 'Ouvrir un ticket',
+  'about.security': 'Sécurité',
+  'about.securityDesc': 'Signalez les vulnérabilités en privé, pas dans un ticket',
+  'about.reportSecurity': 'Politique de sécurité',
+  'about.legal': 'Licence',
+  'about.legalDesc': 'Le script est sous licence MIT et embarque une bibliothèque',
+  'about.thirdPartyDesc': 'La seule dépendance embarquée',
 
   // Positions des notifications
   'toastPos.bottom-right': 'En bas à droite',
