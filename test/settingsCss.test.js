@@ -159,6 +159,21 @@ test('the chat preview is a themed bubble stream', () => {
   assert.match(appCss, /\.sst-chat__bubble--in\s*\{[^}]*background:\s*var\(--sst-bubble-in\)/);
 });
 
+test('site rows lead with a framed favicon that reads in both themes', () => {
+  const box = appCss.match(/\.sst-site-icon,\s*\.sst-row__icon\s*\{([^}]*)\}/);
+  assert.ok(box, 'the favicon and the generic glyph share one box rule');
+  assert.match(box[1], /width:\s*20px/);
+  assert.match(box[1], /height:\s*20px/);
+  assert.match(box[1], /flex:\s*none/, 'a long title never squashes the icon');
+
+  const icon = appCss.match(/\.sst-site-icon\s*\{([^}]*)\}/);
+  assert.ok(icon, 'the favicon rule exists');
+  assert.match(icon[1], /object-fit:\s*contain/, 'a non-square icon is not cropped');
+
+  assert.match(appCss, /\.sst-row__label--icon\s*\{[^}]*flex-direction:\s*row/,
+    'the icon sits beside the text, not above it');
+});
+
 test('the share menu and preview render above the dock', () => {
   const z = (token) => {
     const match = tokensCss.match(new RegExp(`${token}:\\s*(\\d+)`));

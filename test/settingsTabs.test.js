@@ -20,7 +20,7 @@ import {
   openSettingsPanel,
 } from '../src/features/settings/panel.js';
 import { renderGeneral } from '../src/features/settings/tabs/general.js';
-import { renderSites } from '../src/features/settings/tabs/sites.js';
+import { SITE_LABELS, renderSites } from '../src/features/settings/tabs/sites.js';
 import { SAMPLE_VARS, renderSharing } from '../src/features/settings/tabs/sharing.js';
 import { renderScreenshot } from '../src/features/settings/tabs/screenshot.js';
 import { renderBackup, serializeBackup } from '../src/features/settings/tabs/backup.js';
@@ -718,6 +718,43 @@ test('About describes the script, its author and where to report problems', () =
       assert.equal(row.querySelector('a').href, href);
       assert.equal(row.querySelector('a').target, '_blank');
     }
+  } finally {
+    teardown();
+  }
+});
+
+test('every site row shows that site\'s favicon', () => {
+  setup();
+  try {
+    const container = makeContainer();
+    renderSites(container, getDraft());
+
+    for (const id of SITE_IDS) {
+      const row = findTitled(container, SITE_LABELS[id]);
+      assert.ok(row, `${id}: row exists`);
+      const icon = row.querySelector(`img.sst-site-icon[data-site-icon="${id}"]`);
+      assert.ok(icon, `${id}: favicon rendered`);
+      assert.match(icon.getAttribute('src'), /^data:image\/png;base64,iVBOR/, `${id}: embedded PNG`);
+      assert.equal(icon.alt, '', `${id}: decorative, the label names the site`);
+      assert.equal(icon.getAttribute('aria-hidden'), 'true');
+      assert.equal(icon.getAttribute('decoding'), 'async', 'decoding never blocks the dock');
+    }
+
+    assert.equal(container.querySelectorAll('.sst-switch').length, SITE_IDS.length + 1);
+  } finally {
+    teardown();
+  }
+});
+
+test('the generic row draws the globe glyph, not a site favicon', () => {
+  setup();
+  try {
+    const container = makeContainer();
+    renderSites(container, getDraft());
+    const row = findTitled(container, t('sites.generic'));
+    assert.ok(row);
+    assert.equal(row.querySelector('img.sst-site-icon'), null);
+    assert.ok(row.querySelector('svg.sst-row__icon'), 'a neutral glyph marks the fallback');
   } finally {
     teardown();
   }

@@ -1177,6 +1177,44 @@ html.sst-dock-resizing * {
   overflow-wrap: anywhere;
 }
 
+/*
+ * A row that leads with a favicon or glyph. The icon is decorative; the row
+ * title is the accessible name. The site assets are square PNGs on a
+ * transparent background, so a faint tile keeps a white or near-white mark
+ * (X) visible on the card in both palettes.
+ */
+.sst-row__label--icon {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.sst-row__label--icon .sst-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sst-site-icon,
+.sst-row__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--sst-surface-sunken);
+  box-sizing: border-box;
+}
+
+.sst-site-icon {
+  object-fit: contain;
+}
+
+.sst-row__icon {
+  color: var(--sst-text-muted);
+}
+
 .sst-field {
   display: flex;
   flex-direction: column;

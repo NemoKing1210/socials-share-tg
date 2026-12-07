@@ -68,12 +68,16 @@ function associateLabel(label, control) {
 /**
  * @param {string} title
  * @param {string} [hint]
+ * @param {Element|null} [icon] a leading glyph or avatar for the row
  * @returns {HTMLLabelElement}
  */
-function buildLabel(title, hint) {
-  const label = el('label', 'sst-row__label');
-  label.appendChild(el('span', 'sst-row__title', title));
-  if (hint) label.appendChild(el('small', 'sst-hint', hint));
+function buildLabel(title, hint, icon = null) {
+  const label = el('label', icon ? 'sst-row__label sst-row__label--icon' : 'sst-row__label');
+  if (icon) label.appendChild(icon);
+  const text = el('span', 'sst-row__text');
+  text.appendChild(el('span', 'sst-row__title', title));
+  if (hint) text.appendChild(el('small', 'sst-hint', hint));
+  label.appendChild(text);
   return label;
 }
 
@@ -117,12 +121,12 @@ export function createSection({ title = '', hint = '', nested = false } = {}) {
 /**
  * A horizontal label/control row.
  *
- * @param {{ label?: string, hint?: string, control?: HTMLElement }} [options]
+ * @param {{ label?: string, hint?: string, control?: HTMLElement, icon?: Element|null }} [options]
  * @returns {HTMLDivElement}
  */
-export function createRow({ label = '', hint = '', control = null } = {}) {
+export function createRow({ label = '', hint = '', control = null, icon = null } = {}) {
   const row = el('div', 'sst-row');
-  const labelNode = buildLabel(label, hint);
+  const labelNode = buildLabel(label, hint, icon);
   row.appendChild(labelNode);
   if (control) {
     row.appendChild(control);
@@ -155,6 +159,7 @@ export function createField({ label = '', hint = '', control = null } = {}) {
  * @param {boolean} [options.checked]
  * @param {string} [options.label]
  * @param {string} [options.hint]
+ * @param {Element|null} [options.icon]
  * @param {(checked: boolean) => void} [options.onChange]
  * @returns {HTMLDivElement}
  */
@@ -162,6 +167,7 @@ export function createSwitchRow({
   checked = false,
   label = '',
   hint = '',
+  icon = null,
   onChange,
 } = {}) {
   let state = Boolean(checked);
@@ -184,7 +190,7 @@ export function createSwitchRow({
     }
   });
 
-  return createRow({ label, hint, control: button });
+  return createRow({ label, hint, icon, control: button });
 }
 
 /**

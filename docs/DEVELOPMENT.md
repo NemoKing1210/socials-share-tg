@@ -25,6 +25,12 @@ npm run preview # preview the Vite build
 
 `npm run ci` rebuilds `dist/socials-share-tg.user.js`, `dist/socials-share-tg.meta.js` and copies them to the repository root. The root copies are committed release artifacts; never edit them by hand.
 
+The site favicons in the Sites settings page live in `src/assets/sites/<id>.png` and are embedded into `src/features/settings/tabIcons.js` as data URIs. After adding or replacing an icon, regenerate that module and commit both files:
+
+```bash
+npm run icons   # node scripts/build-site-icons.mjs
+```
+
 ## Local testing in userscript managers
 
 ### Violentmonkey (Chromium)

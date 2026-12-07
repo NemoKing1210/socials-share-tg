@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Resizable settings dock.** The rail's left edge is an 8 px separator: drag it, or use the arrow keys, Home/End or Enter on it, to set a width between 380 and 1200 px. The default is 720 px, the width is stored in settings (`panel.width`) and a double-click or Enter on a focused separator restores the default. Below 900 px the rail fills the window and the separator is hidden.
 - **Telegram-style settings surfaces.** The dock and confirm dialog now use a Telegram palette scoped to them, with grouped navigation under Main, Publishing and System headers, a page title and description on every tab, card sections with caps titles and explanatory hints, and a chat preview on the Sharing tab that shows the rendered message in Telegram bubbles.
 - **A written About the script page.** Renamed from "About" in every locale and rebuilt: a hero with the script name, tagline and version badge, the author, project rows for the source, bug reports and the security policy, the license and the bundled library, and the non-affiliation notice.
+- **Site favicons in the Sites settings page.** Every supported site row now leads with that site's icon, and the generic fallback row gets a neutral globe glyph. The 14 icons are 32×32 PNGs embedded in the bundle as data URIs (`src/assets/sites/`, generated into `tabIcons.js` by `npm run icons`), so drawing the settings page never requests a host URL.
 
 ### Changed
 

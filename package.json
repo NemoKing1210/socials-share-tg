@@ -18,6 +18,7 @@
     "build": "vite build && node scripts/copy-dist.mjs",
     "test": "node --test",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
+    "icons": "node scripts/build-site-icons.mjs",
     "ci": "npm run build && npm run verify:artifacts",
     "preview": "vite preview"
   },

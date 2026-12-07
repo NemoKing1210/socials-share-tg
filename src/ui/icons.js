@@ -135,6 +135,11 @@ export const ACTION_ICONS = {
     ['path', { d: 'm4 4 8 8' }],
     ['path', { d: 'm12 4-8 8' }],
   ]),
+  globe: () => glyph([
+    ['circle', { cx: '8', cy: '8', r: '5.75' }],
+    ['path', { d: 'M2.25 8h11.5' }],
+    ['path', { d: 'M8 2.25c1.6 1.55 2.5 3.55 2.5 5.75S9.6 12.45 8 13.75C6.4 12.45 5.5 10.45 5.5 8S6.4 3.8 8 2.25Z' }],
+  ]),
 };
 
 /** Type glyphs the toast falls back to when no `icon` is given. */

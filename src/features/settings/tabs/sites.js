@@ -9,6 +9,7 @@
 import { SITE_IDS } from '../../../core/constants.js';
 import { Codes, createLogger } from '../../../core/logger/index.js';
 import { t } from '../../../i18n/index.js';
+import { createIcon } from '../../../ui/icons.js';
 import { el } from '../../../utils/dom.js';
 import {
   createButton,
@@ -17,6 +18,7 @@ import {
   createSwitchRow,
 } from '../controls.js';
 import { getDraft } from '../panel.js';
+import { SITE_ICONS } from '../tabIcons.js';
 
 const log = createLogger('settings-sites');
 
@@ -40,6 +42,38 @@ export const SITE_LABELS = Object.freeze({
 
 /** Late-bound page diagnosis hook installed by `setDiagnose`. */
 let diagnoseFn = null;
+
+/**
+ * The site's favicon as an embedded PNG. Decorative: the row label already
+ * names the site, so the image is hidden from assistive technology.
+ *
+ * @param {string} id
+ * @returns {HTMLImageElement|null}
+ */
+function siteIcon(id) {
+  const src = SITE_ICONS[id];
+  if (!src) return null;
+  const img = el('img', 'sst-site-icon');
+  img.setAttribute('data-site-icon', id);
+  img.setAttribute('src', src);
+  img.setAttribute('alt', '');
+  img.setAttribute('aria-hidden', 'true');
+  img.setAttribute('decoding', 'async');
+  return img;
+}
+
+/**
+ * A neutral glyph for the generic fallback, which has no site of its own.
+ *
+ * @returns {Element|null}
+ */
+function genericIcon() {
+  const glyph = createIcon('globe');
+  if (!glyph) return null;
+  glyph.classList.add('sst-row__icon');
+  glyph.setAttribute('focusable', 'false');
+  return glyph;
+}
 
 /**
  * Install (or clear) the diagnosis hook used by the Sites tab.
@@ -91,6 +125,7 @@ export function renderSites(container, draft = getDraft()) {
     section.appendChild(createSwitchRow({
       checked: draft.sites[id] !== false,
       label: SITE_LABELS[id] || id,
+      icon: siteIcon(id),
       onChange: (value) => {
         draft.sites[id] = value;
       },
@@ -101,6 +136,7 @@ export function renderSites(container, draft = getDraft()) {
     checked: draft.sites.generic === true,
     label: t('sites.generic'),
     hint: `${t('sites.genericDesc')} ${t('sites.genericWarning')}`,
+    icon: genericIcon(),
     onChange: (value) => {
       draft.sites.generic = value;
     },
