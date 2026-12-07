@@ -122,9 +122,18 @@ export const ACTION_ICONS = {
     ['path', { d: 'M3 8h10' }],
     ['path', { d: 'M3 12h6' }],
   ]),
+  // Settings is a cog: a closed toothed ring around a hub. The previous glyph
+  // was a circle with eight radial rays, which reads as a brightness/sun icon.
   settings: () => glyph([
-    ['circle', { cx: '8', cy: '8', r: '2.25' }],
-    ['path', { d: 'M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M3.8 3.8l1 1M11.2 11.2l1 1M12.2 3.8l-1 1M4.8 11.2l-1 1' }],
+    ['path', {
+      d: 'M6.56 3.32 L6.51 1.78 L9.49 1.78 L9.44 3.32 L10.29 3.67 L11.34 2.54'
+        + ' L13.46 4.66 L12.33 5.71 L12.68 6.56 L14.22 6.51 L14.22 9.49 L12.68 9.44'
+        + ' L12.33 10.29 L13.46 11.34 L11.34 13.46 L10.29 12.33 L9.44 12.68'
+        + ' L9.49 14.22 L6.51 14.22 L6.56 12.68 L5.71 12.33 L4.66 13.46'
+        + ' L2.54 11.34 L3.67 10.29 L3.32 9.44 L1.78 9.49 L1.78 6.51 L3.32 6.56'
+        + ' L3.67 5.71 L2.54 4.66 L4.66 2.54 L5.71 3.67 Z',
+    }],
+    ['circle', { cx: '8', cy: '8', r: '2' }],
   ]),
   info: () => glyph([
     ['circle', { cx: '8', cy: '8', r: '5.75' }],
