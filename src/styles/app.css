@@ -1180,8 +1180,9 @@ html.sst-dock-resizing * {
 /*
  * A row that leads with a favicon or glyph. The icon is decorative; the row
  * title is the accessible name. The site assets are square PNGs on a
- * transparent background, so a faint tile keeps a white or near-white mark
- * (X) visible on the card in both palettes.
+ * transparent background, and X, Threads and Medium draw near-black marks, so
+ * the favicon keeps a fixed white chip: a themed dark tile would erase them on
+ * a dark page. The generic globe is ours, so it follows the palette.
  */
 .sst-row__label--icon {
   flex-direction: row;
@@ -1203,15 +1204,16 @@ html.sst-dock-resizing * {
   height: 20px;
   padding: 3px;
   border-radius: 6px;
-  background: var(--sst-surface-sunken);
   box-sizing: border-box;
 }
 
 .sst-site-icon {
+  background: #fff;
   object-fit: contain;
 }
 
 .sst-row__icon {
+  background: var(--sst-surface-sunken);
   color: var(--sst-text-muted);
 }
 

@@ -169,6 +169,14 @@ test('site rows lead with a framed favicon that reads in both themes', () => {
   const icon = appCss.match(/\.sst-site-icon\s*\{([^}]*)\}/);
   assert.ok(icon, 'the favicon rule exists');
   assert.match(icon[1], /object-fit:\s*contain/, 'a non-square icon is not cropped');
+  // X, Threads and Medium draw near-black marks; a themed dark tile would make
+  // them vanish on a dark page. The favicon keeps a light chip in both palettes.
+  assert.match(icon[1], /background:\s*#fff\b/, 'the favicon chip stays light in dark mode');
+
+  const fallback = appCss.match(/\.sst-row__icon\s*\{([^}]*--sst-surface-sunken[^}]*)\}/);
+  assert.ok(fallback, 'the generic row glyph has its own rule');
+  assert.match(fallback[1], /background:\s*var\(--sst-surface-sunken\)/, 'the glyph follows the palette');
+  assert.match(fallback[1], /color:\s*var\(--sst-text-muted\)/);
 
   assert.match(appCss, /\.sst-row__label--icon\s*\{[^}]*flex-direction:\s*row/,
     'the icon sits beside the text, not above it');
