@@ -807,3 +807,42 @@ test('the settings search field is shielded from host skin !important rules', ()
     teardown();
   }
 });
+
+test('the colour control mirrors the picker and the hex field', async () => {
+  setup();
+  try {
+    const { createColorInput } = await import('../src/features/settings/controls.js');
+    const changes = [];
+    const control = createColorInput({
+      value: '#abc',
+      label: 'Colour',
+      onChange: (value) => changes.push(value),
+    });
+    document.body.appendChild(control);
+
+    const picker = control.querySelector('input[type="color"]');
+    const text = control.querySelector('.sst-color__text');
+    assert.equal(picker.value, '#aabbcc', 'the short hex is expanded before it reaches the picker');
+    assert.equal(text.value, '#aabbcc');
+
+    picker.value = '#123456';
+    picker.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    assert.equal(text.value, '#123456', 'the hex field follows the picker');
+
+    text.value = '#ff0000';
+    text.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    assert.equal(picker.value, '#ff0000', 'the picker follows the hex field');
+
+    text.value = 'nonsense';
+    text.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    assert.deepEqual(changes, ['#123456', '#ff0000'], 'only valid colours are reported');
+
+    text.dispatchEvent(new env.window.Event('blur', { bubbles: true }));
+    assert.equal(text.value, '#ff0000', 'an invalid value snaps back on blur');
+
+    // The hex field keeps its host-skin shield like every other text input.
+    assert.match(text.getAttribute('style') || '', /background-color:\s*var\(--sst-field-bg\)\s*!important/);
+  } finally {
+    teardown();
+  }
+});

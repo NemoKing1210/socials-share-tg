@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 一个用户脚本，为 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr 和 Medium 的帖子添加 Telegram 分享按钮。一键即可发送带预览文字的链接、复制帖子文字，或把 PNG 截图——或帖子自带的图片——放入剪贴板，随时粘贴到任意 Telegram 聊天。
 
@@ -89,7 +89,8 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `toasts.enabled` | `true` | 操作后显示简短通知 |
 | `toasts.position` | `bottom-right` | `bottom-right`、`bottom-left`、`top-right` 或 `top-left` |
 | `toasts.duration` | `4000` | 毫秒；`0` 表示通知保留到手动关闭（最多 120000） |
-| `button.style` | `brand` | `brand`（Telegram 蓝）或 `mono` |
+| `button.style` | `brand` | `brand`（Telegram 蓝）、`mono`（跟随站点文字颜色）或 `custom`（自定义颜色） |
+| `button.customColor` | `#229ED9` | `custom` 样式使用的十六进制颜色 |
 | `button.showTooltip` | `true` | 悬停和聚焦时显示提示 |
 | `panel.width` | `720` | 所选面板宽度（CSS 像素，380–1200）；实际显示宽度上限为窗口的 65 % |
 | `share.target` | `web` | `web` 打开 Telegram Web；`desktop` 打开 Telegram 桌面应用 |

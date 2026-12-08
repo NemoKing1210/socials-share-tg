@@ -84,6 +84,15 @@ export const TOAST_POSITIONS = Object.freeze([
 /** Upper bound for a toast's on-screen lifetime. */
 export const TOAST_MAX_DURATION_MS = 120000;
 
+/**
+ * Share-button styles: Telegram brand blue, monochrome, or a colour the user
+ * picks.
+ */
+export const BUTTON_STYLES = Object.freeze(['brand', 'mono', 'custom']);
+
+/** Colour used by the custom button style until the user picks another. */
+export const BUTTON_CUSTOM_COLOR_DEFAULT = '#229ED9';
+
 /** Number of diagnostic log entries retained. */
 export const LOG_MAX_ENTRIES = 300;
 
@@ -149,7 +158,7 @@ export const DEFAULT_SETTINGS = deepFreeze({
   enabled: true,
   logging: { enabled: false },
   toasts: { enabled: true, position: 'bottom-right', duration: 4000 },
-  button: { style: 'brand', showTooltip: true },
+  button: { style: 'brand', showTooltip: true, customColor: BUTTON_CUSTOM_COLOR_DEFAULT },
   panel: { width: PANEL_WIDTH_DEFAULT },
   share: {
     target: 'web',

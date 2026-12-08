@@ -83,8 +83,12 @@ export default Object.freeze({
   'general.toastPosition': 'Position der Benachrichtigungen',
   'general.toastDuration': 'Dauer der Benachrichtigung (ms)',
   'general.buttonStyle': 'Schaltflächenstil',
+  'general.buttonStyleDesc': 'Markenfarben nutzen Telegram-Blau, Monochrom folgt der Textfarbe der Seite, eigene Farbe nutzt Ihre Wahl',
   'general.buttonStyleBrand': 'Markenfarben',
   'general.buttonStyleMono': 'Monochrom',
+  'general.buttonStyleCustom': 'Eigene Farbe',
+  'general.buttonColor': 'Schaltflächenfarbe',
+  'general.buttonColorDesc': 'Wird im Stil „Eigene Farbe“ verwendet',
 
   // Websites
   'sites.desc': 'Websites, auf denen die Teilen-Schaltfläche angezeigt wird',

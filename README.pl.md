@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 Userscript dodający przycisk udostępniania w Telegramie do wpisów w X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr i Medium. Jedno kliknięcie wysyła link z tekstem podglądu, kopiuje tekst wpisu albo umieszcza w schowku zrzut PNG — lub obraz z wpisu — gotowy do wklejenia w dowolnym czacie Telegrama.
 
@@ -89,7 +89,8 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `toasts.enabled` | `true` | Pokazuj krótkie powiadomienia po akcji |
 | `toasts.position` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` lub `top-left` |
 | `toasts.duration` | `4000` | Milisekundy; `0` pozostawia powiadomienie do zamknięcia (maksymalnie 120000) |
-| `button.style` | `brand` | `brand` (niebieski Telegrama) lub `mono` |
+| `button.style` | `brand` | `brand` (niebieski Telegrama), `mono` (kolor tekstu strony) lub `custom` (własny kolor) |
+| `button.customColor` | `#229ED9` | Kolor hex używany przez styl `custom` |
 | `button.showTooltip` | `true` | Podpowiedź po najechaniu i przy fokusie |
 | `panel.width` | `720` | Wybrana szerokość panelu w pikselach CSS (380–1200); wyświetlana szerokość jest ograniczona do 65 % okna |
 | `share.target` | `web` | `web` otwiera Telegram Web; `desktop` otwiera aplikację Telegram na komputer |

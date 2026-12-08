@@ -84,8 +84,12 @@ export default Object.freeze({
   'general.toastPosition': 'Notification position',
   'general.toastDuration': 'Notification duration (ms)',
   'general.buttonStyle': 'Button style',
+  'general.buttonStyleDesc': 'Brand is Telegram blue, monochrome follows the site text colour, custom uses your colour',
   'general.buttonStyleBrand': 'Brand',
   'general.buttonStyleMono': 'Monochrome',
+  'general.buttonStyleCustom': 'Custom colour',
+  'general.buttonColor': 'Button colour',
+  'general.buttonColorDesc': 'Used by the custom style',
 
   // Sites
   'sites.desc': 'Sites where the share button is shown',

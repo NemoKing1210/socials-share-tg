@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-08
+
+### Added
+
+- **A third button style: your own colour.** Alongside Brand (Telegram blue) and Monochrome, the General tab now offers Custom. Picking it reveals a colour row with a native swatch and a hex field that stay in sync, so you can pick a colour visually or paste `#RRGGBB` (the short `#RGB` form is expanded; a half-typed or invalid value is ignored instead of being saved). The setting lives in `button.customColor` and falls back to `#229ED9`, so an old backup or a hand-edited record still loads. The plane's colour is chosen automatically for contrast, switching to near-black on pale colours, and hover darkens the whole circle rather than only the ring. The colour row only exists while Custom is selected, and changing the style or the colour repaints every mounted button immediately without moving it in the site's action bar. The rule also covers the shadow-root button used on Reddit.
+
 ## [0.5.1] — 2026-12-08
 
 ### Fixed
@@ -137,6 +143,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.6.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.5.1
 [0.5.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.5.0
 [0.4.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.2

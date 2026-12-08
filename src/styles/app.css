@@ -602,6 +602,30 @@
   outline-color: currentColor;
 }
 
+/*
+ * Custom colour: the same one-circle treatment as the brand style, but the
+ * fill and the glyph colour come from the settings and are written as inline
+ * declarations on every button (`applyButtonStyle` in `inject.js`). Inline
+ * values are what reach a button inside an open shadow root and what a host's
+ * own `!important` button rules cannot beat. Hover darkens the whole circle,
+ * glyph included, so a pale custom colour never washes out the plane.
+ */
+.sst-share-btn--custom svg circle {
+  fill: none;
+}
+
+.sst-share-btn--custom svg path {
+  fill: currentColor;
+}
+
+.sst-share-btn--custom:hover {
+  filter: brightness(.92);
+}
+
+.sst-share-btn--custom:active {
+  filter: brightness(.84);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sst-share-btn {
     transition: none;
@@ -894,6 +918,11 @@ html.sst-dock-resizing * {
 }
 
 .sst-panel [hidden] {
+  display: none !important;
+}
+
+/* A row a tab hides on its own, independent of the search filter. */
+.sst-panel [data-sst-conditional-hidden] {
   display: none !important;
 }
 
@@ -1354,6 +1383,55 @@ html.sst-dock-resizing * {
 
 .sst-select {
   cursor: pointer;
+}
+
+/*
+ * Colour picker: the native swatch sits beside a hex field, both on one line.
+ * The swatch is drawn by the browser, so it is left unstyled apart from its
+ * size and rounding; the hex field keeps the shared field tokens.
+ */
+.sst-color {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.sst-color__picker {
+  flex: none;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--sst-field-border, transparent);
+  border-radius: 8px;
+  background: var(--sst-surface-raised);
+  cursor: pointer;
+}
+
+.sst-color__picker::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+.sst-color__picker::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+.sst-color__picker::-moz-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+.sst-color__picker:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
+.sst-color__text {
+  width: 96px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  text-transform: lowercase;
 }
 
 .sst-textarea {

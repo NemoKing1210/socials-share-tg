@@ -26,6 +26,8 @@ import { telegramIcon } from '../../ui/icons.js';
 import { Codes, createLogger } from '../../core/logger/index.js';
 import { shadowClosest, shadowQueryAll } from '../../sites/helpers.js';
 import { el } from '../../utils/dom.js';
+import { contrastForeground, normalizeHexColor } from '../../utils/color.js';
+import { BUTTON_CUSTOM_COLOR_DEFAULT } from '../../core/constants.js';
 
 const log = createLogger('shareButton');
 
@@ -40,6 +42,7 @@ export const PAGE_MARK_ATTR = 'data-sst-page-mounted';
 const BUTTON_SELECTOR = '.sst-share-btn';
 const BUTTON_CLASS = 'sst-share-btn';
 const MONO_CLASS = 'sst-share-btn--mono';
+const CUSTOM_CLASS = 'sst-share-btn--custom';
 
 /**
  * Styles for a button mounted inside an open shadow root (Reddit). Document
@@ -65,6 +68,9 @@ const SHADOW_BUTTON_CSS = [
   '.sst-share-btn--mono svg circle{fill:none}',
   '.sst-share-btn--mono svg path{fill:currentColor}',
   '.sst-share-btn--mono:hover{background:color-mix(in srgb,currentColor 12%,transparent)}',
+  '.sst-share-btn--custom svg circle{fill:none}',
+  '.sst-share-btn--custom svg path{fill:currentColor}',
+  '.sst-share-btn--custom:hover{filter:brightness(.92)}',
   '.sst-share-btn[data-sst-adapter="reddit"]{width:32px;height:32px}',
   '.sst-share-btn[data-sst-adapter="reddit"] svg{width:20px;height:20px}',
 ].join('');
@@ -147,6 +153,37 @@ function safely(code, message, fn, fallback) {
 }
 
 /**
+ * Apply the current style to one button: the mono class, or the custom class
+ * plus the user's colour and a readable foreground. The brand style is the
+ * base rule, so its inline overrides are cleared.
+ *
+ * Inline colours are used on purpose: they also reach a button inside an open
+ * shadow root, where the page stylesheet cannot, and they survive the host's
+ * own `!important` rules on buttons.
+ *
+ * @param {HTMLButtonElement} button
+ * @param {Record<string, unknown>} settings
+ */
+function applyButtonStyle(button, settings) {
+  button.classList.remove(MONO_CLASS, CUSTOM_CLASS);
+  if (settings.style === 'mono') {
+    button.classList.add(MONO_CLASS);
+    button.style.removeProperty('background-color');
+    button.style.removeProperty('color');
+    return;
+  }
+  if (settings.style === 'custom') {
+    const color = normalizeHexColor(settings.customColor, BUTTON_CUSTOM_COLOR_DEFAULT);
+    button.classList.add(CUSTOM_CLASS);
+    button.style.backgroundColor = color;
+    button.style.color = contrastForeground(color);
+    return;
+  }
+  button.style.removeProperty('background-color');
+  button.style.removeProperty('color');
+}
+
+/**
  * Create the button element for a post. Does not attach it to the DOM.
  *
  * @param {object|null} adapter
@@ -162,7 +199,7 @@ export function createShareButton(adapter, post, onActivate) {
   if (settings.showTooltip !== false) button.setAttribute('title', t('button.tooltip'));
   button.setAttribute('aria-haspopup', 'menu');
   button.setAttribute('aria-expanded', 'false');
-  if (settings.style === 'mono') button.classList.add(MONO_CLASS);
+  applyButtonStyle(button, settings);
   const adapterId = adapter && typeof adapter.id === 'string' ? adapter.id : '';
   if (adapterId) button.setAttribute('data-sst-adapter', adapterId);
   button.appendChild(telegramIcon());
@@ -176,6 +213,31 @@ export function createShareButton(adapter, post, onActivate) {
   }
 
   return button;
+}
+
+/**
+ * Re-apply the current button style to every mounted button, so a style or
+ * colour change lands without a page reload and without remounting (which
+ * would lose the host's position in the action bar).
+ *
+ * @param {Document|Element|ShadowRoot|null|undefined} root
+ * @returns {number} the number of restyled buttons
+ */
+export function restyleShareButtons(root) {
+  try {
+    const settings = buttonSettings();
+    const buttons = shadowQueryAll(root, BUTTON_SELECTOR);
+    for (const button of buttons) {
+      try {
+        applyButtonStyle(button, settings);
+      } catch {
+        /* one hostile node must not stop the rest */
+      }
+    }
+    return buttons.length;
+  } catch {
+    return 0;
+  }
 }
 
 /**

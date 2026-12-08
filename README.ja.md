@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr、Medium の投稿に Telegram 共有ボタンを追加するユーザースクリプトです。ワンクリックでプレビューテキスト付きのリンクを送信したり、投稿テキストをコピーしたり、PNG スクリーンショット — または投稿の画像 — をクリップボードに入れて、任意の Telegram チャットに貼り付けられます。
 
@@ -89,7 +89,8 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 | `toasts.enabled` | `true` | アクション後に短い通知を表示する |
 | `toasts.position` | `bottom-right` | `bottom-right`、`bottom-left`、`top-right`、`top-left` |
 | `toasts.duration` | `4000` | ミリ秒。`0` は閉じるまで通知を残す（最大 120000） |
-| `button.style` | `brand` | `brand`（Telegram ブルー）または `mono` |
+| `button.style` | `brand` | `brand`（Telegram ブルー）、`mono`（サイトの文字色）、`custom`（選択した色） |
+| `button.customColor` | `#229ED9` | `custom` スタイルで使う 16 進カラー |
 | `button.showTooltip` | `true` | ホバーとフォーカス時のツールチップ |
 | `panel.width` | `720` | CSS ピクセル単位の選択したパネル幅（380〜1200）。表示幅はウィンドウの 65 % で上限されます |
 | `share.target` | `web` | `web` は Telegram Web を開く。`desktop` は Telegram デスクトップアプリを開く |

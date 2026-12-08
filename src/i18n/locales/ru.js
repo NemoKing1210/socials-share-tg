@@ -83,8 +83,12 @@ export default Object.freeze({
   'general.toastPosition': 'Положение уведомлений',
   'general.toastDuration': 'Длительность уведомления (мс)',
   'general.buttonStyle': 'Стиль кнопки',
+  'general.buttonStyleDesc': 'Фирменный — синий Telegram, монохромный — цвет текста сайта, свой — выбранный вами цвет',
   'general.buttonStyleBrand': 'Фирменный',
   'general.buttonStyleMono': 'Монохромный',
+  'general.buttonStyleCustom': 'Свой цвет',
+  'general.buttonColor': 'Цвет кнопки',
+  'general.buttonColorDesc': 'Используется в стиле «Свой цвет»',
 
   // Сайты
   'sites.desc': 'Сайты, на которых показывается кнопка отправки',

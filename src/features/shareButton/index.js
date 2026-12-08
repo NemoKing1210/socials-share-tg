@@ -23,6 +23,7 @@ import {
   mountShareButton,
   pageHasMountedButtons,
   removeShareButtons,
+  restyleShareButtons,
 } from './inject.js';
 
 const log = createLogger('shareButton');
@@ -87,6 +88,20 @@ function removeMountedButtons() {
   const doc = currentDocument();
   if (!pageHasMountedButtons(doc)) return 0;
   return removeShareButtons(doc);
+}
+
+/**
+ * Re-apply the button style to every mounted button, but only on a document
+ * that already carries one. Changing the style or the custom colour must show
+ * up immediately on the page the user is looking at, and re-mounting would
+ * make every button jump to a new position in the host's action bar.
+ *
+ * @returns {number} the number of restyled buttons
+ */
+function restyleMountedButtons() {
+  const doc = currentDocument();
+  if (!pageHasMountedButtons(doc)) return 0;
+  return restyleShareButtons(doc);
 }
 
 /**
@@ -413,6 +428,10 @@ export function applyShareButtonSettings() {
 
     syncPosts();
     installShellWatchers();
+
+    // A style or colour change only needs the existing buttons repainted; the
+    // sync above keeps whatever was new on the page in step with it.
+    restyleMountedButtons();
 
     if (stats.containers > 0) resetSettle();
     else scheduleSettle();

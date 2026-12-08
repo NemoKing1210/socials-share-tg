@@ -82,8 +82,12 @@ export default Object.freeze({
   'general.toastPosition': '알림 위치',
   'general.toastDuration': '알림 지속 시간(ms)',
   'general.buttonStyle': '버튼 스타일',
+  'general.buttonStyleDesc': '브랜드는 Telegram 파란색, 모노크롬은 사이트 글자색을 따르고, 사용자 지정은 선택한 색을 씁니다',
   'general.buttonStyleBrand': '브랜드',
   'general.buttonStyleMono': '모노크롬',
+  'general.buttonStyleCustom': '사용자 지정 색',
+  'general.buttonColor': '버튼 색',
+  'general.buttonColorDesc': '사용자 지정 스타일에 사용됩니다',
 
   // 사이트
   'sites.desc': '공유 버튼이 표시되는 사이트',

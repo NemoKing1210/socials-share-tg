@@ -632,7 +632,9 @@ function applySearch(current) {
   const sections = toArray(current.body.querySelectorAll('.sst-section'));
 
   if (!query) {
-    for (const entry of entries) entry.hidden = false;
+    for (const entry of entries) {
+      entry.hidden = entry.hasAttribute('data-sst-conditional-hidden');
+    }
     for (const section of sections) section.hidden = false;
     hideEmpty(current);
     return;
@@ -640,6 +642,12 @@ function applySearch(current) {
 
   let matches = 0;
   for (const entry of entries) {
+    // A conditionally hidden row (the colour row before "Custom" is picked)
+    // is not a search result either, so it stays out of the count.
+    if (entry.hasAttribute('data-sst-conditional-hidden')) {
+      entry.hidden = true;
+      continue;
+    }
     const match = (entry.textContent || '').toLowerCase().includes(query);
     entry.hidden = !match;
     if (match) matches += 1;
@@ -648,9 +656,11 @@ function applySearch(current) {
   // A card disappears with its rows; a card with no rows of its own (a
   // heading plus prose) is matched on its own text instead.
   for (const section of sections) {
-    const own = toArray(section.querySelectorAll('.sst-row, .sst-field'));
-    if (own.length > 0) {
-      section.hidden = own.every((entry) => entry.hidden);
+    const own = toArray(section.querySelectorAll('.sst-row, .sst-field'))
+      .filter((entry) => !entry.hidden);
+    const all = toArray(section.querySelectorAll('.sst-row, .sst-field'));
+    if (all.length > 0) {
+      section.hidden = own.length === 0;
       continue;
     }
     const textMatches = (section.textContent || '').toLowerCase().includes(query);

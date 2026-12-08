@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 A userscript that adds a Telegram share button to posts on X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr and Medium. One click sends a link with preview text, copies the post text, or puts a PNG screenshot — or the post's own image — on the clipboard, ready to paste into any Telegram chat.
 
@@ -89,7 +89,8 @@ Settings are stored by the userscript manager under `sst_settings_v1` with a `lo
 | `toasts.enabled` | `true` | Show short notifications after an action |
 | `toasts.position` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` or `top-left` |
 | `toasts.duration` | `4000` | Milliseconds; `0` keeps the toast until dismissed (max 120000) |
-| `button.style` | `brand` | `brand` (Telegram blue) or `mono` |
+| `button.style` | `brand` | `brand` (Telegram blue), `mono` (follows the site text colour) or `custom` (your colour) |
+| `button.customColor` | `#229ED9` | Hex colour used by the `custom` style |
 | `button.showTooltip` | `true` | Tooltip on hover and focus |
 | `panel.width` | `720` | Chosen dock width in CSS pixels (380–1200); the rendered width is capped at 65% of the window |
 | `share.target` | `web` | `web` opens Telegram Web; `desktop` opens the Telegram desktop app |

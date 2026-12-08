@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 Um userscript que adiciona um botão de compartilhamento no Telegram às publicações de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr e Medium. Um clique envia um link com texto de prévia, copia o texto da publicação ou coloca na área de transferência uma captura PNG — ou a própria imagem da publicação — pronta para colar em qualquer conversa do Telegram.
 
@@ -89,7 +89,8 @@ O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, c
 | `toasts.enabled` | `true` | Mostrar avisos curtos após uma ação |
 | `toasts.position` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` ou `top-left` |
 | `toasts.duration` | `4000` | Milissegundos; `0` mantém o aviso até ser fechado (máximo 120000) |
-| `button.style` | `brand` | `brand` (azul do Telegram) ou `mono` |
+| `button.style` | `brand` | `brand` (azul do Telegram), `mono` (cor do texto do site) ou `custom` (sua cor) |
+| `button.customColor` | `#229ED9` | Cor hexadecimal usada pelo estilo `custom` |
 | `button.showTooltip` | `true` | Dica ao passar o mouse e ao focar |
 | `panel.width` | `720` | Largura escolhida do painel em pixels CSS (380–1200); a largura exibida é limitada a 65 % da janela |
 | `share.target` | `web` | `web` abre o Telegram Web; `desktop` abre o aplicativo de desktop do Telegram |

@@ -10,6 +10,7 @@
  * is wired by later tasks.
  */
 import {
+  BUTTON_STYLES,
   DEFAULT_SETTINGS,
   getDefaults,
   PANEL_WIDTH_MAX,
@@ -26,6 +27,7 @@ import {
   isSeparatorId,
 } from './constants.js';
 import { Codes, createLogger } from './logger/index.js';
+import { normalizeHexColor } from '../utils/color.js';
 
 const log = createLogger('settings');
 
@@ -108,7 +110,7 @@ function normalizeToastPosition(value, fallback) {
  * @returns {string}
  */
 function normalizeButtonStyle(value, fallback) {
-  return value === 'brand' || value === 'mono' ? value : fallback;
+  return BUTTON_STYLES.includes(value) ? value : fallback;
 }
 
 /**
@@ -165,14 +167,15 @@ function normalizeToasts(raw, fallback) {
 
 /**
  * @param {unknown} raw
- * @param {{ style: string, showTooltip: boolean }} fallback
- * @returns {{ style: string, showTooltip: boolean }}
+ * @param {{ style: string, showTooltip: boolean, customColor: string }} fallback
+ * @returns {{ style: string, showTooltip: boolean, customColor: string }}
  */
 function normalizeButton(raw, fallback) {
   const source = isPlainObject(raw) ? raw : {};
   return {
     style: normalizeButtonStyle(source.style, fallback.style),
     showTooltip: normalizeBoolean(source.showTooltip, fallback.showTooltip),
+    customColor: normalizeHexColor(source.customColor, fallback.customColor),
   };
 }
 

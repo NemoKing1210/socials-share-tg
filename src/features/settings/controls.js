@@ -8,6 +8,7 @@
  * input through their `onChange` callbacks.
  */
 import { el } from '../../utils/dom.js';
+import { normalizeHexColor } from '../../utils/color.js';
 
 let controlSeq = 0;
 
@@ -220,6 +221,73 @@ export function createSelect({
     if (typeof onChange === 'function') onChange(select.value);
   });
   return shieldFieldControl(select);
+}
+
+/**
+ * A colour picker paired with a hex field.
+ *
+ * The native picker stays the primary control; the text field exists because
+ * a hex value can be pasted or typed, and because some platforms style the
+ * native swatch poorly. Both keep each other in sync and only report valid
+ * colours: a half-typed value never overwrites the draft.
+ *
+ * @param {object} options
+ * @param {string} [options.value]
+ * @param {string} [options.label]
+ * @param {(value: string) => void} [options.onChange]
+ * @returns {HTMLDivElement}
+ */
+export function createColorInput({
+  value = '#000000',
+  label = '',
+  onChange,
+} = {}) {
+  const initial = normalizeHexColor(value, '#000000');
+  const wrap = el('div', 'sst-color');
+
+  const picker = el('input', 'sst-color__picker');
+  picker.type = 'color';
+  picker.setAttribute('aria-label', label);
+  picker.value = initial;
+
+  const text = el('input', 'sst-input sst-color__text');
+  text.type = 'text';
+  text.setAttribute('aria-label', label);
+  text.setAttribute('spellcheck', 'false');
+  text.setAttribute('maxlength', '7');
+  text.value = initial;
+
+  const report = (color) => {
+    if (typeof onChange === 'function') onChange(color);
+  };
+
+  picker.addEventListener('input', () => {
+    text.value = picker.value;
+    report(picker.value);
+  });
+
+  text.addEventListener('input', () => {
+    const color = normalizeHexColor(text.value, '');
+    if (!color) return;
+    picker.value = color;
+    report(color);
+  });
+
+  // Settle the text field on a complete value when it loses focus, so a short
+  // `#abc` stays readable instead of looking like a typo.
+  text.addEventListener('blur', () => {
+    const color = normalizeHexColor(text.value, '');
+    if (!color) {
+      text.value = picker.value;
+      return;
+    }
+    text.value = color;
+  });
+
+  shieldFieldControl(text);
+  wrap.appendChild(picker);
+  wrap.appendChild(text);
+  return wrap;
 }
 
 /**

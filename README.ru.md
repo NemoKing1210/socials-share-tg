@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 Userscript, который добавляет кнопку отправки в Telegram к постам в X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr и Medium. Одно нажатие отправляет ссылку с текстом-превью, копирует текст поста или кладёт в буфер обмена PNG-скриншот либо картинку из поста — остаётся только вставить её в любой чат Telegram.
 
@@ -89,7 +89,8 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `toasts.enabled` | `true` | Показывать короткие уведомления после действий |
 | `toasts.position` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` или `top-left` |
 | `toasts.duration` | `4000` | Миллисекунды; `0` оставляет уведомление до закрытия (максимум 120000) |
-| `button.style` | `brand` | `brand` (фирменный синий Telegram) или `mono` |
+| `button.style` | `brand` | `brand` (фирменный синий Telegram), `mono` (цвет текста сайта) или `custom` (свой цвет) |
+| `button.customColor` | `#229ED9` | HEX-цвет для стиля `custom` |
 | `button.showTooltip` | `true` | Подсказка при наведении и фокусе |
 | `panel.width` | `720` | Выбранная ширина панели в CSS-пикселях (от 380 до 1200); отображаемая ширина ограничена 65 % окна |
 | `share.target` | `web` | `web` открывает Telegram Web; `desktop` открывает приложение Telegram |

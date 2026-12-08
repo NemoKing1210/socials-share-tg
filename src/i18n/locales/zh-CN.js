@@ -83,8 +83,12 @@ export default Object.freeze({
   'general.toastPosition': '通知位置',
   'general.toastDuration': '通知持续时间（毫秒）',
   'general.buttonStyle': '按钮样式',
+  'general.buttonStyleDesc': '品牌色使用 Telegram 蓝，单色跟随站点文字颜色，自定义使用您选择的颜色',
   'general.buttonStyleBrand': '品牌色',
   'general.buttonStyleMono': '单色',
+  'general.buttonStyleCustom': '自定义颜色',
+  'general.buttonColor': '按钮颜色',
+  'general.buttonColorDesc': '仅用于自定义样式',
 
   // 网站
   'sites.desc': '显示分享按钮的网站',

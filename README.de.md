@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 Ein Userscript, das eine Telegram-Schaltfläche an Beiträge in X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr und Medium anfügt. Ein Klick sendet einen Link mit Vorschautext, kopiert den Beitragstext oder legt einen PNG-Screenshot — oder das Bild des Beitrags — in die Zwischenablage, bereit zum Einfügen in einen beliebigen Telegram-Chat.
 
@@ -89,7 +89,8 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `toasts.enabled` | `true` | Kurze Benachrichtigungen nach einer Aktion anzeigen |
 | `toasts.position` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` oder `top-left` |
 | `toasts.duration` | `4000` | Millisekunden; `0` lässt die Benachrichtigung bis zum Schließen stehen (maximal 120000) |
-| `button.style` | `brand` | `brand` (Telegram-Blau) oder `mono` |
+| `button.style` | `brand` | `brand` (Telegram-Blau), `mono` (Textfarbe der Seite) oder `custom` (eigene Farbe) |
+| `button.customColor` | `#229ED9` | Hex-Farbe für den Stil `custom` |
 | `button.showTooltip` | `true` | Tooltip bei Hover und Fokus |
 | `panel.width` | `720` | Gewählte Breite des Panels in CSS-Pixeln (380–1200); die angezeigte Breite ist auf 65 % des Fensters begrenzt |
 | `share.target` | `web` | `web` öffnet Telegram Web; `desktop` öffnet die Telegram-Desktop-App |

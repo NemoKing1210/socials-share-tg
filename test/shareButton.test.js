@@ -209,6 +209,65 @@ test('honours the monochrome button style and hides the tooltip', () => {
   }
 });
 
+test('the custom style paints the picked colour and keeps the plane readable', () => {
+  const restore = installStorage({ button: { style: 'custom', customColor: '#123456' } });
+  const { document, cleanup } = installDom('<article><div class="actions"></div></article>');
+  try {
+    const post = document.querySelector('article');
+    mountShareButton(adapter(), post, () => {});
+    const button = post.querySelector('.sst-share-btn');
+    assert.ok(button.classList.contains('sst-share-btn--custom'));
+    assert.equal(button.style.backgroundColor, 'rgb(18, 52, 86)');
+    assert.equal(button.style.color, 'rgb(255, 255, 255)');
+
+    // A pale colour flips the glyph to near-black instead of white.
+    saveWith({ button: { style: 'custom', customColor: '#fafafa' } });
+    const second = document.createElement('article');
+    second.innerHTML = '<div class="actions"></div>';
+    document.body.appendChild(second);
+    mountShareButton(adapter(), second, () => {});
+    const light = second.querySelector('.sst-share-btn');
+    assert.equal(light.style.color, 'rgb(31, 35, 40)');
+  } finally {
+    restore();
+    cleanup();
+  }
+});
+
+test('a style change restyles mounted buttons without remounting them', () => {
+  const restore = installStorage();
+  const { document, cleanup } = installDom(
+    '<main><article><div class="actions"></div></article></main>',
+    { url: SITE_URL },
+  );
+  try {
+    registerSite(siteAdapter());
+    syncPosts();
+    const button = document.querySelector('.sst-share-btn');
+    assert.equal(button.classList.contains('sst-share-btn--custom'), false);
+    const markerBefore = document.querySelector('article').getAttribute(MARK_ATTR);
+
+    saveWith({ button: { style: 'custom', customColor: '#ff8800' } });
+    applyShareButtonSettings();
+
+    const same = document.querySelector('.sst-share-btn');
+    assert.equal(same, button, 'the same node is kept, so its place in the action bar survives');
+    assert.equal(same.classList.contains('sst-share-btn--custom'), true);
+    assert.equal(same.style.backgroundColor, 'rgb(255, 136, 0)');
+    assert.ok(document.querySelector('.sst-share-btn[data-sst-adapter="twitter"]'));
+    assert.equal(document.querySelector('article').getAttribute(MARK_ATTR), markerBefore);
+
+    saveWith({ button: { style: 'brand' } });
+    applyShareButtonSettings();
+    assert.equal(same.classList.contains('sst-share-btn--custom'), false);
+    assert.equal(same.style.backgroundColor, '', 'the brand style drops the inline colour');
+  } finally {
+    teardownFeature();
+    restore();
+    cleanup();
+  }
+});
+
 // --- Lifecycle -----------------------------------------------------------
 
 test('syncPosts mounts every unique post reported by findPosts', () => {

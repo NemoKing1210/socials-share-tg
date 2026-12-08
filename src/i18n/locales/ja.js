@@ -83,8 +83,12 @@ export default Object.freeze({
   'general.toastPosition': '通知の位置',
   'general.toastDuration': '通知の表示時間（ミリ秒）',
   'general.buttonStyle': 'ボタンのスタイル',
+  'general.buttonStyleDesc': 'ブランドは Telegram の青、モノクロはサイトの文字色に合わせ、カスタムは選んだ色を使います',
   'general.buttonStyleBrand': 'ブランド',
   'general.buttonStyleMono': 'モノクロ',
+  'general.buttonStyleCustom': 'カスタムカラー',
+  'general.buttonColor': 'ボタンの色',
+  'general.buttonColorDesc': 'カスタムスタイルで使用します',
 
   // サイト
   'sites.desc': '共有ボタンを表示するサイト',

@@ -83,8 +83,12 @@ export default Object.freeze({
   'general.toastPosition': 'Pozycja powiadomień',
   'general.toastDuration': 'Czas trwania powiadomienia (ms)',
   'general.buttonStyle': 'Styl przycisku',
+  'general.buttonStyleDesc': 'Markowy to niebieski Telegrama, monochromatyczny podąża za kolorem tekstu strony, a własny używa wybranego koloru',
   'general.buttonStyleBrand': 'Markowy',
   'general.buttonStyleMono': 'Monochromatyczny',
+  'general.buttonStyleCustom': 'Własny kolor',
+  'general.buttonColor': 'Kolor przycisku',
+  'general.buttonColorDesc': 'Używany przez styl własny',
 
   // Witryny
   'sites.desc': 'Witryny, w których wyświetlany jest przycisk udostępniania',

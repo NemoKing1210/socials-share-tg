@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue)](CHANGELOG.md)
 
 X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium의 게시물에 Telegram 공유 버튼을 추가하는 유저스크립트입니다. 한 번의 클릭으로 미리보기 텍스트가 포함된 링크를 보내거나, 게시물 텍스트를 복사하거나, PNG 스크린샷 — 또는 게시물의 이미지 — 을 클립보드에 넣어 원하는 Telegram 채팅에 붙여넣을 수 있습니다.
 
@@ -89,7 +89,8 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 | `toasts.enabled` | `true` | 작업 후 짧은 알림 표시 |
 | `toasts.position` | `bottom-right` | `bottom-right`, `bottom-left`, `top-right` 또는 `top-left` |
 | `toasts.duration` | `4000` | 밀리초. `0`은 닫을 때까지 알림 유지(최대 120000) |
-| `button.style` | `brand` | `brand`(Telegram 파란색) 또는 `mono` |
+| `button.style` | `brand` | `brand`(Telegram 파란색), `mono`(사이트 글자색) 또는 `custom`(선택한 색) |
+| `button.customColor` | `#229ED9` | `custom` 스타일에서 쓰는 16진수 색 |
 | `button.showTooltip` | `true` | 호버 및 포커스 시 툴팁 |
 | `panel.width` | `720` | CSS 픽셀 단위의 선택한 패널 너비(380–1200). 표시 너비는 창의 65 %로 제한됩니다 |
 | `share.target` | `web` | `web`은 Telegram Web을 엽니다. `desktop`은 Telegram 데스크톱 앱을 엽니다 |

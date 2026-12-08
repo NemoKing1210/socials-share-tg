@@ -162,14 +162,39 @@ test('General tab edits language, notifications and button options in the draft 
     const style = controlFor(container, t('general.buttonStyle'), 'select');
     assert.deepEqual(
       Array.from(style.options).map((option) => option.value),
-      ['brand', 'mono'],
+      ['brand', 'mono', 'custom'],
     );
     change(window, style, 'mono');
     assert.equal(draft.button.style, 'mono');
 
+    const CONDITIONAL = 'data-sst-conditional-hidden';
+    const colorRow = () => findTitled(container, t('general.buttonColor'));
+    assert.ok(colorRow().hasAttribute(CONDITIONAL), 'the colour row is hidden for the brand style');
+
+    change(window, style, 'custom');
+    assert.equal(draft.button.style, 'custom');
+    assert.equal(colorRow().hasAttribute(CONDITIONAL), false, 'the colour row appears for the custom style');
+
+    change(window, style, 'mono');
+    assert.ok(colorRow().hasAttribute(CONDITIONAL), 'the colour row hides again');
+    change(window, style, 'custom');
+
+    const picker = controlFor(container, t('general.buttonColor'), 'input[type="color"]');
+    input(window, picker, '#ff8800');
+    assert.equal(draft.button.customColor, '#ff8800');
+
+    const hex = colorRow().querySelector('.sst-color__text');
+    input(window, hex, '#0a0');
+    assert.equal(draft.button.customColor, '#00aa00', 'a short hex is expanded');
+    assert.equal(picker.value, '#00aa00', 'the picker follows the hex field');
+
+    input(window, hex, '#zzz');
+    assert.equal(draft.button.customColor, '#00aa00', 'an invalid value is ignored');
+
     assert.equal(getSettings().toasts.duration, 4000);
     assert.equal(getSettings().enabled, true);
     assert.equal(getSettings().button.style, 'brand');
+    assert.equal(getSettings().button.customColor, '#229ED9');
   } finally {
     teardown();
   }
