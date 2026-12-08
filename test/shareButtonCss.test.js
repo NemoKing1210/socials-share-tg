@@ -42,34 +42,27 @@ test('the monochrome button has no ring and no disc', () => {
   );
 });
 
-test('the brand button has no background of its own', () => {
+test('the brand button drops the disc baked into the SVG', () => {
   assert.match(
     appCss,
-    /\.sst-share-btn\s*\{[^}]*background:\s*transparent;/,
-    'the visible circle is the brand disc, not a painted button background',
-  );
-  assert.doesNotMatch(
-    appCss,
-    /\.sst-share-btn:hover\s*\{[^}]*background:/,
-    'hover must not paint a background behind the disc',
+    /\.sst-share-btn svg circle\s*\{[^}]*fill:\s*none/,
+    'the button paints one circle; the SVG must not draw a second one',
   );
   assert.match(
     appCss,
-    /\.sst-share-btn:hover\s*\{[^}]*opacity:/,
-    'hover is expressed on the glyph instead',
+    /\.sst-share-btn:hover\s*\{[^}]*background:\s*var\(--sst-brand-strong\)/,
+    'the whole circle follows the hover colour',
   );
 });
 
 test('the shadow-root stylesheet carries the same monochrome treatment', () => {
   assert.match(
     injectSource,
-    /\.sst-share-btn--mono\{color:inherit;border:0\}/,
+    /\.sst-share-btn--mono\{color:inherit;background:transparent;border:0\}/,
     'no border ring inside a shadow root',
   );
   assert.match(injectSource, /\.sst-share-btn--mono svg circle\{fill:none\}/);
   assert.match(injectSource, /\.sst-share-btn--mono svg path\{fill:currentColor\}/);
-  assert.match(injectSource, /background:transparent;border:0;border-radius:50%/, 'no button background');
-  assert.doesNotMatch(injectSource, /background:var\(--sst-brand/);
-  assert.match(injectSource, /\.sst-share-btn:hover\{opacity:/);
+  assert.match(injectSource, /\.sst-share-btn svg circle\{fill:none\}/, 'no SVG disc under the button');
   assert.doesNotMatch(injectSource, /grayscale/);
 });

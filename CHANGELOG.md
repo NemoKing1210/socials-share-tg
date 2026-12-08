@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
-- **The share button no longer paints a background behind its icon.** The button drew its own blue circle under the brand mark's disc, so on a light page a pale ring peeked out around the icon, and on hover the darker hover colour showed through the disc's antialiased edge. The button is now transparent and the brand disc is the only visible circle; hover dims the glyph instead of recolouring a background. The shadow-root stylesheet used inside Reddit follows the same treatment.
+- **The share button shows one circle instead of two.** The brand mark bakes a blue disc into its SVG, and the button painted its own circle behind it. The disc sat slightly inside the button, so the two did not line up: on a light page it read as a pale ring, and on hover the outer circle darkened while the inner disc kept the old colour. The SVG disc is now dropped and the button's own circle is the only one, so the whole button follows the hover colour. The shadow-root stylesheet used inside Reddit gets the same rule.
 
 ## [0.5.0] — 2026-12-08
 

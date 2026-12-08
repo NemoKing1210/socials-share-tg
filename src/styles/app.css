@@ -430,13 +430,8 @@
 
 /*
  * The button is inserted into the host site's action bar, so it opts out of
- * the page's button styling and never stretches the row: a fixed 28px target
+ * the page's button styling and never stretches the row: a fixed 28px circle
  * with `flex: 0 0 auto` and a small inline-start margin.
- *
- * The circle the user sees is the brand mark's own blue disc, so the button
- * itself stays transparent. A brand background behind that disc drew a second,
- * slightly larger circle: on a light host it showed as a pale ring, and on
- * hover the darker background showed through the antialiased disc edge.
  */
 .sst-share-btn {
   display: inline-flex;
@@ -451,7 +446,7 @@
   padding: 0;
   overflow: hidden;
   color: #fff;
-  background: transparent;
+  background: var(--sst-brand);
   border: 0;
   border-radius: 50%;
   font: inherit;
@@ -459,7 +454,7 @@
   vertical-align: middle;
   cursor: pointer;
   appearance: none;
-  transition: opacity .15s ease, filter .15s ease;
+  transition: background-color .15s ease, filter .15s ease;
 }
 
 .sst-share-btn svg {
@@ -468,9 +463,19 @@
   height: 20px;
 }
 
-/* With no disc to tint, hover dims the glyph instead of painting a background. */
+/*
+ * The brand mark bakes a solid blue disc into the SVG. The button paints its
+ * own circle behind it, so that disc is redundant and only gets in the way:
+ * it is slightly smaller than the button, so on hover the outer ring darkens
+ * while the inner disc keeps the base colour. Dropping the disc leaves one
+ * circle that the button tints as a whole.
+ */
+.sst-share-btn svg circle {
+  fill: none;
+}
+
 .sst-share-btn:hover {
-  opacity: .8;
+  background: var(--sst-brand-strong);
 }
 
 .sst-share-btn:active {
@@ -577,6 +582,7 @@
  */
 .sst-share-btn--mono {
   color: inherit;
+  background: transparent;
   border: 0;
 }
 

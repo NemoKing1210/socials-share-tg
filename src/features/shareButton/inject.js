@@ -46,21 +46,22 @@ const MONO_CLASS = 'sst-share-btn--mono';
  * stylesheets do not cross a shadow boundary, so the root gets its own copy.
  * Custom properties still inherit from the page's `:root`, hence the fallbacks.
  *
- * The button's own background stays transparent: the visible circle is the
- * brand mark's disc, and a background behind it showed as a second ring and
- * leaked through the disc edge on hover.
+ * The brand mark bakes a blue disc into the SVG; the button paints its own
+ * circle, so that disc is dropped. Otherwise the disc keeps the base colour
+ * while the button behind it darkens on hover.
  */
 const SHADOW_BUTTON_CSS = [
   '.sst-share-btn{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;',
   'box-sizing:border-box;width:28px;height:28px;margin:0;margin-inline-start:6px;padding:0;',
-  'overflow:hidden;color:#fff;background:transparent;border:0;border-radius:50%;',
+  'overflow:hidden;color:#fff;background:var(--sst-brand,#229ED9);border:0;border-radius:50%;',
   'font:inherit;line-height:1;vertical-align:middle;cursor:pointer;appearance:none;',
-  'transition:opacity .15s ease,filter .15s ease}',
+  'transition:background-color .15s ease,filter .15s ease}',
   '.sst-share-btn svg{display:block;width:20px;height:20px}',
-  '.sst-share-btn:hover{opacity:.8}',
+  '.sst-share-btn svg circle{fill:none}',
+  '.sst-share-btn:hover{background:var(--sst-brand-strong,#1a8bc4)}',
   '.sst-share-btn:active{filter:brightness(.92)}',
   '.sst-share-btn:focus-visible{outline:2px solid var(--sst-brand,#229ED9);outline-offset:2px}',
-  '.sst-share-btn--mono{color:inherit;border:0}',
+  '.sst-share-btn--mono{color:inherit;background:transparent;border:0}',
   '.sst-share-btn--mono svg circle{fill:none}',
   '.sst-share-btn--mono svg path{fill:currentColor}',
   '.sst-share-btn--mono:hover{background:color-mix(in srgb,currentColor 12%,transparent)}',
