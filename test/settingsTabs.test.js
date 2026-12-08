@@ -21,7 +21,7 @@ import {
 } from '../src/features/settings/panel.js';
 import { renderGeneral } from '../src/features/settings/tabs/general.js';
 import { SITE_LABELS, renderSites } from '../src/features/settings/tabs/sites.js';
-import { SAMPLE_VARS, renderSharing } from '../src/features/settings/tabs/sharing.js';
+import { SAMPLE_VARS, isReorderDragging, renderSharing } from '../src/features/settings/tabs/sharing.js';
 import { renderScreenshot } from '../src/features/settings/tabs/screenshot.js';
 import { renderBackup, serializeBackup } from '../src/features/settings/tabs/backup.js';
 import { renderAbout } from '../src/features/settings/tabs/about.js';
@@ -273,15 +273,162 @@ test('Sharing tab edits target, template preview, trim and action switches', () 
     assert.equal(draft.share.textTrim, SHARE_TEXT_TRIM_MAX);
 
     for (const key of Object.keys(draft.share.actions)) {
-      const toggle = switchFor(container, t(`share.action.${key}`));
+      const row = container.querySelector(`.sst-reorder__row[data-action-id="${key}"]`);
+      assert.ok(row, `a row for ${key}`);
+      const toggle = row.querySelector('.sst-switch');
       assert.equal(toggle.getAttribute('aria-checked'), 'true', key);
     }
-    const linkOnly = switchFor(container, t('share.action.linkOnly'));
+    const linkOnly = container.querySelector('.sst-reorder__row[data-action-id="linkOnly"] .sst-switch');
     linkOnly.click();
     assert.equal(draft.share.actions.linkOnly, false);
 
     assert.equal(getSettings().share.textTrim, 1000);
     assert.equal(getSettings().share.actions.linkOnly, true);
+  } finally {
+    teardown();
+  }
+});
+
+test('Menu actions card lists items in draft order and toggles visibility', () => {
+  setup({ share: { actionOrder: ['about', 'linkText', 'settings'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+
+    const rows = Array.from(container.querySelectorAll('.sst-reorder__row'));
+    assert.deepEqual(rows.map((row) => row.dataset.actionId), [
+      'about', 'linkText', 'settings',
+      'linkOnly', 'screenshot', 'image', 'copyLink', 'copyText',
+    ]);
+
+    // Settings and About are ordinary rows with a switch.
+    const aboutSwitch = rows[0].querySelector('.sst-switch');
+    assert.equal(aboutSwitch.getAttribute('aria-checked'), 'true');
+    aboutSwitch.click();
+    assert.equal(draft.share.actions.about, false);
+  } finally {
+    teardown();
+  }
+});
+
+test('arrows move a row in the draft and in the DOM', () => {
+  setup();
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const rows = () => Array.from(container.querySelectorAll('.sst-reorder__row'))
+      .map((row) => row.dataset.actionId);
+
+    const secondRow = container.querySelectorAll('.sst-reorder__row')[1];
+    const up = secondRow.querySelector('.sst-reorder__move-up');
+    const down = secondRow.querySelector('.sst-reorder__move-down');
+    up.click();
+    assert.deepEqual(draft.share.actionOrder.slice(0, 2), ['linkOnly', 'linkText']);
+    assert.deepEqual(rows().slice(0, 2), ['linkOnly', 'linkText']);
+    down.click();
+    assert.deepEqual(draft.share.actionOrder.slice(0, 2), ['linkText', 'linkOnly']);
+  } finally {
+    teardown();
+  }
+});
+
+test('first and last rows disable their outward arrow', () => {
+  setup();
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const first = rows[0];
+    const last = rows[rows.length - 1];
+    assert.equal(first.querySelector('.sst-reorder__move-up').disabled, true);
+    assert.equal(last.querySelector('.sst-reorder__move-down').disabled, true);
+    assert.equal(first.querySelector('.sst-reorder__move-down').disabled, false);
+  } finally {
+    teardown();
+  }
+});
+
+test('a pointer drag on the handle reorders the draft', () => {
+  setup();
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    document.body.appendChild(container);
+    renderSharing(container, draft);
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const first = rows[0];
+    const third = rows[2];
+    // jsdom has no layout: give the rows rects so the hit test can work.
+    function fakeRect(top, height) {
+      return () => ({
+        top, bottom: top + height, height, left: 0, right: 300, width: 300,
+      });
+    }
+    first.getBoundingClientRect = fakeRect(0, 40);
+    rows[1].getBoundingClientRect = fakeRect(40, 40);
+    third.getBoundingClientRect = fakeRect(80, 40);
+
+    const handle = first.querySelector('.sst-reorder__handle');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+      bubbles: true, clientX: 10, clientY: 90,
+    }));
+    document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+
+    assert.deepEqual(draft.share.actionOrder.slice(0, 3), ['linkOnly', 'screenshot', 'linkText']);
+  } finally {
+    teardown();
+  }
+});
+
+test('Escape cancels a drag and keeps the panel open', () => {
+  setup();
+  try {
+    // Use the canonical registration so the module-level page map is not
+    // reordered by a one-off page definition.
+    initSettingsFeature();
+    openSettingsPanel('sharing');
+    const card = document.querySelector('.sst-reorder');
+    assert.ok(card);
+    const handle = card.querySelector('.sst-reorder__handle');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    assert.equal(isReorderDragging(), true);
+    document.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    }));
+    assert.equal(isReorderDragging(), false);
+    assert.equal(isSettingsPanelOpen(), true);
+  } finally {
+    teardown();
+  }
+});
+
+test('a drag whose card was removed cleans itself up without throwing', () => {
+  setup();
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const handle = container.querySelector('.sst-reorder__handle');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    assert.equal(isReorderDragging(), true);
+    container.remove();
+    assert.doesNotThrow(() => {
+      document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+        bubbles: true, clientX: 10, clientY: 90,
+      }));
+    });
+    assert.equal(isReorderDragging(), false);
+    assert.deepEqual(draft.share.actionOrder.slice(0, 2), ['linkText', 'linkOnly']);
   } finally {
     teardown();
   }

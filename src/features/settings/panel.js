@@ -20,6 +20,7 @@ import { el, toArray } from '../../utils/dom.js';
 import { pageThemeClass } from '../../utils/theme.js';
 import { confirmDialog } from './confirm.js';
 import { createButton, shieldFieldControl } from './controls.js';
+import { isReorderDragging } from './reorderState.js';
 import { DOCK_DEFAULT, DOCK_MAX, DOCK_MIN, DOCK_STEP, DOCK_STEP_LARGE, clampChosenWidth, clampDockWidth, dockOffset, isFullDock } from './dock.js';
 
 const log = createLogger('settings-panel');
@@ -681,6 +682,9 @@ function hideEmpty(current) {
  */
 function handleKeyDown(current, event) {
   if (state !== current) return;
+  // A menu-item drag owns Escape while it runs: cancel the drag, keep the
+  // dock and its draft.
+  if (event.key === 'Escape' && isReorderDragging()) return;
   try {
     if (document.querySelector('.sst-confirm')) return;
   } catch {

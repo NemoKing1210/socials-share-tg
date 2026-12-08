@@ -149,6 +149,20 @@ export const ACTION_ICONS = {
     ['path', { d: 'M2.25 8h11.5' }],
     ['path', { d: 'M8 2.25c1.6 1.55 2.5 3.55 2.5 5.75S9.6 12.45 8 13.75C6.4 12.45 5.5 10.45 5.5 8S6.4 3.8 8 2.25Z' }],
   ]),
+  // Six dots, the conventional "drag to reorder" affordance.
+  grip: () => {
+    const node = svgEl('svg', {
+      viewBox: '0 0 16 16',
+      fill: 'currentColor',
+      'aria-hidden': 'true',
+    });
+    for (const cy of ['4', '8', '12']) {
+      for (const cx of ['5.5', '10.5']) {
+        node.appendChild(svgEl('circle', { cx, cy, r: '1.1' }));
+      }
+    }
+    return node;
+  },
 };
 
 /** Type glyphs the toast falls back to when no `icon` is given. */
