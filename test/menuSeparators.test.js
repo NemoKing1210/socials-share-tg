@@ -296,3 +296,127 @@ test('a still pointer does not lift or animate anything', () => {
     teardown();
   }
 });
+
+/**
+ * jsdom has no layout and `getBoundingClientRect` ignores CSS transforms, so a
+ * plain stub cannot reproduce the bug where the dragged row found *itself*
+ * under the pointer. These tests model the transform explicitly: each row's
+ * painted top is its laid-out slot plus the lift it currently carries, which
+ * is exactly what a real engine reports.
+ */
+function modelLayout(card, slotHeight) {
+  // Slots are read from the card's *current* children: after a swap the rows
+  // really have moved, and a stale list would report old positions.
+  const slotOf = (row) => Array.prototype.indexOf.call(
+    card.querySelectorAll('.sst-reorder__row'),
+    row,
+  );
+  const paintedTop = (row) => {
+    const lift = row.classList.contains('sst-reorder__row--lifted')
+      ? Number.parseFloat(row.style.getPropertyValue('--sst-lift-y')) || 0
+      : 0;
+    return slotOf(row) * slotHeight + lift;
+  };
+  for (const row of card.querySelectorAll('.sst-reorder__row')) {
+    row.getBoundingClientRect = () => {
+      const top = paintedTop(row);
+      return { top, bottom: top + slotHeight, height: slotHeight, left: 0, right: 300, width: 300 };
+    };
+  }
+}
+
+function dragTo(row, points) {
+  row.querySelector('.sst-reorder__handle').dispatchEvent(
+    new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: points[0],
+    }),
+  );
+  for (const y of points.slice(1)) {
+    env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+      bubbles: true, clientX: 10, clientY: y,
+    }));
+  }
+  env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+}
+
+test('a drag downwards moves the row, not just upwards', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot', 'image'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const first = rows[0];
+    modelLayout(container, 56);
+
+    // Grab the first row near its top and move in small steps, the way a real
+    // pointer does. A single big jump hides the bug: the hit test has to stop
+    // finding the dragged row itself under the pointer at every step.
+    dragTo(first, [20, 40, 60, 80, 100, 120, 140, 160, 180, 200]);
+
+    assert.deepEqual(draft.share.actionOrder.slice(0, 4), [
+      'linkOnly', 'screenshot', 'image', 'linkText',
+    ]);
+    assert.equal(
+      Array.prototype.indexOf.call(
+        container.querySelectorAll('.sst-reorder__row'),
+        first,
+      ),
+      3,
+      'the dragged row ends up last',
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('dragging down and back up returns the row to its slot', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot', 'image'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    modelLayout(container, 56);
+
+    // Down past two rows, then all the way back above the first slot.
+    dragTo(rows[0], [20, 140, 200, 140, 24]);
+
+    assert.equal(draft.share.actionOrder[0], 'linkText', 'back at the top');
+    assert.deepEqual(draft.share.actionOrder.slice(0, 4), [
+      'linkText', 'linkOnly', 'screenshot', 'image',
+    ]);
+  } finally {
+    teardown();
+  }
+});
+
+test('the dragged row stays under the pointer while slots swap beneath it', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const first = rows[0];
+    modelLayout(container, 56);
+
+    const handle = first.querySelector('.sst-reorder__handle');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    for (const y of [80, 140]) {
+      env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+        bubbles: true, clientX: 10, clientY: y,
+      }));
+      // Painted top must track the pointer's grabbed point (20px into the row).
+      const painted = first.getBoundingClientRect().top;
+      assert.ok(
+        Math.abs(painted - (y - 20)) < 1,
+        `row follows the pointer at y=${y}: painted ${painted}`,
+      );
+    }
+    env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+  } finally {
+    teardown();
+  }
+});

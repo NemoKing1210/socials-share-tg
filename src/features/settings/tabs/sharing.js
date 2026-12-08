@@ -163,14 +163,30 @@ function scrollableAncestor(node) {
 function measureRows(card) {
   const tops = new Map();
   for (const row of rowNodes(card)) {
-    try {
-      const rect = row.getBoundingClientRect();
-      tops.set(row, Number.isFinite(rect.top) ? rect.top : 0);
-    } catch {
-      /* a row without layout is simply not animated */
-    }
+    tops.set(row, layoutTop(row));
   }
   return tops;
+}
+
+/**
+ * A row's transform-free top, or `null` when the engine has no layout.
+ *
+ * `offsetTop` is used deliberately: it ignores transforms, so the lifted row
+ * and any row mid-slide still report the slot they really occupy. Measuring
+ * `getBoundingClientRect()` here made both the hit test and the FLIP maths
+ * read the dragged row's painted position.
+ *
+ * @param {HTMLElement} row
+ * @returns {number|null}
+ */
+function layoutTop(row) {
+  try {
+    const value = row.offsetTop;
+    if (Number.isFinite(value)) return value;
+  } catch {
+    /* fall through */
+  }
+  return null;
 }
 
 /** Cancel a running slide on a row, so the next one starts from the truth. */
@@ -198,12 +214,8 @@ function slideRows(before, skip) {
   if (!before || motionReduced()) return;
   for (const [row, oldTop] of before) {
     if (row === skip || !row.isConnected) continue;
-    let current = 0;
-    try {
-      current = row.getBoundingClientRect().top;
-    } catch {
-      continue;
-    }
+    const current = layoutTop(row);
+    if (current === null || oldTop === null) continue;
     const dy = oldTop - current;
     if (!Number.isFinite(dy) || Math.abs(dy) < 1) continue;
     stopMoveAnimation(row);
@@ -357,25 +369,36 @@ function settleRow(current) {
 }
 
 /**
- * Start the lift: remember where inside the row the pointer grabbed it, so the
- * row does not snap under the cursor, and mark it as the floating row.
+ * Start the lift: mark the row as the floating one. The grab offset was
+ * measured at pointerdown, so the row follows the pointer from the very first
+ * move instead of lagging one event behind.
  *
  * @param {object} current
- * @param {number} clientY
  */
-function liftRow(current, clientY) {
-  if (typeof clientY !== 'number' || !Number.isFinite(clientY)) return;
-  try {
-    const rect = current.row.getBoundingClientRect();
-    current.pointerOffset = clientY - (Number.isFinite(rect.top) ? rect.top : clientY);
-  } catch {
-    current.pointerOffset = 0;
-  }
-  current.delta = 0;
+function liftRow(current) {
   try {
     current.row.classList.add('sst-reorder__row--lifted');
   } catch {
     /* styling is best-effort */
+  }
+}
+
+/**
+ * Measure where inside the row the pointer grabbed it. Called at pointerdown,
+ * while the row is still in its slot, so the row never jumps under the cursor.
+ *
+ * @param {HTMLElement} row
+ * @param {number} clientY
+ * @returns {number} pointer offset from the row's top, in CSS pixels
+ */
+function grabOffset(row, clientY) {
+  if (!Number.isFinite(clientY)) return 0;
+  try {
+    const rect = row.getBoundingClientRect();
+    const top = Number.isFinite(rect.top) ? rect.top : clientY;
+    return clientY - top;
+  } catch {
+    return 0;
   }
 }
 
@@ -437,18 +460,29 @@ function autoScroll(current, clientY) {
 }
 
 /**
- * Find the row a pointer is over. Rects may be zero or missing (jsdom, a
- * detached card), in which case the nearest row wins; nothing throws.
+ * Find the row the pointer is over, ignoring the row being dragged.
+ *
+ * The dragged row is excluded on purpose. It carries a transform, so its
+ * painted box sits under the cursor and would always win the hit test, which
+ * is what made a downward drag do nothing. Ignoring it means the answer is
+ * always "which other row am I over", symmetric in both directions and free
+ * of any offset maths. When the pointer is past every row the nearest one
+ * wins; when it is over the dragged row's own slot the nearest *other* row
+ * wins, which is where the row is about to land anyway.
+ *
+ * Rects may be zero or missing (jsdom, a detached card); nothing throws.
  *
  * @param {HTMLElement} card
  * @param {number} clientY
+ * @param {HTMLElement|null} excluded the row following the pointer
  * @returns {number} row index, or -1
  */
-function rowIndexAt(card, clientY) {
+function rowIndexAt(card, clientY, excluded = null) {
   const rows = rowNodes(card);
   let nearest = -1;
   let nearestDistance = Infinity;
   for (let index = 0; index < rows.length; index += 1) {
+    if (rows[index] === excluded) continue;
     let rect = null;
     try {
       rect = rows[index].getBoundingClientRect();
@@ -494,6 +528,10 @@ function startDrag(event, { draft, card, row, handle, id }) {
     onKey: null,
   };
 
+  // Measured now, while the row is still in its slot: the grab point must not
+  // depend on where the first pointermove lands.
+  current.pointerOffset = grabOffset(row, event && Number(event.clientY));
+
   current.onMove = (moveEvent) => {
     if (drag !== current) return;
     // The dock may have closed (Save, Cancel, navigation): clean up rather
@@ -511,16 +549,21 @@ function startDrag(event, { draft, card, row, handle, id }) {
     if (!Number.isFinite(clientY)) return;
 
     if (!current.row.classList.contains('sst-reorder__row--lifted')) {
-      liftRow(current, clientY);
+      liftRow(current);
     }
     followPointer(current, clientY);
     autoScroll(current, clientY);
 
-    const target = rowIndexAt(current.card, clientY);
+    // Ask which other row the pointer is over, never the dragged one.
+    const target = rowIndexAt(current.card, clientY, current.row);
     const rows = rowNodes(current.card);
     const from = rows.indexOf(current.row);
     if (target >= 0 && from >= 0 && target !== from) {
       moveRow(current.draft, current.card, from, target, current.row);
+      // The row's layout slot just changed while its transform did not; the
+      // lift is recomputed so it stays under the pointer instead of jumping by
+      // the height of one slot.
+      followPointer(current, clientY);
     }
   };
 

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-08
+
+### Fixed
+
+- **A menu item can be dragged down again.** The hit test compared the pointer with every row, including the row being dragged; because that row is lifted under the cursor it always matched itself and the move was skipped, so dragging only worked upwards. The dragged row is now excluded from the hit test and the grab offset is measured at pointerdown, so the row follows the pointer from the first movement instead of lagging one event behind. Slot measurements also use `offsetTop`, so the lift and the reorder animation no longer read each other's transforms.
+
 ## [0.4.0] — 2026-12-08
 
 ### Changed
@@ -105,6 +111,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.4.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.1
 [0.4.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.0
 [0.3.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.3.0
 [0.2.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.2
