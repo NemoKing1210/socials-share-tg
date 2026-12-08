@@ -12,7 +12,7 @@
  * clipboard rejection) becomes an error toast, matching the rest of the
  * feature layer.
  */
-import { DEFAULT_SETTINGS } from '../../core/constants.js';
+import { DEFAULT_SETTINGS, SHARE_ACTION_IDS } from '../../core/constants.js';
 import { getShareSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { ACTION_ICONS } from '../../ui/icons.js';
@@ -236,12 +236,67 @@ export async function copyText(ctx = {}) {
   }
 }
 
+/** Items that belong to the menu's system block, separated from actions. */
+const SYSTEM_MENU_IDS = Object.freeze(['settings', 'about']);
+
+/**
+ * Build one menu item by id, or `null` when the item cannot apply to this
+ * post (no text, no media) or its handler is not registered yet.
+ *
+ * @param {string} id
+ * @param {{ adapter: unknown, post: unknown }} ctx
+ * @param {unknown} adapter
+ * @param {unknown} post
+ * @returns {object|null}
+ */
+function menuItemFor(id, ctx, adapter, post) {
+  switch (id) {
+    case 'linkText':
+      return menuItem('linkText', ACTION_ICONS.link, () => shareLinkText(ctx));
+    case 'linkOnly':
+      return menuItem('linkOnly', ACTION_ICONS.link, () => shareLinkOnly(ctx));
+    case 'screenshot': {
+      const handler = registeredActions.screenshot;
+      if (typeof handler !== 'function') return null;
+      return menuItem(
+        'screenshot',
+        ACTION_ICONS.screenshot,
+        () => handler(ctx),
+        t('menu.screenshotHint'),
+      );
+    }
+    case 'image': {
+      const handler = registeredActions.image;
+      if (typeof handler !== 'function' || !hasMedia(adapter, post)) return null;
+      return menuItem(
+        'image',
+        ACTION_ICONS.image,
+        () => handler(ctx),
+        t('menu.imageHint'),
+      );
+    }
+    case 'copyLink':
+      return menuItem('copyLink', ACTION_ICONS.copy, () => copyLink(ctx));
+    case 'copyText':
+      if (!hasText(adapter, post)) return null;
+      return menuItem('copyText', ACTION_ICONS.text, () => copyText(ctx));
+    case 'settings':
+      return menuItem('settings', ACTION_ICONS.settings, () => panelOpener('share'));
+    case 'about':
+      return menuItem('about', ACTION_ICONS.info, () => panelOpener('about'));
+    default:
+      return null;
+  }
+}
+
 /**
  * Build the share-menu items for one post.
  *
- * Order per spec §8.2: link + text, link only, screenshot, image, copy link,
- * copy text, separator, settings, about. Screenshot and image appear only once
- * Task 16 registers their handlers.
+ * The order comes from `share.actionOrder`; items disabled in
+ * `share.actions`, unavailable for this post, or without a registered
+ * handler are skipped. A separator precedes a system item (Settings,
+ * About) that follows an action, never leads the menu and never repeats.
+ * When nothing is visible the result is empty and the caller explains why.
  *
  * @param {{ adapter?: unknown, post?: unknown }} [ctx]
  * @returns {Array<object|null>}
@@ -252,47 +307,24 @@ export function buildMenuItems(ctx = {}) {
   const actions = share.actions && typeof share.actions === 'object'
     ? share.actions
     : {};
+  const order = Array.isArray(share.actionOrder) ? share.actionOrder : SHARE_ACTION_IDS;
   const itemCtx = { adapter, post };
   const items = [];
+  let lastWasSystem = true;
 
-  if (actions.linkText !== false) {
-    items.push(menuItem('linkText', ACTION_ICONS.link, () => shareLinkText(itemCtx)));
-  }
-  if (actions.linkOnly !== false) {
-    items.push(menuItem('linkOnly', ACTION_ICONS.link, () => shareLinkOnly(itemCtx)));
-  }
-  if (actions.screenshot !== false && typeof registeredActions.screenshot === 'function') {
-    const handler = registeredActions.screenshot;
-    items.push(menuItem(
-      'screenshot',
-      ACTION_ICONS.screenshot,
-      () => handler(itemCtx),
-      t('menu.screenshotHint'),
-    ));
-  }
-  if (
-    actions.image !== false
-    && typeof registeredActions.image === 'function'
-    && hasMedia(adapter, post)
-  ) {
-    const handler = registeredActions.image;
-    items.push(menuItem(
-      'image',
-      ACTION_ICONS.image,
-      () => handler(itemCtx),
-      t('menu.imageHint'),
-    ));
-  }
-  if (actions.copyLink !== false) {
-    items.push(menuItem('copyLink', ACTION_ICONS.copy, () => copyLink(itemCtx)));
-  }
-  if (actions.copyText !== false && hasText(adapter, post)) {
-    items.push(menuItem('copyText', ACTION_ICONS.text, () => copyText(itemCtx)));
+  for (const id of order) {
+    if (actions[id] === false) continue;
+    const item = menuItemFor(id, itemCtx, adapter, post);
+    if (!item) continue;
+    if (SYSTEM_MENU_IDS.includes(id)) {
+      if (!lastWasSystem && items.length > 0) items.push(null);
+      lastWasSystem = true;
+    } else {
+      lastWasSystem = false;
+    }
+    items.push(item);
   }
 
-  if (items.length > 0) items.push(null);
-  items.push(menuItem('settings', ACTION_ICONS.settings, () => panelOpener('share')));
-  items.push(menuItem('about', ACTION_ICONS.info, () => panelOpener('about')));
   return items;
 }
 

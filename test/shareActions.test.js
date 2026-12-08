@@ -243,3 +243,100 @@ test('copyLink never throws and reports a failure when the adapter URL is unusab
     env.cleanup();
   }
 });
+
+/**
+ * Stub settings for the order tests. The visibility map carries every id, as
+ * `normalizeSettings` would produce; only `actionOrder` varies.
+ */
+function stubOrder(order) {
+  // Make screenshot/image availability independent of test order: both
+  // handlers are registered, so only content gating can remove them.
+  registerScreenshotActions({ screenshot: () => {}, image: () => {} });
+  globalThis.localStorage = {
+    getItem: (key) => (key === 'sst_settings_v1'
+      ? JSON.stringify({
+        share: {
+          actions: {
+            linkText: true, linkOnly: true, screenshot: true, image: true,
+            copyLink: true, copyText: true, settings: true, about: true,
+          },
+          actionOrder: order,
+        },
+      })
+      : null),
+    setItem() {},
+    removeItem() {},
+  };
+}
+
+test('custom order is honoured for actions and system items', () => {
+  stubOrder(['about', 'copyText', 'linkText', 'settings']);
+  try {
+    const list = ids(buildMenuItems({ adapter: makeAdapter(), post: POST }));
+    // Missing ids are appended in their default order by normalization. About
+    // leads without a separator; Settings gets the only separator once
+    // actions precede it.
+    assert.deepEqual(list, [
+      'about', 'copyText', 'linkText',
+      null, 'settings',
+      'linkOnly', 'screenshot', 'image', 'copyLink',
+    ]);
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('settings first means no leading separator', () => {
+  stubOrder(['settings', 'about', 'linkText']);
+  try {
+    const list = ids(buildMenuItems({ adapter: makeAdapter(), post: POST }));
+    assert.deepEqual(list, [
+      'settings', 'about', 'linkText',
+      'linkOnly', 'screenshot', 'image', 'copyLink', 'copyText',
+    ]);
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('hidden system items are omitted', () => {
+  stubSettings({ actions: { settings: false, about: false } });
+  try {
+    const list = ids(buildMenuItems({ adapter: makeAdapter(), post: POST }));
+    assert.ok(!list.includes('settings'));
+    assert.ok(!list.includes('about'));
+    assert.equal(list[list.length - 1], 'copyText');
+    assert.ok(!list.includes(null), 'no trailing separator');
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a fully hidden menu returns an empty list', () => {
+  stubSettings({
+    actions: {
+      linkText: false, linkOnly: false, screenshot: false, image: false,
+      copyLink: false, copyText: false, settings: false, about: false,
+    },
+  });
+  try {
+    assert.deepEqual(buildMenuItems({ adapter: makeAdapter(), post: POST }), []);
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('content gating still applies regardless of order', () => {
+  stubOrder(['copyLink', 'linkText']);
+  try {
+    const adapter = makeAdapter({ getText: () => '   ', getMedia: () => [] });
+    // copyText (whitespace text) and image (no media) are skipped wherever
+    // they sit; the rest keep their configured positions.
+    assert.deepEqual(ids(buildMenuItems({ adapter, post: POST })), [
+      'copyLink', 'linkText', 'linkOnly', 'screenshot',
+      null, 'settings', 'about',
+    ]);
+  } finally {
+    restoreSettings();
+  }
+});
