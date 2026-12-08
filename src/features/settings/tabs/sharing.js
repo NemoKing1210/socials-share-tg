@@ -15,7 +15,11 @@
  * place, so focus survives. A drag sets the shared flag in `reorderState.js`
  * so the panel's Escape handler cancels the drag instead of closing the dock.
  */
-import { SHARE_TEXT_TRIM_MAX } from '../../../core/constants.js';
+import {
+  SHARE_ACTION_ORDER_MAX,
+  SHARE_SEPARATOR_ID,
+  SHARE_TEXT_TRIM_MAX,
+} from '../../../core/constants.js';
 import { t } from '../../../i18n/index.js';
 import { applyTemplate } from '../../../utils/text.js';
 import { el } from '../../../utils/dom.js';
@@ -321,17 +325,21 @@ function startDrag(event, { draft, card, row, handle, id }) {
 }
 
 /**
- * Build one reorderable row.
+ * Build one menu row. A `separator` row carries no icon and no visibility
+ * switch: it can only be moved or removed, which is all a divider needs.
  *
  * @param {object} options
  * @param {object} options.draft
  * @param {HTMLElement} options.card
- * @param {string} options.id
+ * @param {string} options.id an action id or `SHARE_SEPARATOR_ID`
  * @returns {HTMLElement}
  */
 function createItemRow({ draft, card, id }) {
-  const label = itemLabel(id);
-  const row = el('div', 'sst-reorder__row');
+  const isSeparator = id === SHARE_SEPARATOR_ID;
+  const label = isSeparator ? t('share.separatorLabel') : itemLabel(id);
+  const row = el('div', isSeparator
+    ? 'sst-reorder__row sst-reorder__row--separator'
+    : 'sst-reorder__row');
   row.setAttribute('role', 'listitem');
   row.dataset.actionId = id;
 
@@ -343,29 +351,38 @@ function createItemRow({ draft, card, id }) {
   else handle.textContent = '⋮⋮';
   row.appendChild(handle);
 
-  const iconBox = el('span', 'sst-reorder__icon');
-  iconBox.setAttribute('aria-hidden', 'true');
-  const icon = itemIcon(id);
-  if (icon) iconBox.appendChild(icon);
-  row.appendChild(iconBox);
+  if (isSeparator) {
+    // A real divider line in place of an icon, so the row looks like what it
+    // inserts into the menu.
+    const line = el('span', 'sst-reorder__separator');
+    line.setAttribute('aria-hidden', 'true');
+    row.appendChild(line);
+    row.appendChild(el('span', 'sst-reorder__label', label));
+  } else {
+    const iconBox = el('span', 'sst-reorder__icon');
+    iconBox.setAttribute('aria-hidden', 'true');
+    const icon = itemIcon(id);
+    if (icon) iconBox.appendChild(icon);
+    row.appendChild(iconBox);
 
-  row.appendChild(el('span', 'sst-reorder__label', label));
+    row.appendChild(el('span', 'sst-reorder__label', label));
 
-  const switchButton = el('button', 'sst-switch');
-  switchButton.type = 'button';
-  switchButton.setAttribute('role', 'switch');
-  // The row is not a labelable control, so the switch carries its own name.
-  switchButton.setAttribute('aria-label', label);
-  const checked = draft.share.actions[id] !== false;
-  switchButton.setAttribute('aria-checked', String(checked));
-  refreshRowVisibility(row, checked);
-  switchButton.addEventListener('click', () => {
-    const next = switchButton.getAttribute('aria-checked') !== 'true';
-    switchButton.setAttribute('aria-checked', String(next));
-    draft.share.actions[id] = next;
-    refreshRowVisibility(row, next);
-  });
-  row.appendChild(switchButton);
+    const switchButton = el('button', 'sst-switch');
+    switchButton.type = 'button';
+    switchButton.setAttribute('role', 'switch');
+    // The row is not a labelable control, so the switch carries its own name.
+    switchButton.setAttribute('aria-label', label);
+    const checked = draft.share.actions[id] !== false;
+    switchButton.setAttribute('aria-checked', String(checked));
+    refreshRowVisibility(row, checked);
+    switchButton.addEventListener('click', () => {
+      const next = switchButton.getAttribute('aria-checked') !== 'true';
+      switchButton.setAttribute('aria-checked', String(next));
+      draft.share.actions[id] = next;
+      refreshRowVisibility(row, next);
+    });
+    row.appendChild(switchButton);
+  }
 
   const up = el('button', 'sst-reorder__move-up');
   up.type = 'button';
@@ -389,6 +406,24 @@ function createItemRow({ draft, card, id }) {
   });
   row.appendChild(down);
 
+  if (isSeparator) {
+    const remove = el('button', 'sst-reorder__remove');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', t('share.removeSeparator'));
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      const rows = rowNodes(card);
+      const index = rows.indexOf(row);
+      if (index >= 0) {
+        rows.splice(index, 1);
+        draft.share.actionOrder.splice(index, 1);
+      }
+      row.remove();
+      refreshRowStates(card);
+    });
+    row.appendChild(remove);
+  }
+
   handle.addEventListener('pointerdown', (event) => {
     startDrag(event, { draft, card, row, handle, id });
   });
@@ -397,7 +432,8 @@ function createItemRow({ draft, card, id }) {
 }
 
 /**
- * Build the reorderable card for every menu item.
+ * Build the reorderable card for every menu entry: actions, separators, and
+ * the trailing "Add separator" control.
  *
  * @param {object} draft
  * @returns {HTMLElement}
@@ -413,7 +449,48 @@ function createMenuItemsCard(draft) {
     card.appendChild(createItemRow({ draft, card, id }));
   }
   refreshRowStates(card);
+
+  const addRow = el('div', 'sst-reorder__add');
+  addRow.appendChild(el('span', 'sst-reorder__add-spacer'));
+  const addButton = el('button', 'sst-btn sst-btn--ghost sst-reorder__add-btn');
+  addButton.type = 'button';
+  addButton.textContent = t('share.addSeparator');
+  addButton.addEventListener('click', () => addSeparator({ draft, card }));
+  addRow.appendChild(addButton);
+  card.appendChild(addRow);
+
   return card;
+}
+
+/**
+ * Insert a divider just above the last action, so a new separator is visible
+ * in the menu straight away instead of trailing it (the menu drops a leading
+ * or trailing divider). An empty card appends it.
+ *
+ * @param {{ draft: object, card: HTMLElement }} source
+ */
+function addSeparator({ draft, card }) {
+  const order = draft.share.actionOrder;
+  if (!Array.isArray(order)) return;
+  if (order.length >= SHARE_ACTION_ORDER_MAX) return;
+
+  const rows = rowNodes(card);
+  let anchorIndex = rows.length;
+  while (anchorIndex > 0 && rows[anchorIndex - 1].dataset.actionId === SHARE_SEPARATOR_ID) {
+    anchorIndex -= 1;
+  }
+  anchorIndex = Math.max(0, anchorIndex - 1);
+
+  const row = createItemRow({ draft, card, id: SHARE_SEPARATOR_ID });
+  const anchorRow = rows[anchorIndex];
+  if (anchorRow && anchorRow.dataset.actionId !== SHARE_SEPARATOR_ID) {
+    anchorRow.before(row);
+  } else {
+    card.insertBefore(row, card.firstChild);
+    anchorIndex = 0;
+  }
+  order.splice(anchorIndex, 0, SHARE_SEPARATOR_ID);
+  refreshRowStates(card);
 }
 
 /**

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-08
+
+### Added
+
+- **Separators in the share menu are yours to place.** The menu-actions card on the Sharing tab now lists every divider as its own row, with a grip, up/down arrows and a remove button, and an **Add a separator** button inserts a new one above the last item. Divider rows can be dragged and reordered like actions, and the order is stored as `separator` entries in `share.actionOrder` (they may repeat; a deleted divider stays deleted). The menu itself collapses a leading, trailing or doubled divider and skips one whose neighbours are all hidden.
+
 ## [0.2.2] — 2026-12-08
 
 ### Added
@@ -93,6 +99,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.3.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.3.0
 [0.2.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.2
 [0.2.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.1
 [0.2.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.0

@@ -16,6 +16,8 @@ import {
   PANEL_WIDTH_MIN,
   SETTINGS_KEY,
   SHARE_ACTION_IDS,
+  SHARE_ACTION_ORDER_MAX,
+  SHARE_SEPARATOR_ID,
   SHARE_TEXT_TRIM_MAX,
   SUPPORTED_LANGUAGES,
   TOAST_MAX_DURATION_MS,
@@ -189,23 +191,36 @@ function normalizeActions(raw, fallback) {
 }
 
 /**
- * Keep the fallback's items in a valid order: drop unknown ids and
- * duplicates, then append any missing id in its default position. An
- * unusable value yields the fallback order.
+ * Keep the fallback's items in a valid order: drop unknown ids and duplicate
+ * action ids, then append any missing id in its default position. The
+ * `separator` token is kept where the user put it and may repeat; the menu
+ * renderer later collapses adjacent, leading and trailing dividers.
+ *
+ * The fallback order is what a record without an order gets, so the default
+ * divider before Settings/About survives a legacy record. A record that
+ * carries an order is taken at face value: a user who deleted every divider
+ * must not have one silently re-added.
  *
  * @param {unknown} raw
  * @param {readonly string[]} fallbackOrder
  * @returns {string[]}
  */
 function normalizeActionOrder(raw, fallbackOrder) {
-  const source = Array.isArray(raw) ? raw : [];
+  if (!Array.isArray(raw)) return [...fallbackOrder];
+  const source = raw;
   const result = [];
-  for (const id of source) {
-    if (typeof id === 'string'
-      && fallbackOrder.includes(id)
-      && !result.includes(id)) result.push(id);
+  for (const entry of source) {
+    if (result.length >= SHARE_ACTION_ORDER_MAX) break;
+    if (entry === SHARE_SEPARATOR_ID) {
+      result.push(entry);
+      continue;
+    }
+    if (typeof entry === 'string'
+      && SHARE_ACTION_IDS.includes(entry)
+      && !result.includes(entry)) result.push(entry);
   }
-  for (const id of fallbackOrder) {
+  for (const id of SHARE_ACTION_IDS) {
+    if (result.length >= SHARE_ACTION_ORDER_MAX) break;
     if (!result.includes(id)) result.push(id);
   }
   return result;
@@ -224,7 +239,7 @@ function normalizeShare(raw, fallback) {
     textTrim: normalizeInteger(source.textTrim, fallback.textTrim, 0, SHARE_TEXT_TRIM_MAX),
     showHints: normalizeBoolean(source.showHints, fallback.showHints),
     actions: normalizeActions(source.actions, fallback.actions),
-    actionOrder: normalizeActionOrder(source.actionOrder, SHARE_ACTION_IDS),
+    actionOrder: normalizeActionOrder(source.actionOrder, fallback.actionOrder),
   };
 }
 

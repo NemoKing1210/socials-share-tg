@@ -111,6 +111,15 @@ export const SHARE_ACTION_IDS = Object.freeze([
   'about',
 ]);
 
+/**
+ * The token a user-placed divider occupies in `share.actionOrder`. It is not an
+ * action: it has no visibility switch and may appear more than once.
+ */
+export const SHARE_SEPARATOR_ID = 'separator';
+
+/** Upper bound for `share.actionOrder`, separators included. */
+export const SHARE_ACTION_ORDER_MAX = 64;
+
 /** Default settings, exactly as spec §11 (sites built from `SITE_IDS`). */
 export const DEFAULT_SETTINGS = deepFreeze({
   language: 'auto',
@@ -134,7 +143,17 @@ export const DEFAULT_SETTINGS = deepFreeze({
       settings: true,
       about: true,
     },
-    actionOrder: ['linkText', 'linkOnly', 'screenshot', 'image', 'copyLink', 'copyText', 'settings', 'about'],
+    actionOrder: [
+      'linkText',
+      'linkOnly',
+      'screenshot',
+      'image',
+      'copyLink',
+      'copyText',
+      SHARE_SEPARATOR_ID,
+      'settings',
+      'about',
+    ],
   },
   screenshot: {
     scale: 2,

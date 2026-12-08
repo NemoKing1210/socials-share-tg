@@ -169,6 +169,16 @@ test('sections render as rounded cards with hairline rows', () => {
   assert.match(appCss, /\.sst-section__title\s*\{[^}]*text-transform:\s*uppercase/);
 });
 
+test('separator rows render a divider line and an add control', () => {
+  assert.match(appCss, /\.sst-reorder__row--separator\s*\{[^}]*--sst-surface-sunken/,
+    'a separator row is visually distinct');
+  assert.match(appCss, /\.sst-reorder__separator\s*\{[^}]*height:\s*1px/,
+    'the row draws a real divider line');
+  assert.match(appCss, /\.sst-reorder__remove\s*\{/, 'the remove control is styled');
+  assert.match(appCss, /\.sst-reorder__add\s*\{[^}]*border-top:\s*1px solid var\(--sst-separator\)/,
+    'the add control sits under the rows');
+});
+
 test('the resizer sits on the left edge and disables the page transition while dragging', () => {
   assert.match(appCss, /\.sst-panel__resizer\s*\{[^}]*cursor:\s*col-resize/);
   assert.match(appCss, /html\.sst-dock-resizing\s+body\s*\{[^}]*transition:\s*none/);

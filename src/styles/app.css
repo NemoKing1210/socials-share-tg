@@ -1505,6 +1505,76 @@ html.sst-dock-resizing * {
   cursor: grabbing;
 }
 
+/*
+ * A separator row stands for a divider in the menu. The line takes the icon
+ * slot so the label lines up with the action labels above and below it, and
+ * the row keeps the shared height without a visibility switch.
+ */
+.sst-reorder__row--separator {
+  background: var(--sst-surface-sunken);
+}
+
+.sst-reorder__separator {
+  flex: none;
+  width: 20px;
+  height: 1px;
+  background: var(--sst-border-strong);
+}
+
+.sst-reorder__row--separator .sst-reorder__label {
+  color: var(--sst-text-muted);
+  font-style: italic;
+}
+
+.sst-reorder__remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  color: var(--sst-text-muted);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sst-reorder__remove:hover {
+  color: var(--sst-danger);
+  background: var(--sst-surface);
+}
+
+.sst-reorder__remove:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
+/* The add control sits under the rows, aligned with their label column. */
+.sst-reorder__add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 10px;
+  border-top: 1px solid var(--sst-separator);
+}
+
+.sst-reorder__add-spacer {
+  flex: none;
+  width: 24px;
+}
+
+.sst-reorder__add-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
 /* --- Settings buttons --------------------------------------------------- */
 
 .sst-btn {

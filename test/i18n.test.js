@@ -42,6 +42,12 @@ test('the settings dock keys exist in every locale', () => {
     'share.moveUp',
     'share.moveDown',
     'share.dragHandle',
+    'share.showHints',
+    'share.showHintsDesc',
+    'share.addSeparator',
+    'share.addSeparatorDesc',
+    'share.separatorLabel',
+    'share.removeSeparator',
     'menu.allHidden',
     'menu.nothingAvailable',
   ];

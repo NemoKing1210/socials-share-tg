@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
 
 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr、Medium の投稿に Telegram 共有ボタンを追加するユーザースクリプトです。ワンクリックでプレビューテキスト付きのリンクを送信したり、投稿テキストをコピーしたり、PNG スクリーンショット — または投稿の画像 — をクリップボードに入れて、任意の Telegram チャットに貼り付けられます。
 
@@ -104,7 +104,7 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 | `share.actions.settings` | `true` | メニューに「設定」を表示 |
 | `share.actions.about` | `true` | メニューに「スクリプトについて」を表示 |
 | `share.showHints` | `true` | メニュー項目の下に短い説明を表示 |
-| `share.actionOrder` | 八つの id すべて | メニュー項目の順序。不明な id は破棄され、不足分は末尾に追加されます |
+| `share.actionOrder` | 八つの id と区切り線一つ | メニュー項目の順序（区切り線を含む）。`separator` は追加・移動・削除できる区切り線です。不明な id は破棄され、不足分は末尾に追加されます |
 | `screenshot.scale` | `2` | ピクセル密度: `1` または `2`。出力幅は 2160 px に制限 |
 | `screenshot.maxHeight` | `4000` | 最大撮影高さ（ピクセル、500–8000）。より高い投稿は縮小して収める |
 | `screenshot.waitForImagesMs` | `3000` | 撮影前に投稿画像を待つ時間（ミリ秒、0–10000） |

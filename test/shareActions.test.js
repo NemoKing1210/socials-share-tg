@@ -269,6 +269,45 @@ function stubOrder(order) {
   };
 }
 
+test('a user-placed separator keeps its position and repeats', () => {
+  stubOrder(['linkText', 'separator', 'settings', 'separator', 'about']);
+  try {
+    const list = ids(buildMenuItems({ adapter: makeAdapter(), post: POST }));
+    assert.deepEqual(list.slice(0, 5), [
+      'linkText', null, 'settings', null, 'about',
+    ]);
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('leading, trailing and doubled dividers are collapsed', () => {
+  stubOrder(['separator', 'linkText', 'separator', 'separator', 'settings', 'separator']);
+  try {
+    const list = ids(buildMenuItems({ adapter: makeAdapter(), post: POST }));
+    assert.equal(list[0], 'linkText', 'no leading divider');
+    assert.equal(list[1], null, 'one divider between the entries');
+    assert.equal(list[2], 'settings');
+    assert.equal(list[3], null, 'the divider before the appended actions survives');
+    // Leading is gone, the doubled pair between linkText and Settings is one,
+    // and the "trailing" divider now separates the appended actions.
+    assert.equal(list.filter((id) => id === null).length, 2);
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a hidden item between two dividers collapses them into one', () => {
+  stubOrder(['linkText', 'separator', 'copyText', 'separator', 'settings']);
+  try {
+    const adapter = makeAdapter({ getText: () => '   ' });
+    const list = ids(buildMenuItems({ adapter, post: POST }));
+    assert.deepEqual(list.slice(0, 3), ['linkText', null, 'settings']);
+  } finally {
+    restoreSettings();
+  }
+});
+
 test('custom order is honoured for actions and system items', () => {
   stubOrder(['about', 'copyText', 'linkText', 'settings']);
   try {
@@ -276,9 +315,10 @@ test('custom order is honoured for actions and system items', () => {
     // Missing ids are appended in their default order by normalization. About
     // leads without a separator; Settings gets the only separator once
     // actions precede it.
+    // The separator is a real entry now: missing ids are appended in their
+    // default order, and no implicit divider is inserted before Settings.
     assert.deepEqual(list, [
-      'about', 'copyText', 'linkText',
-      null, 'settings',
+      'about', 'copyText', 'linkText', 'settings',
       'linkOnly', 'screenshot', 'image', 'copyLink',
     ]);
   } finally {
@@ -359,7 +399,7 @@ test('content gating still applies regardless of order', () => {
     // they sit; the rest keep their configured positions.
     assert.deepEqual(ids(buildMenuItems({ adapter, post: POST })), [
       'copyLink', 'linkText', 'linkOnly', 'screenshot',
-      null, 'settings', 'about',
+      'settings', 'about',
     ]);
   } finally {
     restoreSettings();

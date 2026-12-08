@@ -110,21 +110,27 @@ test('menu hints default to on and only a boolean turns them off', async () => {
 });
 
 test('menu order defaults to all eight items and normalizes unknown input', async () => {
-  const { SHARE_ACTION_IDS, getDefaults } = await import('../src/core/constants.js');
+  const { SHARE_SEPARATOR_ID, getDefaults, SHARE_ACTION_IDS } =
+    await import('../src/core/constants.js');
   const { normalizeImportedSettings } = await import('../src/core/settings.js');
 
   assert.deepEqual([...SHARE_ACTION_IDS], [
     'linkText', 'linkOnly', 'screenshot', 'image',
     'copyLink', 'copyText', 'settings', 'about',
   ]);
-  assert.deepEqual(getDefaults().share.actionOrder, [...SHARE_ACTION_IDS]);
+  // The default order carries the one divider the menu always had, in front of
+  // the system block.
+  assert.deepEqual(getDefaults().share.actionOrder, [
+    ...SHARE_ACTION_IDS.slice(0, 6), SHARE_SEPARATOR_ID, ...SHARE_ACTION_IDS.slice(6),
+  ]);
   assert.equal(getDefaults().share.actions.settings, true);
   assert.equal(getDefaults().share.actions.about, true);
 
-  assert.deepEqual(normalizeImportedSettings({}).share.actionOrder, [...SHARE_ACTION_IDS]);
+  assert.deepEqual(normalizeImportedSettings({}).share.actionOrder,
+    getDefaults().share.actionOrder);
   assert.deepEqual(
     normalizeImportedSettings({ share: { actionOrder: 'nope' } }).share.actionOrder,
-    [...SHARE_ACTION_IDS],
+    getDefaults().share.actionOrder,
   );
 
   // Unknown entries dropped, duplicates collapsed, missing ids appended last.
@@ -140,7 +146,7 @@ test('menu order defaults to all eight items and normalizes unknown input', asyn
   const legacy = normalizeImportedSettings({
     share: { actions: { linkText: false } },
   });
-  assert.deepEqual(legacy.share.actionOrder, [...SHARE_ACTION_IDS]);
+  assert.deepEqual(legacy.share.actionOrder, getDefaults().share.actionOrder);
   assert.equal(legacy.share.actions.linkText, false);
   assert.equal(legacy.share.actions.settings, true);
   assert.equal(legacy.share.actions.about, true);
@@ -151,4 +157,30 @@ test('menu order defaults to all eight items and normalizes unknown input', asyn
     normalizeImportedSettings(JSON.parse(JSON.stringify(saved))).share.actionOrder,
     saved.share.actionOrder,
   );
+});
+
+test('separators survive normalization, repeat, and are limited in count', async () => {
+  const { SHARE_ACTION_ORDER_MAX, SHARE_SEPARATOR_ID } =
+    await import('../src/core/constants.js');
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+
+  // A user who deleted every divider keeps it deleted: an explicit order is
+  // taken at face value and only missing actions are appended.
+  const noDividers = normalizeImportedSettings({ share: { actionOrder: ['linkText', 'settings'] } });
+  assert.deepEqual(noDividers.share.actionOrder.slice(0, 2), ['linkText', 'settings']);
+  assert.equal(noDividers.share.actionOrder.includes(SHARE_SEPARATOR_ID), false);
+
+  // Separators are kept where they were put and may repeat.
+  const placed = normalizeImportedSettings({
+    share: { actionOrder: ['separator', 'about', 'separator', 'separator', 'linkText'] },
+  }).share.actionOrder;
+  assert.deepEqual(placed.slice(0, 5), [
+    SHARE_SEPARATOR_ID, 'about', SHARE_SEPARATOR_ID, SHARE_SEPARATOR_ID, 'linkText',
+  ]);
+
+  // The list is bounded, whatever the input.
+  const huge = normalizeImportedSettings({
+    share: { actionOrder: Array.from({ length: 500 }, () => SHARE_SEPARATOR_ID) },
+  }).share.actionOrder;
+  assert.ok(huge.length <= SHARE_ACTION_ORDER_MAX);
 });

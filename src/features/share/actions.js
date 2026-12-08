@@ -12,7 +12,11 @@
  * clipboard rejection) becomes an error toast, matching the rest of the
  * feature layer.
  */
-import { DEFAULT_SETTINGS, SHARE_ACTION_IDS } from '../../core/constants.js';
+import {
+  DEFAULT_SETTINGS,
+  SHARE_ACTION_IDS,
+  SHARE_SEPARATOR_ID,
+} from '../../core/constants.js';
 import { getShareSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { ACTION_ICONS } from '../../ui/icons.js';
@@ -257,8 +261,8 @@ export async function copyText(ctx = {}) {
 const SYSTEM_MENU_IDS = Object.freeze(['settings', 'about']);
 
 /**
- * Build one menu item by id, or `null` when the item cannot apply to this
- * post (no text, no media) or its handler is not registered yet.
+ * Build one menu item by id, or `null` when it cannot apply to this post (no
+ * text, no media) or its handler is not registered yet.
  *
  * @param {string} id
  * @param {{ adapter: unknown, post: unknown }} ctx
@@ -307,13 +311,13 @@ function menuItemFor(id, ctx, adapter, post) {
 }
 
 /**
- * Build the share-menu items for one post.
+ * Build the menu's entry list.
  *
- * The order comes from `share.actionOrder`; items disabled in
- * `share.actions`, unavailable for this post, or without a registered
- * handler are skipped. A separator precedes a system item (Settings,
- * About) that follows an action, never leads the menu and never repeats.
- * When nothing is visible the result is empty and the caller explains why.
+ * The order comes from `share.actionOrder`; a `separator` entry becomes a
+ * divider, items disabled in `share.actions` and items unavailable for this
+ * post are skipped. Dividers the user placed are kept as-is — the menu
+ * renderer collapses adjacent ones and drops leading/trailing ones, so the
+ * list may contain two in a row when an item between them was skipped.
  *
  * @param {{ adapter?: unknown, post?: unknown }} [ctx]
  * @returns {Array<object|null>}
@@ -327,22 +331,41 @@ export function buildMenuItems(ctx = {}) {
   const order = Array.isArray(share.actionOrder) ? share.actionOrder : SHARE_ACTION_IDS;
   const itemCtx = { adapter, post };
   const items = [];
-  let lastWasSystem = true;
 
-  for (const id of order) {
-    if (actions[id] === false) continue;
-    const item = menuItemFor(id, itemCtx, adapter, post);
-    if (!item) continue;
-    if (SYSTEM_MENU_IDS.includes(id)) {
-      if (!lastWasSystem && items.length > 0) items.push(null);
-      lastWasSystem = true;
-    } else {
-      lastWasSystem = false;
+  for (const entry of order) {
+    if (entry === SHARE_SEPARATOR_ID) {
+      items.push(null);
+      continue;
     }
-    items.push(item);
+    if (actions[entry] === false) continue;
+    const item = menuItemFor(entry, itemCtx, adapter, post);
+    if (item) items.push(item);
   }
 
-  return applyHintSetting(items, share);
+  return applyHintSetting(collapseSeparators(items), share);
+}
+
+/**
+ * Remove dividers that would read as broken: none may lead or trail the menu,
+ * and two may never touch. This can happen when every item between two
+ * dividers is hidden or does not apply to the post.
+ *
+ * @param {Array<object|null>} items
+ * @returns {Array<object|null>}
+ */
+function collapseSeparators(items) {
+  const result = [];
+  for (const item of items) {
+    if (item === null) {
+      if (!result.length) continue;
+      if (result[result.length - 1] === null) continue;
+      result.push(null);
+      continue;
+    }
+    result.push(item);
+  }
+  while (result.length && result[result.length - 1] === null) result.pop();
+  return result;
 }
 
 /**
