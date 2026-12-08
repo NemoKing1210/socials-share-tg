@@ -205,7 +205,7 @@ test('success copies through a pending promise and only opens Telegram from the 
     assert.equal(toast.actions.length, 1);
 
     const [action] = toast.actions;
-    assert.equal(action.label, t('toast.openTelegram'));
+    assert.equal(action.label, t('toast.openTelegramAction'));
     assert.equal(action.tone, 'primary');
 
     assert.equal(h.opened.length, 0, 'nothing opens Telegram automatically');
@@ -405,7 +405,7 @@ test('copyPostImage hands a pending thenable to the clipboard inside the gesture
     );
     assert.ok(toast, 'the image-copied toast uses index 1 and the media count');
     assert.equal(toast.actions.length, 1);
-    assert.equal(toast.actions[0].label, t('toast.openTelegram'));
+    assert.equal(toast.actions[0].label, t('toast.openTelegramAction'));
 
     await toast.actions[0].onClick();
     assert.equal(h.opened.length, 1);

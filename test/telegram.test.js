@@ -101,7 +101,7 @@ test('a blocked popup yields false and a sticky toast with an Open Telegram acti
     assert.match(toast.textContent, new RegExp(t('toast.shareBlocked').slice(0, 12)));
     const action = toast.querySelector('.sst-toast__action');
     assert.ok(action, 'the toast carries an action');
-    assert.equal(action.textContent, t('toast.openTelegram'));
+    assert.equal(action.textContent, t('toast.openTelegramAction'));
     action.click();
     assert.equal(calls.length, 2, 'the action retries window.open');
     assert.deepEqual(calls[1], ['', '_blank'], 'the retry opens a blank tab too');

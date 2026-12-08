@@ -8,13 +8,22 @@
 
 /* --- Toasts ------------------------------------------------------------ */
 
+/*
+ * Notifications borrow the settings rail and the share menu: the same Telegram
+ * palette (scoped to `.sst-toasts` in tokens.css), the same 12 px card radius,
+ * 14 px type and 8 px control pills. A toast is a compact card with a tinted
+ * icon chip, a title, an optional message and up to a few inline actions; the
+ * accent colour of the type (brand, green, amber, red) drives the chip, the
+ * border on hover and the countdown line. The card is a passive status, so it
+ * never interrupts the page and the progress line pauses while it is hovered.
+ */
 .sst-toasts {
   position: fixed;
   z-index: var(--sst-z-toast);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(360px, calc(100vw - 24px));
+  gap: 10px;
+  width: min(380px, calc(100vw - 24px));
   font-family: var(--sst-font);
   pointer-events: none;
 }
@@ -45,26 +54,46 @@
 
 .sst-toast {
   --sst-toast-accent: var(--sst-brand);
+  --sst-toast-tint: color-mix(in srgb, var(--sst-toast-accent) 14%, transparent);
   position: relative;
   display: flex;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 11px;
   width: 100%;
   box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 12px;
   overflow: hidden;
   color: var(--sst-text);
   background: var(--sst-surface);
   border: 1px solid var(--sst-border);
-  border-radius: var(--sst-radius);
+  border-radius: 12px;
   box-shadow: var(--sst-shadow);
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.35;
   pointer-events: auto;
-  animation: sst-toast-in .18s ease-out;
+  animation: sst-toast-in .2s var(--sst-ease);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+/*
+ * Top-anchored stacks grow downwards, so their cards slide in from above
+ * instead of from the empty space under them.
+ */
+.sst-toasts--top-right .sst-toast,
+.sst-toasts--top-left .sst-toast {
+  animation-name: sst-toast-in-top;
 }
 
 .sst-toast--clickable {
   cursor: pointer;
+}
+
+.sst-toast--clickable:hover {
+  border-color: color-mix(in srgb, var(--sst-toast-accent) 40%, var(--sst-border));
+}
+
+.sst-toast--clickable:active {
+  background: var(--sst-surface-raised);
 }
 
 .sst-toast--info {
@@ -83,29 +112,49 @@
   --sst-toast-accent: var(--sst-danger);
 }
 
+/*
+ * The type chip is a rounded tint square, echoing the settings row icons but
+ * carrying the toast's accent. The glyph stays 18 px so four types read the
+ * same weight at a glance.
+ */
 .sst-toast__icon {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
   color: var(--sst-toast-accent);
+  background: var(--sst-toast-tint);
+  border-radius: 10px;
 }
 
 .sst-toast__icon svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
 .sst-toast__body {
   flex: 1 1 auto;
   min-width: 0;
+  padding-top: 1px;
 }
 
 .sst-toast__title {
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.005em;
+  overflow-wrap: anywhere;
 }
 
 .sst-toast__message {
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--sst-text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .sst-toast__message[hidden] {
@@ -116,18 +165,43 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
+/* Action pills mirror the settings buttons at toast scale. */
 .sst-toast__action {
-  padding: 4px 10px;
-  color: inherit;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--sst-text);
+  background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 8px;
   font: inherit;
-  font-weight: 500;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  white-space: nowrap;
   cursor: pointer;
+  appearance: none;
+  transition: background-color .12s ease, border-color .12s ease, filter .12s ease;
+}
+
+.sst-toast__action-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.sst-toast__action-icon svg {
+  display: block;
+  width: 13px;
+  height: 13px;
 }
 
 .sst-toast__action--primary {
@@ -143,36 +217,58 @@
 
 .sst-toast__action--ghost {
   color: var(--sst-text);
-  background: transparent;
-  border-color: var(--sst-border);
+  background: var(--sst-surface-raised);
+  border-color: transparent;
 }
 
 .sst-toast__action--ghost:hover {
-  background: var(--sst-surface-raised);
+  background: color-mix(in srgb, var(--sst-text) 8%, var(--sst-surface-raised));
 }
 
 .sst-toast__action--danger {
-  color: #fff;
-  background: var(--sst-danger);
-  border-color: var(--sst-danger);
+  color: var(--sst-danger);
+  background: color-mix(in srgb, var(--sst-danger) 10%, transparent);
+  border-color: transparent;
 }
 
 .sst-toast__action--danger:hover {
+  background: color-mix(in srgb, var(--sst-danger) 16%, transparent);
+}
+
+.sst-toast__action:active {
   filter: brightness(.94);
 }
 
+.sst-toast__action:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
+/* The close button is the same 26 px circle the menu's eye uses. */
 .sst-toast__close {
+  display: inline-flex;
   flex: none;
-  align-self: flex-start;
-  padding: 0 2px;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin: -4px -4px 0 0;
+  padding: 0;
   color: var(--sst-text-muted);
-  background: none;
+  background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: 50%;
   font: inherit;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+.sst-toast__close svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 .sst-toast__close:hover {
@@ -180,19 +276,26 @@
   background: var(--sst-surface-raised);
 }
 
+.sst-toast__close:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
+/* The remaining time: a tinted rail with an accent line running out. */
 .sst-toast__progress {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   height: 2px;
-  background: var(--sst-border);
+  background: color-mix(in srgb, var(--sst-toast-accent) 18%, transparent);
 }
 
 .sst-toast__progress > span {
   display: block;
   height: 100%;
   background: var(--sst-toast-accent);
+  border-radius: 0 2px 2px 0;
   transform-origin: left center;
   animation: sst-toast-progress linear forwards;
 }
@@ -204,7 +307,19 @@
 @keyframes sst-toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(.985);
+    transform: translateY(10px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sst-toast-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(.97);
   }
 
   to {
@@ -226,6 +341,12 @@
 @media (prefers-reduced-motion: reduce) {
   .sst-toast {
     animation: none;
+  }
+
+  .sst-toast,
+  .sst-toast__action,
+  .sst-toast__close {
+    transition: none;
   }
 
   .sst-toast__progress > span {

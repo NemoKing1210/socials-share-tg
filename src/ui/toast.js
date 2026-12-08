@@ -1,5 +1,6 @@
 import { TOAST_MAX_DURATION_MS, TOAST_POSITIONS } from '../core/constants.js';
 import { getToastsSettings } from '../core/settings.js';
+import { t } from '../i18n/index.js';
 import { pageTheme } from '../utils/theme.js';
 import { el, toArray } from '../utils/dom.js';
 import { TYPE_ICONS, createIcon } from './icons.js';
@@ -15,7 +16,7 @@ import { TYPE_ICONS, createIcon } from './icons.js';
  *   duration,    // ms before auto-dismiss, 0 keeps it sticky (default: settings)
  *   key,         // dedup key: a visible toast with the same key is refreshed
  *   onClick,     // whole-toast click action (optional)
- *   actions,     // [{ label, tone: 'primary' | 'ghost' | 'danger', onClick }]
+ *   actions,     // [{ label, tone: 'primary' | 'ghost' | 'danger', icon?, onClick }]
  * })
  * returns { id, dismiss, update({ title, message }) }.
  *
@@ -137,6 +138,15 @@ function normalizeType(type) {
   return TOAST_TYPES.includes(type) ? type : 'info';
 }
 
+/** Localised accessible name for the close button, with an English fallback. */
+function closeLabel() {
+  try {
+    return t('common.close') || 'Close';
+  } catch {
+    return 'Close';
+  }
+}
+
 function resolveDuration(value, fallback) {
   const raw = value ?? fallback ?? DEFAULT_DURATION;
   const number = typeof raw === 'number' ? raw : Number(raw);
@@ -160,8 +170,18 @@ function renderActions(actionRow, body, actions, onAction) {
   for (const action of actions) {
     if (!action || !action.label || typeof action.onClick !== 'function') continue;
     hasActions = true;
-    const button = el('button', ACTION_TONE_CLASSES[action.tone] ?? ACTION_TONE_CLASSES.primary, action.label);
+    const button = el('button', ACTION_TONE_CLASSES[action.tone] ?? ACTION_TONE_CLASSES.primary);
     button.type = 'button';
+    if (action.icon) {
+      const icon = createIcon(action.icon);
+      if (icon) {
+        const iconHolder = el('span', 'sst-toast__action-icon');
+        iconHolder.setAttribute('aria-hidden', 'true');
+        iconHolder.appendChild(icon);
+        button.appendChild(iconHolder);
+      }
+    }
+    button.appendChild(document.createTextNode(action.label));
     button.addEventListener('click', (event) => {
       event.stopPropagation();
       try {
@@ -232,9 +252,15 @@ function buildToast(options) {
   renderActions(actionRow, body, actions, onAction);
   node.appendChild(body);
 
-  const closeButton = el('button', 'sst-toast__close', '×');
+  const closeButton = el('button', 'sst-toast__close');
   closeButton.type = 'button';
-  closeButton.setAttribute('aria-label', 'Close');
+  closeButton.setAttribute('aria-label', closeLabel());
+  const closeIcon = createIcon('close');
+  if (closeIcon) {
+    closeButton.appendChild(closeIcon);
+  } else {
+    closeButton.textContent = '×';
+  }
   node.appendChild(closeButton);
 
   let bar = null;

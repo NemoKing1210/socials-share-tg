@@ -175,8 +175,9 @@ function shareUrl(adapter, post) {
  */
 function openTelegramAction(url) {
   return {
-    label: screenshotDeps.t('toast.openTelegram'),
+    label: screenshotDeps.t('toast.openTelegramAction'),
     tone: 'primary',
+    icon: 'send',
     onClick: () => {
       let target = 'web';
       try {
@@ -416,8 +417,16 @@ export async function copyPostScreenshot(ctx = {}) {
           type: 'error',
           title: deps.t('toast.captureFailed'),
           actions: [
-            { label: deps.t('menu.copyLink'), onClick: () => copyLink(ctx) },
-            { label: deps.t('menu.copyText'), onClick: () => copyText(ctx) },
+            {
+              label: deps.t('menu.copyLink'),
+              icon: 'link',
+              onClick: () => copyLink(ctx),
+            },
+            {
+              label: deps.t('menu.copyText'),
+              icon: 'text',
+              onClick: () => copyText(ctx),
+            },
           ],
         });
       }
@@ -472,7 +481,9 @@ export async function copyPostImage(ctx = {}) {
       try {
         deps.showToast({
           type: 'success',
-          title: deps.t('toast.imageCopied', { index: 1, total: media.length }),
+          title: media.length > 1
+            ? deps.t('toast.imageCopied', { index: 1, total: media.length })
+            : deps.t('toast.imageCopiedSingle'),
           actions: [openTelegramAction(url)],
         });
       } catch {
@@ -488,6 +499,7 @@ export async function copyPostImage(ctx = {}) {
           title: deps.t('toast.imageFailed'),
           actions: [{
             label: deps.t('menu.screenshot'),
+            icon: 'screenshot',
             onClick: () => copyPostScreenshot(ctx),
           }],
         });

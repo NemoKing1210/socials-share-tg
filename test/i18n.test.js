@@ -15,7 +15,8 @@ test('every locale has exactly the English key set', () => {
 test('interpolates {name} placeholders and falls back for unknown keys', () => {
   configureLocale('en');
   assert.equal(t('menu.share'), 'Send to Telegram');
-  assert.equal(t('toast.copied', { what: 'link' }).includes('link'), true);
+  assert.equal(t('toast.imageCopied', { index: 2, total: 3 }).includes('2'), true);
+  assert.equal(t('toast.imageCopied', { index: 2, total: 3 }).includes('3'), true);
   assert.equal(t('no.such.key'), 'no.such.key');
 });
 

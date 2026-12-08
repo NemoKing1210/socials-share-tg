@@ -77,8 +77,9 @@ function showBlocked(link, target) {
   };
   if (link) {
     options.actions = [{
-      label: t('toast.openTelegram'),
+      label: t('toast.openTelegramAction'),
       tone: 'primary',
+      icon: 'send',
       onClick: () => retryOpen(link, target),
     }];
   }

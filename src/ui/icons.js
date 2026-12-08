@@ -100,6 +100,11 @@ export const ACTION_ICONS = {
     ['path', { d: 'M13.5 2.5 8 8' }],
     ['path', { d: 'M12 9.5v3a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 2 12.5v-7A1.5 1.5 0 0 1 3.5 4h3' }],
   ]),
+  // Paper plane, the compact "send" affordance for toast actions.
+  send: () => glyph([
+    ['path', { d: 'M14 2 7.25 13.75 5.5 8.5 2.25 7Z' }],
+    ['path', { d: 'M14 2 5.5 8.5' }],
+  ]),
   screenshot: () => glyph([
     ['path', { d: 'M2.5 5.5v-2a1 1 0 0 1 1-1h2' }],
     ['path', { d: 'M10.5 2.5h2a1 1 0 0 1 1 1v2' }],
@@ -114,8 +119,7 @@ export const ACTION_ICONS = {
   ]),
   link: () => glyph([
     ['path', { d: 'M6.5 9.5 9.5 6.5' }],
-    ['path', { d: 'M7.25 4.25 8.4 3.1a2.55 2.55 0 0 1 3.6 3.6l-1.15 1.15' }],
-    ['path', { d: 'M8.75 11.75 7.6 12.9a2.55 2.55 0 0 1-3.6-3.6l1.15-1.15' }],
+    ['path', { d: 'M7.25 4.25 8.4 3.1a2.55 2.55 0 0 1 3.6 3.6l-1.15 1.15' }],    ['path', { d: 'M8.75 11.75 7.6 12.9a2.55 2.55 0 0 1-3.6-3.6l1.15-1.15' }],
   ]),
   // Open eye, the conventional "preview" affordance.
   eye: () => glyph([

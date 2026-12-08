@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.3] — 2026-12-09
+
+### Changed
+
+- **Notifications now match the settings rail and the share menu.** A toast is a compact Telegram-palette card with the same 12 px radius, 14 px type and 8 px control pills as the rest of the injected UI. Each type gets a tinted icon chip in its accent colour (blue, green, amber or red), the title and optional message sit on a shared text column, actions render as proper settings-style buttons instead of bare text, and the close control is the menu's 26 px circle with a crisp glyph and a translated accessible name. The countdown is a hairline in the type colour that pauses on hover, top-anchored stacks slide in from above, and the whole card follows the host page's light or dark theme.
+- **Toast copy is shorter in all ten languages.** Every notification title is a single short line — "Sharing blocked", "Capture failed", "Image 1/2 copied", "Image copied" for a single image — and the long "Open Telegram to finish sending" button became a compact "Open Telegram" action with a paper-plane glyph. The copy and retry buttons carry their menu glyphs too, and the action pills are smaller (28 px, 12.5 px type) with soft filled secondary and destructive tones.
+
 ## [0.9.2] — 2026-12-09
 
 ### Fixed
@@ -178,6 +185,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.9.3]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.3
 [0.9.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.2
 [0.9.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.1
 [0.9.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.0

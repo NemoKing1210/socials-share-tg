@@ -179,11 +179,11 @@ test('copyLink writes the URL and its toast action calls openShare', async () =>
     assert.ok(toast);
     assert.equal(
       toast.querySelector('.sst-toast__title').textContent,
-      t('toast.copied', { what: t('menu.copyLink') }),
+      t('toast.linkCopied'),
     );
     const action = toast.querySelector('.sst-toast__action');
     assert.ok(action, 'the toast offers Open Telegram');
-    assert.equal(action.textContent, t('toast.openTelegram'));
+    assert.equal(action.textContent, t('toast.openTelegramAction'));
 
     action.click();
     assert.deepEqual(opened, [['', '_blank']], 'the action opens a blank tab inside the gesture');
@@ -213,7 +213,7 @@ test('copyText writes the built text and offers Open Telegram when a URL exists'
     const toast = env.document.querySelector('.sst-toast');
     assert.equal(
       toast.querySelector('.sst-toast__title').textContent,
-      t('toast.copied', { what: t('menu.copyText') }),
+      t('toast.textCopied'),
     );
     assert.ok(toast.querySelector('.sst-toast__action'));
   } finally {

@@ -110,8 +110,9 @@ function menuItem(id, icon, onSelect, hint) {
  */
 function openTelegramAction(target, url) {
   return {
-    label: t('toast.openTelegram'),
+    label: t('toast.openTelegramAction'),
     tone: 'primary',
+    icon: 'send',
     onClick: () => {
       openShare({ target, url });
     },
@@ -304,7 +305,7 @@ export async function copyLink(ctx = {}) {
     await writeText(payload.url);
     showToast({
       type: 'success',
-      title: t('toast.copied', { what: t('menu.copyLink') }),
+      title: t('toast.linkCopied'),
       actions: [openTelegramAction(share.target, payload.url)],
     });
     return true;
@@ -330,7 +331,7 @@ export async function copyText(ctx = {}) {
     await writeText(payload.text);
     showToast({
       type: 'success',
-      title: t('toast.copied', { what: t('menu.copyText') }),
+      title: t('toast.textCopied'),
       actions,
     });
     return true;
