@@ -79,7 +79,7 @@ Der Screenshot wird in die Zwischenablage kopiert; Telegram wird **nicht** autom
 
 ## Einstellungen
 
-Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über das Skript** unten im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem hellen oder dunklen Thema der Seite. Die Tabs sind unter den Über das Skriptschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht. Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt Änderungen.
+Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über das Skript** im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem hellen oder dunklen Thema der Seite. Die Tabs sind unter den Überschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht, und lässt Sie jeden Eintrag des Teilen-Menüs ausblenden oder umordnen (Pfeiltasten oder Ziehen). Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt Änderungen.
 
 | Schlüssel | Standard | Hinweise |
 |-----------|----------|----------|
@@ -101,6 +101,9 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `share.actions.image` | `true` | „Bild senden“ im Menü anzeigen |
 | `share.actions.copyLink` | `true` | „Link kopieren“ im Menü anzeigen |
 | `share.actions.copyText` | `true` | „Text kopieren“ im Menü anzeigen |
+| `share.actions.settings` | `true` | „Einstellungen“ im Menü anzeigen |
+| `share.actions.about` | `true` | „Über das Skript“ im Menü anzeigen |
+| `share.actionOrder` | alle acht ids | Reihenfolge der Menüeinträge; unbekannte ids werden verworfen, fehlende angehängt |
 | `screenshot.scale` | `2` | Pixeldichte: `1` oder `2`; die Ausgabebreite ist auf 2160 px begrenzt |
 | `screenshot.maxHeight` | `4000` | Maximale Aufnahmehöhe in Pixeln (500–8000); höhere Beiträge werden verkleinert, um zu passen |
 | `screenshot.waitForImagesMs` | `3000` | Wartezeit auf Beitragsbilder vor der Aufnahme in Millisekunden (0–10000) |

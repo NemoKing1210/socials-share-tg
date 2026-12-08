@@ -79,7 +79,7 @@ The screenshot is copied to the clipboard; Telegram is **not** opened automatica
 
 ## Settings
 
-Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from **Settings** / **About the script** at the bottom of the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the site's light or dark theme. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram. The dock edits a draft; only **Save** writes changes.
+Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from the **Settings** / **About the script** items in the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the site's light or dark theme. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram and lets you hide or reorder every item of the share menu (arrow buttons or drag). The dock edits a draft; only **Save** writes changes.
 
 | Key | Default | Notes |
 |-----|---------|-------|
@@ -101,6 +101,9 @@ Settings are stored by the userscript manager under `sst_settings_v1` with a `lo
 | `share.actions.image` | `true` | Show "Send image" in the menu |
 | `share.actions.copyLink` | `true` | Show "Copy link" in the menu |
 | `share.actions.copyText` | `true` | Show "Copy text" in the menu |
+| `share.actions.settings` | `true` | Show "Settings" in the menu |
+| `share.actions.about` | `true` | Show "About the script" in the menu |
+| `share.actionOrder` | all eight ids | Order of the menu items; unknown ids are dropped and missing ones appended |
 | `screenshot.scale` | `2` | Pixel density: `1` or `2`; the output width is capped at 2160 px |
 | `screenshot.maxHeight` | `4000` | Maximum captured height in pixels (500–8000); taller posts are scaled down to fit |
 | `screenshot.waitForImagesMs` | `3000` | Wait for post images before capture in milliseconds (0–10000) |

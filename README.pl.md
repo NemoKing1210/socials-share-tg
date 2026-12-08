@@ -79,7 +79,7 @@ Zrzut jest kopiowany do schowka; Telegram **nie** otwiera się automatycznie. Na
 
 ## Ustawienia
 
-Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez **Ustawienia** / **O skrypcie** na dole menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a podąża za jasnym lub ciemnym motywem witryny. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama. Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany.
+Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez pozycje **Ustawienia** / **O skrypcie** w menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a podąża za jasnym lub ciemnym motywem witryny. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama i pozwala ukryć lub zmienić kolejność każdej pozycji menu udostępniania (strzałki lub przeciąganie). Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany.
 
 | Klucz | Domyślnie | Uwagi |
 |-------|-----------|-------|
@@ -101,6 +101,9 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `share.actions.image` | `true` | Pokazuj „Wyślij obraz” w menu |
 | `share.actions.copyLink` | `true` | Pokazuj „Kopiuj link” w menu |
 | `share.actions.copyText` | `true` | Pokazuj „Kopiuj tekst” w menu |
+| `share.actions.settings` | `true` | Pokazuj „Ustawienia” w menu |
+| `share.actions.about` | `true` | Pokazuj „O skrypcie” w menu |
+| `share.actionOrder` | wszystkie osiem id | Kolejność pozycji menu; nieznane id są odrzucane, a brakujące dopisywane na końcu |
 | `screenshot.scale` | `2` | Gęstość pikseli: `1` lub `2`; szerokość wyniku jest ograniczona do 2160 px |
 | `screenshot.maxHeight` | `4000` | Maksymalna wysokość zrzutu w pikselach (500–8000); wyższe wpisy są zmniejszane |
 | `screenshot.waitForImagesMs` | `3000` | Czas oczekiwania na obrazy wpisu przed zrzutem w milisekundach (0–10000) |

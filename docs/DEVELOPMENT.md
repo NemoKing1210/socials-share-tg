@@ -58,7 +58,6 @@ Both managers also work with `npm run dev`: vite-plugin-monkey serves a developm
 - A broken adapter must fail as "no adapter", not as a broken page. If a page logs repeated selector errors, fix the adapter instead of the lifecycle.
 
 ## Fixture and verification status
-
 A live button-presence pass was run on 2026-12-07 with the built 0.1.2 script in Chromium + ScriptCat: every adapter that the session could reach was checked for button presence, placement in the post's action area and rendered size on a signed-in feed or permalink. The `live-feed.html` fixtures for X, LinkedIn, Threads, Instagram, Bluesky and Mastodon are reduced captures of that live markup. Flow QA (link, screenshot, image, clipboard failure) and the other browsers in the QA matrix are still pending. Adapters that could not be reached are recorded as such below.
 
 When adding or changing a fixture:
@@ -89,6 +88,16 @@ These notes come from the adapter implementation tasks and the 2026-12-07 live p
 | Habr | `list.html`, `article.html` | Live-verified on the feed (`habr.com/ru/feed/`, 20/20 posts, 28 px). The article-page markers (`article.tm-article-presenter__content`, `.article-formatted-body`, `.tm-articles-list__item-footer`) still need confirmation; the low-confidence fallbacks remain unverified. |
 | Medium | `article.html` | Live-verified on an article page (`medium.com`, 1/1 button, 30 px). Homepage cards are not articles by design. The paywall hide list still needs the live pass; custom publication domains are out of 0.1.0. |
 | Generic | `generic/post.html` | Verify the largest `article` / `[role="article"]` with at least 200 collapsed characters, the image minimum rendered size (120 px), the five-post and eight-image caps and the mount fallbacks. Media thresholds and unusual page shapes remain heuristic. |
+
+## Share-menu item reordering QA
+
+With the built script on any supported site:
+
+1. Open Settings → Publishing. Every row in "Menu actions" has a drag handle, a switch and up/down arrows.
+2. Hide Settings and About, reorder a couple of rows with the arrows and one by dragging, then **Save**. The share menu shows exactly the enabled items in the chosen order, with a single separator before the first system item that follows an action.
+3. Hide every item and confirm clicking the Telegram button opens no box and shows the "all items are hidden" toast; the manager menu command still opens the dock.
+4. Keep only "Send image" enabled on a text-only post (and hide Settings/About) and confirm the "nothing to share from this post" toast instead.
+5. Start a drag, press Escape: the drag cancels and the dock stays open with the draft intact. Repeat with Save/Cancel pressed mid-drag and confirm no error appears in the console.
 
 ## Per-site QA matrix
 

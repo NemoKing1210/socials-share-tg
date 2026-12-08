@@ -79,7 +79,7 @@ La captura se copia al portapapeles; Telegram **no** se abre automáticamente. D
 
 ## Ajustes
 
-El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localStorage` como alternativa. El panel se abre desde el comando de menú del script en el gestor o desde **Ajustes** / **Acerca del script** al final del menú de compartir. Se abre a la derecha y desplaza la página, de modo que sigue siendo usable mientras comparas los ajustes con ella; arrastra su borde izquierdo para cambiar su ancho (720 px por defecto, 380–1200 px) y adopta el tema claro u oscuro del sitio. Las pestañas se agrupan bajo General, Publicación y Sistema, cada página abre con una breve descripción y la pestaña Publicación muestra una vista previa del mensaje que se enviará a Telegram. El panel edita un borrador; solo **Guardar** escribe cambios.
+El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localStorage` como alternativa. El panel se abre desde el comando de menú del script en el gestor o desde los elementos **Ajustes** / **Acerca del script** del menú de compartir. Se abre a la derecha y desplaza la página, de modo que sigue siendo usable mientras comparas los ajustes con ella; arrastra su borde izquierdo para cambiar su ancho (720 px por defecto, 380–1200 px) y adopta el tema claro u oscuro del sitio. Las pestañas se agrupan bajo General, Publicación y Sistema, cada página abre con una breve descripción y la pestaña Publicación muestra una vista previa del mensaje que se enviará a Telegram y permite ocultar o reordenar cada elemento del menú de compartir (flechas o arrastrar). El panel edita un borrador; solo **Guardar** escribe cambios.
 
 | Clave | Valor predeterminado | Notas |
 |-------|----------------------|-------|
@@ -101,6 +101,9 @@ El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localSt
 | `share.actions.image` | `true` | Mostrar «Enviar imagen» en el menú |
 | `share.actions.copyLink` | `true` | Mostrar «Copiar enlace» en el menú |
 | `share.actions.copyText` | `true` | Mostrar «Copiar texto» en el menú |
+| `share.actions.settings` | `true` | Mostrar «Ajustes» en el menú |
+| `share.actions.about` | `true` | Mostrar «Acerca del script» en el menú |
+| `share.actionOrder` | los ocho ids | Orden de los elementos del menú; los ids desconocidos se descartan y los que faltan se añaden al final |
 | `screenshot.scale` | `2` | Densidad de píxeles: `1` o `2`; el ancho de salida se limita a 2160 px |
 | `screenshot.maxHeight` | `4000` | Altura máxima capturada en píxeles (500–8000); las publicaciones más altas se reducen para ajustarse |
 | `screenshot.waitForImagesMs` | `3000` | Espera a las imágenes de la publicación antes de capturar, en milisegundos (0–10000) |

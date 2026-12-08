@@ -157,7 +157,7 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 ## Settings lifecycle
 
 1. `DEFAULT_SETTINGS` in `core/constants.js` is the single source of truth for keys, defaults and site switches. `getDefaults()` returns a deep copy.
-2. `getSettings()` reads `sst_settings_v1` through `GM_getValue`, falling back to `localStorage`, parses JSON and runs `normalizeSettings()`.
+2. `getSettings()` reads `sst_settings_v1` through `GM_getValue`, falling back to `localStorage`, parses JSON and runs `normalizeSettings()`. The share-menu item list lives in two sibling fields: `share.actions` (one boolean per item id, including `settings` and `about`) and `share.actionOrder` (the ids in display order; `normalizeActionOrder` drops unknown ids and appends missing ones).
 3. Normalisation is total: unknown values fall back to defaults; numbers are clamped to the documented ranges; action and site keys are kept to exactly the known set.
 4. `saveSettings()` normalises and writes; it never emits events. The caller emits the `settings:*` bus events after a successful save.
 5. The settings panel edits a draft (`getDraft()`), renders registered pages through `registerPage()`, and writes only on Save. Import runs through `normalizeImportedSettings()` so a malformed or older backup cannot inject unknown values. The dock width is `panel.width`, normalised to 380–1200 px; the draft keeps the user's chosen width and the renderer caps it at 65% of the viewport, so resizing the window never rewrites the setting.

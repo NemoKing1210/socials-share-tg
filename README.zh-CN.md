@@ -79,7 +79,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 
 ## 设置
 
-设置由用户脚本管理器存储在 `sst_settings_v1` 下，并以 `localStorage` 作为后备。可通过管理器中该脚本的菜单命令，或分享菜单底部的 **设置** / **关于脚本** 打开面板。面板从右侧打开并推开页面，因此在对照页面查看设置时页面仍可使用；拖动其左边缘可调整宽度（默认 720 px，380–1200 px），面板跟随站点的浅色或深色主题。标签页按“常规”“发送”“系统”标题分组，每个页面以简短说明开头，“发送”标签页会预览发送到 Telegram 的消息。面板编辑的是草稿；只有 **保存** 才会写入更改。
+设置由用户脚本管理器存储在 `sst_settings_v1` 下，并以 `localStorage` 作为后备。可通过管理器中该脚本的菜单命令，或分享菜单中的 **设置** / **关于脚本** 项打开面板。面板从右侧打开并推开页面，因此在对照页面查看设置时页面仍可使用；拖动其左边缘可调整宽度（默认 720 px，380–1200 px），面板跟随站点的浅色或深色主题。标签页按“常规”“发送”“系统”标题分组，每个页面以简短说明开头，“发送”标签页会预览发送到 Telegram 的消息，并可隐藏或重新排列分享菜单的每个项目（箭头或拖动）。面板编辑的是草稿；只有 **保存** 才会写入更改。
 
 | 键 | 默认值 | 说明 |
 |----|--------|------|
@@ -101,6 +101,9 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `share.actions.image` | `true` | 在菜单中显示“发送图片” |
 | `share.actions.copyLink` | `true` | 在菜单中显示“复制链接” |
 | `share.actions.copyText` | `true` | 在菜单中显示“复制文字” |
+| `share.actions.settings` | `true` | 在菜单中显示“设置” |
+| `share.actions.about` | `true` | 在菜单中显示“关于脚本” |
+| `share.actionOrder` | 全部八个 id | 菜单项顺序；未知 id 会被丢弃，缺失的会追加到末尾 |
 | `screenshot.scale` | `2` | 像素密度：`1` 或 `2`；输出宽度上限为 2160 px |
 | `screenshot.maxHeight` | `4000` | 最大截取高度（像素，500–8000）；更高的帖子会按比例缩小以适应 |
 | `screenshot.waitForImagesMs` | `3000` | 截图前等待帖子图片加载的时间（毫秒，0–10000） |

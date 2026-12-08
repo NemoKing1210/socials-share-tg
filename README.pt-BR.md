@@ -79,7 +79,7 @@ A captura é copiada para a área de transferência; o Telegram **não** é aber
 
 ## Configurações
 
-O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou por **Configurações** / **Sobre o script** no fim do menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram. O painel edita um rascunho; somente **Salvar** grava alterações.
+O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou pelos itens **Configurações** / **Sobre o script** no menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram e permite ocultar ou reordenar cada item do menu de compartilhamento (setas ou arrastar). O painel edita um rascunho; somente **Salvar** grava alterações.
 
 | Chave | Padrão | Observações |
 |-------|--------|-------------|
@@ -101,6 +101,9 @@ O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, c
 | `share.actions.image` | `true` | Mostrar “Enviar imagem” no menu |
 | `share.actions.copyLink` | `true` | Mostrar “Copiar link” no menu |
 | `share.actions.copyText` | `true` | Mostrar “Copiar texto” no menu |
+| `share.actions.settings` | `true` | Mostrar “Configurações” no menu |
+| `share.actions.about` | `true` | Mostrar “Sobre o script” no menu |
+| `share.actionOrder` | os oito ids | Ordem dos itens do menu; ids desconhecidos são descartados e os ausentes são acrescentados ao final |
 | `screenshot.scale` | `2` | Densidade de pixels: `1` ou `2`; a largura de saída é limitada a 2160 px |
 | `screenshot.maxHeight` | `4000` | Altura máxima capturada em pixels (500–8000); publicações mais altas são reduzidas para caber |
 | `screenshot.waitForImagesMs` | `3000` | Espera pelas imagens da publicação antes da captura, em milissegundos (0–10000) |

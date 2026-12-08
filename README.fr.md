@@ -79,7 +79,7 @@ La capture est copiée dans le presse-papiers ; Telegram n’est **pas** ouvert 
 
 ## Paramètres
 
-Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis **Paramètres** / **À propos du script** en bas du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème clair ou sombre du site. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram. Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements.
+Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis les éléments **Paramètres** / **À propos du script** du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème clair ou sombre du site. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram et permet de masquer ou de réordonner chaque élément du menu de partage (flèches ou glisser-déposer). Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements.
 
 | Clé | Valeur par défaut | Remarques |
 |-----|-------------------|-----------|
@@ -101,6 +101,9 @@ Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_setti
 | `share.actions.image` | `true` | Afficher « Envoyer une image » dans le menu |
 | `share.actions.copyLink` | `true` | Afficher « Copier le lien » dans le menu |
 | `share.actions.copyText` | `true` | Afficher « Copier le texte » dans le menu |
+| `share.actions.settings` | `true` | Afficher « Paramètres » dans le menu |
+| `share.actions.about` | `true` | Afficher « À propos du script » dans le menu |
+| `share.actionOrder` | les huit ids | Ordre des éléments du menu ; les ids inconnus sont ignorés, les manquants ajoutés à la fin |
 | `screenshot.scale` | `2` | Densité de pixels : `1` ou `2` ; la largeur de sortie est plafonnée à 2160 px |
 | `screenshot.maxHeight` | `4000` | Hauteur capturée maximale en pixels (500–8000) ; les publications plus hautes sont réduites pour tenir |
 | `screenshot.waitForImagesMs` | `3000` | Attente des images de la publication avant la capture, en millisecondes (0–10000) |
