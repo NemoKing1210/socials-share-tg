@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 
 Ein Userscript, das eine Telegram-Schaltfläche an Beiträge in X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr und Medium anfügt. Ein Klick sendet einen Link mit Vorschautext, kopiert den Beitragstext oder legt einen PNG-Screenshot — oder das Bild des Beitrags — in die Zwischenablage, bereit zum Einfügen in einen beliebigen Telegram-Chat.
 
@@ -105,6 +105,7 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `share.actions.about` | `true` | „Über das Skript“ im Menü anzeigen |
 | `share.showHints` | `true` | Kurze Beschreibungen unter den Menüeinträgen anzeigen |
 | `share.actionOrder` | alle acht ids mit einem Trenner | Reihenfolge der Menüeinträge samt Trennern; ein `separator`-Eintrag ist eine Trennlinie, die hinzugefügt, verschoben oder gelöscht werden kann; unbekannte ids werden verworfen, fehlende Punkte angehängt |
+| `share.itemOptions` | `{}` | Überschreibungen je Eintrag, nach Aktions- oder Trenner-id: `{ title, hint, showHint }`. Fehlt ein Schlüssel, gelten der eingebaute Titel und die Beschreibung; Trenner erlauben nur einen Titel, unbekannte Schlüssel werden verworfen |
 | `screenshot.scale` | `2` | Pixeldichte: `1` oder `2`; die Ausgabebreite ist auf 2160 px begrenzt |
 | `screenshot.maxHeight` | `4000` | Maximale Aufnahmehöhe in Pixeln (500–8000); höhere Beiträge werden verkleinert, um zu passen |
 | `screenshot.waitForImagesMs` | `3000` | Wartezeit auf Beitragsbilder vor der Aufnahme in Millisekunden (0–10000) |

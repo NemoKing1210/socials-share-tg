@@ -129,6 +129,15 @@ export default Object.freeze({
   'share.moveUp': 'Переместить «{item}» вверх',
   'share.moveDown': 'Переместить «{item}» вниз',
   'share.dragHandle': 'Перетащите, чтобы изменить порядок: {item}',
+  'share.itemDetails': 'Подробные настройки: {item}',
+  'share.itemTitle': 'Заголовок',
+  'share.itemTitleFor': 'Заголовок для «{item}»',
+  'share.itemHint': 'Описание',
+  'share.itemHintFor': 'Описание для «{item}»',
+  'share.itemHintPlaceholder': 'Оставьте пустым для описания по умолчанию',
+  'share.itemShowHint': 'Показывать это описание',
+  'share.itemShowHintDesc': 'Скрыть описание только у этого пункта, остальные не изменятся',
+  'share.separatorTitleDesc': 'Заголовок выводится над линией в меню.',
 
   // Скриншот
   'screenshot.scale': 'Масштаб',

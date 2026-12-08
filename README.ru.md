@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 
 Userscript, который добавляет кнопку отправки в Telegram к постам в X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr и Medium. Одно нажатие отправляет ссылку с текстом-превью, копирует текст поста или кладёт в буфер обмена PNG-скриншот либо картинку из поста — остаётся только вставить её в любой чат Telegram.
 
@@ -105,6 +105,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `share.actions.about` | `true` | Показывать «О скрипте» в меню |
 | `share.showHints` | `true` | Показывать короткие описания под пунктами меню |
 | `share.actionOrder` | все восемь id и один разделитель | Порядок пунктов меню вместе с разделителями; запись `separator` — это разделитель, который можно добавить, переместить или удалить; неизвестные id отбрасываются, недостающие пункты добавляются в конец |
+| `share.itemOptions` | `{}` | Переопределения для отдельных пунктов по id действия или разделителя: `{ title, hint, showHint }`. Отсутствующий ключ означает встроенные заголовок и описание; у разделителей бывает только заголовок, неизвестные ключи отбрасываются |
 | `screenshot.scale` | `2` | Плотность пикселей: `1` или `2`; ширина результата ограничена 2160 px |
 | `screenshot.maxHeight` | `4000` | Максимальная высота снимка в пикселях (500–8000); более высокие посты уменьшаются, чтобы уместиться |
 | `screenshot.waitForImagesMs` | `3000` | Ожидание загрузки картинок поста перед снимком в миллисекундах (0–10000) |

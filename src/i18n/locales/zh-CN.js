@@ -129,6 +129,15 @@ export default Object.freeze({
   'share.moveUp': '上移「{item}」',
   'share.moveDown': '下移「{item}」',
   'share.dragHandle': '拖动以重新排序：{item}',
+  'share.itemDetails': '{item} 的详细设置',
+  'share.itemTitle': '标题',
+  'share.itemTitleFor': '{item} 的标题',
+  'share.itemHint': '说明',
+  'share.itemHintFor': '{item} 的说明',
+  'share.itemHintPlaceholder': '留空则使用默认说明',
+  'share.itemShowHint': '显示此说明',
+  'share.itemShowHintDesc': '仅隐藏此菜单项的说明，其他项不受影响',
+  'share.separatorTitleDesc': '标题会显示在菜单中分隔线的上方。',
 
   // 截图
   'screenshot.scale': '缩放',

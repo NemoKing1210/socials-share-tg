@@ -405,3 +405,131 @@ test('content gating still applies regardless of order', () => {
     restoreSettings();
   }
 });
+
+/** Settings with per-entry overrides, registered handlers and a fixed order. */
+function stubOptions({ order, itemOptions, showHints = true }) {
+  registerScreenshotActions({ screenshot: () => {}, image: () => {} });
+  globalThis.localStorage = {
+    getItem: (key) => (key === 'sst_settings_v1'
+      ? JSON.stringify({
+        share: {
+          actions: {
+            linkText: true, linkOnly: true, screenshot: true, image: true,
+            copyLink: true, copyText: true, settings: true, about: true,
+          },
+          actionOrder: order,
+          itemOptions,
+          showHints,
+        },
+      })
+      : null),
+    setItem() {},
+    removeItem() {},
+  };
+}
+
+test('a custom title replaces the label and a custom description the hint', () => {
+  stubOptions({
+    order: ['linkText', 'image', 'settings'],
+    itemOptions: {
+      linkText: { title: 'Send to chat', hint: 'Opens Telegram in a new tab' },
+      image: { title: 'Picture' },
+    },
+  });
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const linkText = items.find((item) => item && item.id === 'linkText');
+    assert.equal(linkText.label, 'Send to chat');
+    assert.equal(linkText.hint, 'Opens Telegram in a new tab');
+    assert.equal(linkText.hasHint, true);
+    assert.equal(linkText.showHint, true);
+
+    const image = items.find((item) => item && item.id === 'image');
+    assert.equal(image.label, 'Picture');
+    assert.equal(image.hint, t('menu.imageHint'), 'the built-in description stays');
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a per-item description switch hides only that item’s hint', () => {
+  stubOptions({
+    order: ['linkText', 'screenshot', 'image', 'settings'],
+    itemOptions: {
+      linkText: { hint: 'Custom description', showHint: false },
+      image: { showHint: false },
+    },
+  });
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const linkText = items.find((item) => item && item.id === 'linkText');
+    assert.equal('hint' in linkText, false, 'its own hint is hidden despite the custom text');
+    assert.equal(linkText.showHint, false);
+    assert.equal(linkText.hasHint, true, 'the entry still has a description to switch back on');
+
+    const screenshot = items.find((item) => item && item.id === 'screenshot');
+    assert.equal(screenshot.hint, t('menu.screenshotHint'), 'neighbours are untouched');
+
+    const image = items.find((item) => item && item.id === 'image');
+    assert.equal('hint' in image, false, 'a switched-off built-in hint is dropped');
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('the global switch overrides a per-item description', () => {
+  stubOptions({
+    order: ['screenshot', 'settings'],
+    itemOptions: { screenshot: { hint: 'Custom' } },
+    showHints: false,
+  });
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const screenshot = items.find((item) => item && item.id === 'screenshot');
+    assert.equal('hint' in screenshot, false);
+    assert.equal(screenshot.showHint, false);
+    assert.equal(screenshot.label, t('menu.screenshot'), 'the title is unaffected');
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a titled separator carries its title and survives collapsing as a divider', () => {
+  stubOptions({
+    order: ['linkText', 'separator-1', 'separator-2', 'separator', 'settings'],
+    itemOptions: {
+      'separator-1': { title: 'More' },
+      'separator-2': { title: 'Even more' },
+    },
+  });
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    // Two adjacent titled dividers collapse to the first: a title may not be
+    // stranded next to the rule of the divider that follows it.
+    const afterLink = items[1];
+    assert.equal(afterLink.separator, true);
+    assert.equal(afterLink.label, 'More');
+    assert.equal(items[2].id, 'settings');
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('a titled separator after the last item is dropped like any divider', () => {
+  // Every action is present, so normalization appends nothing after the
+  // divider and it really is trailing.
+  stubOptions({
+    order: [
+      'linkText', 'linkOnly', 'screenshot', 'image',
+      'copyLink', 'copyText', 'settings', 'about', 'separator-1',
+    ],
+    itemOptions: { 'separator-1': { title: 'Trailing' } },
+  });
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    assert.equal(items.some((item) => item && item.separator === true), false);
+    assert.equal(items.some((item) => item && item.label === 'Trailing'), false);
+  } finally {
+    restoreSettings();
+  }
+});

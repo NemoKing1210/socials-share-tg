@@ -128,6 +128,15 @@ export default Object.freeze({
   'share.moveUp': '“{item}” 위로 이동',
   'share.moveDown': '“{item}” 아래로 이동',
   'share.dragHandle': '드래그하여 순서 변경: {item}',
+  'share.itemDetails': '{item} 상세 설정',
+  'share.itemTitle': '제목',
+  'share.itemTitleFor': '{item} 제목',
+  'share.itemHint': '설명',
+  'share.itemHintFor': '{item} 설명',
+  'share.itemHintPlaceholder': '비워 두면 기본 설명을 사용합니다',
+  'share.itemShowHint': '이 설명 표시',
+  'share.itemShowHintDesc': '이 항목의 설명만 숨기고 나머지는 그대로 둡니다',
+  'share.separatorTitleDesc': '제목은 메뉴의 구분선 위에 표시됩니다.',
 
   // 스크린샷
   'screenshot.scale': '배율',

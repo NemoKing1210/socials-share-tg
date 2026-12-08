@@ -199,6 +199,25 @@ test('the reorder card is one list and one hidden announcer', () => {
   assert.equal(draggingRules.length, 1, 'the grabbing cursor is declared once');
 });
 
+test('a row expands into a details panel under its summary', () => {
+  assert.match(appCss, /\.sst-reorder__row\s*\{[^}]*flex-direction:\s*column/,
+    'the row stacks its summary and details');
+  assert.match(appCss, /\.sst-reorder__summary\s*\{[^}]*display:\s*flex/,
+    'the summary is the old row layout');
+  assert.match(appCss, /\.sst-reorder__details\[hidden\]\s*\{[^}]*display:\s*none/,
+    'a closed panel is really hidden');
+  assert.match(appCss, /\.sst-reorder__details-toggle\[aria-expanded="true"\]\s+svg\s*\{[^}]*rotate\(180deg\)/,
+    'the chevron turns when the panel opens');
+  assert.match(appCss, /\.sst-reorder__row--custom\s+\.sst-reorder__label\s*\{[^}]*--sst-brand/,
+    'a custom title is visible without opening the panel');
+});
+
+test('a titled menu divider prints its title above the rule', () => {
+  assert.match(appCss, /\.sst-menu__separator--titled\s*\{/, 'titled dividers have their own rule');
+  assert.match(appCss, /\.sst-menu__separator-title\s*\{[^}]*text-transform:\s*uppercase/,
+    'the title reads as a group label');
+});
+
 test('the resizer sits on the left edge and disables the page transition while dragging', () => {
   assert.match(appCss, /\.sst-panel__resizer\s*\{[^}]*cursor:\s*col-resize/);
   assert.match(appCss, /html\.sst-dock-resizing\s+body\s*\{[^}]*transition:\s*none/);

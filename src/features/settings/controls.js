@@ -266,6 +266,7 @@ export function createNumberInput({
  * @param {string} [options.value]
  * @param {string} [options.label]
  * @param {string} [options.placeholder]
+ * @param {number} [options.maxLength]
  * @param {(value: string) => void} [options.onChange]
  * @returns {HTMLInputElement}
  */
@@ -274,11 +275,15 @@ export function createTextInput({
   label = '',
   onChange,
   placeholder = '',
+  maxLength,
 } = {}) {
   const input = el('input', 'sst-input');
   input.type = 'text';
   input.setAttribute('aria-label', label);
   if (placeholder) input.setAttribute('placeholder', placeholder);
+  if (typeof maxLength === 'number' && Number.isFinite(maxLength) && maxLength > 0) {
+    input.setAttribute('maxlength', String(maxLength));
+  }
   input.value = String(value);
   input.addEventListener('input', () => {
     if (typeof onChange === 'function') onChange(input.value);
@@ -291,6 +296,7 @@ export function createTextInput({
  * @param {string} [options.value]
  * @param {string} [options.label]
  * @param {string} [options.placeholder]
+ * @param {number} [options.maxLength]
  * @param {number} [options.rows]
  * @param {(value: string) => void} [options.onChange]
  * @returns {HTMLTextAreaElement}
@@ -300,11 +306,15 @@ export function createTextArea({
   label = '',
   onChange,
   placeholder = '',
+  maxLength,
   rows = 3,
 } = {}) {
   const area = el('textarea', 'sst-input sst-textarea');
   area.setAttribute('aria-label', label);
   if (placeholder) area.setAttribute('placeholder', placeholder);
+  if (typeof maxLength === 'number' && Number.isFinite(maxLength) && maxLength > 0) {
+    area.setAttribute('maxlength', String(maxLength));
+  }
   if (typeof rows === 'number' && Number.isFinite(rows)) area.rows = rows;
   area.value = String(value);
   area.addEventListener('input', () => {

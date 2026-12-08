@@ -373,3 +373,73 @@ test('closeShareMenu is idempotent when nothing is open', () => {
     cleanup();
   }
 });
+
+test('a titled separator prints its title above the rule', () => {
+  const { document, anchor, cleanup } = setup();
+  try {
+    openShareMenu({
+      anchor,
+      items: [
+        { id: 'a', label: 'A', onSelect() {} },
+        { separator: true, label: 'More actions' },
+        { id: 'b', label: 'B', onSelect() {} },
+      ],
+    });
+    const separator = document.querySelector('[role="separator"]');
+    assert.ok(separator, 'the divider exists');
+    assert.equal(separator.getAttribute('aria-label'), 'More actions');
+    assert.equal(
+      separator.querySelector('.sst-menu__separator-title').textContent,
+      'More actions',
+    );
+    // The title is presentation for screen readers through the label, so the
+    // visual text is not announced twice.
+    assert.equal(
+      separator.querySelector('.sst-menu__separator-title').getAttribute('aria-hidden'),
+      'true',
+    );
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('an item with showHint false renders no description slot', () => {
+  const { document, anchor, cleanup } = setup();
+  try {
+    openShareMenu({
+      anchor,
+      items: [
+        { id: 'a', label: 'A', hint: 'Hidden hint', showHint: false, onSelect() {} },
+        { id: 'b', label: 'B', hint: 'Visible hint', onSelect() {} },
+      ],
+    });
+    const [first, second] = document.querySelectorAll('[role="menuitem"]');
+    assert.equal(first.querySelector('.sst-menu__hint'), null);
+    assert.equal(second.querySelector('.sst-menu__hint').textContent, 'Visible hint');
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('a titled separator between two titled ones collapses to one divider', () => {
+  const { document, anchor, cleanup } = setup();
+  try {
+    openShareMenu({
+      anchor,
+      items: [
+        { id: 'a', label: 'A', onSelect() {} },
+        { separator: true, label: 'One' },
+        { separator: true, label: 'Two' },
+        { id: 'b', label: 'B', onSelect() {} },
+      ],
+    });
+    const separators = document.querySelectorAll('[role="separator"]');
+    assert.equal(separators.length, 1);
+    assert.equal(separators[0].getAttribute('aria-label'), 'One');
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});

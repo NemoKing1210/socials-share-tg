@@ -129,6 +129,15 @@ export default Object.freeze({
   'share.moveUp': '「{item}」を上へ',
   'share.moveDown': '「{item}」を下へ',
   'share.dragHandle': 'ドラッグして並べ替え: {item}',
+  'share.itemDetails': '{item} の詳細設定',
+  'share.itemTitle': 'タイトル',
+  'share.itemTitleFor': '{item} のタイトル',
+  'share.itemHint': '説明',
+  'share.itemHintFor': '{item} の説明',
+  'share.itemHintPlaceholder': '空欄のままにすると既定の説明を使用します',
+  'share.itemShowHint': 'この説明を表示',
+  'share.itemShowHintDesc': 'この項目の説明だけを非表示にし、他はそのままにします',
+  'share.separatorTitleDesc': 'タイトルはメニューの区切り線の上に表示されます。',
 
   // スクリーンショット
   'screenshot.scale': '倍率',

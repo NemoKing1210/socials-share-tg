@@ -129,6 +129,15 @@ export default Object.freeze({
   'share.moveUp': '„{item}“ nach oben',
   'share.moveDown': '„{item}“ nach unten',
   'share.dragHandle': 'Zum Umordnen ziehen: {item}',
+  'share.itemDetails': 'Details für {item}',
+  'share.itemTitle': 'Titel',
+  'share.itemTitleFor': 'Titel für {item}',
+  'share.itemHint': 'Beschreibung',
+  'share.itemHintFor': 'Beschreibung für {item}',
+  'share.itemHintPlaceholder': 'Leer lassen für die Standardbeschreibung',
+  'share.itemShowHint': 'Diese Beschreibung anzeigen',
+  'share.itemShowHintDesc': 'Nur die Beschreibung dieses Eintrags ausblenden, die anderen bleiben',
+  'share.separatorTitleDesc': 'Der Titel wird im Menü über der Trennlinie angezeigt.',
 
   // Screenshot
   'screenshot.scale': 'Skalierung',

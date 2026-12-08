@@ -17,11 +17,13 @@ import {
   SETTINGS_KEY,
   SHARE_ACTION_IDS,
   SHARE_ACTION_ORDER_MAX,
-  SHARE_SEPARATOR_ID,
+  SHARE_ITEM_HINT_MAX,
+  SHARE_ITEM_TITLE_MAX,
   SHARE_TEXT_TRIM_MAX,
   SUPPORTED_LANGUAGES,
   TOAST_MAX_DURATION_MS,
   TOAST_POSITIONS,
+  isSeparatorId,
 } from './constants.js';
 import { Codes, createLogger } from './logger/index.js';
 
@@ -192,9 +194,10 @@ function normalizeActions(raw, fallback) {
 
 /**
  * Keep the fallback's items in a valid order: drop unknown ids and duplicate
- * action ids, then append any missing id in its default position. The
- * `separator` token is kept where the user put it and may repeat; the menu
- * renderer later collapses adjacent, leading and trailing dividers.
+ * action ids, then append any missing id in its default position. Divider ids
+ * (`separator`, `separator-1`, …) are kept where the user put them and may
+ * repeat; the menu renderer later collapses adjacent, leading and trailing
+ * dividers.
  *
  * The fallback order is what a record without an order gets, so the default
  * divider before Settings/About survives a legacy record. A record that
@@ -211,7 +214,7 @@ function normalizeActionOrder(raw, fallbackOrder) {
   const result = [];
   for (const entry of source) {
     if (result.length >= SHARE_ACTION_ORDER_MAX) break;
-    if (entry === SHARE_SEPARATOR_ID) {
+    if (isSeparatorId(entry)) {
       result.push(entry);
       continue;
     }
@@ -226,6 +229,48 @@ function normalizeActionOrder(raw, fallbackOrder) {
   return result;
 }
 
+/** Trim an override string, returning `''` for a non-string. */
+function normalizeItemText(value, max) {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, max);
+}
+
+/**
+ * Keep per-entry overrides for the entries the order actually contains.
+ *
+ * Each entry may carry a custom title (actions and dividers), a custom
+ * description (actions only) and a per-item "show description" switch. Empty
+ * strings and `true` are dropped, so the record stores only real overrides and
+ * `saveSettings` can round-trip a freshly normalised record unchanged.
+ *
+ * @param {unknown} raw
+ * @param {readonly string[]} order the normalised `actionOrder`
+ * @returns {Record<string, { title?: string, hint?: string, showHint?: boolean }>}
+ */
+function normalizeItemOptions(raw, order) {
+  const source = isPlainObject(raw) ? raw : {};
+  const result = {};
+  const known = new Set(order);
+  for (const key of Object.keys(source)) {
+    if (!known.has(key)) continue;
+    const value = source[key];
+    if (!isPlainObject(value)) continue;
+    const entry = {};
+    const title = normalizeItemText(value.title, SHARE_ITEM_TITLE_MAX);
+    if (title) entry.title = title;
+    if (isSeparatorId(key)) {
+      // A divider has no description: it is only ever a titled rule.
+      if (Object.keys(entry).length) result[key] = entry;
+      continue;
+    }
+    const hint = normalizeItemText(value.hint, SHARE_ITEM_HINT_MAX);
+    if (hint) entry.hint = hint;
+    if (value.showHint === false) entry.showHint = false;
+    if (Object.keys(entry).length) result[key] = entry;
+  }
+  return result;
+}
+
 /**
  * @param {unknown} raw
  * @param {object} fallback
@@ -233,13 +278,15 @@ function normalizeActionOrder(raw, fallbackOrder) {
  */
 function normalizeShare(raw, fallback) {
   const source = isPlainObject(raw) ? raw : {};
+  const actionOrder = normalizeActionOrder(source.actionOrder, fallback.actionOrder);
   return {
     target: normalizeShareTarget(source.target, fallback.target),
     textTemplate: normalizeTemplate(source.textTemplate, fallback.textTemplate),
     textTrim: normalizeInteger(source.textTrim, fallback.textTrim, 0, SHARE_TEXT_TRIM_MAX),
     showHints: normalizeBoolean(source.showHints, fallback.showHints),
     actions: normalizeActions(source.actions, fallback.actions),
-    actionOrder: normalizeActionOrder(source.actionOrder, fallback.actionOrder),
+    actionOrder,
+    itemOptions: normalizeItemOptions(source.itemOptions, actionOrder),
   };
 }
 

@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-08
+
+### Added
+
+- **Every share-menu entry now has its own options.** A chevron on each row of the menu-actions card expands a details panel: rename the item, replace its built-in description with your own, and switch that one item's description off, while every other entry keeps its hint. The new per-entry settings live in `share.itemOptions`, keyed by item id. The per-item switch is only offered when the item actually has a description (built-in for Screenshot and Image, or one you typed), so it never shows a dead control. The global "Show descriptions" switch still turns every hint off at once.
+- **Dividers can carry a title.** Type one in a separator's details panel and the share menu prints it above the rule as a menu group label; leave it empty and the divider stays a plain line. Each added divider now gets its own id (`separator-1`, `separator-2`, …) so titles never collide, and deleting a divider drops its options with it.
+
+### Changed
+
+- **The menu-actions card reflects overrides at a glance.** A renamed entry shows its custom title in the card, tinted with the accent colour, without opening the panel, and an entry you never touched leaves no empty record in the draft.
+
 ## [0.4.2] — 2026-12-08
 
 ### Fixed
@@ -120,6 +131,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.5.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.5.0
 [0.4.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.2
 [0.4.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.1
 [0.4.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.0

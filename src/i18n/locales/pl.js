@@ -129,6 +129,15 @@ export default Object.freeze({
   'share.moveUp': 'Przenieś „{item}” w górę',
   'share.moveDown': 'Przenieś „{item}” w dół',
   'share.dragHandle': 'Przeciągnij, aby zmienić kolejność: {item}',
+  'share.itemDetails': 'Szczegóły: {item}',
+  'share.itemTitle': 'Tytuł',
+  'share.itemTitleFor': 'Tytuł dla: {item}',
+  'share.itemHint': 'Opis',
+  'share.itemHintFor': 'Opis dla: {item}',
+  'share.itemHintPlaceholder': 'Pozostaw puste, aby użyć domyślnego opisu',
+  'share.itemShowHint': 'Pokaż ten opis',
+  'share.itemShowHintDesc': 'Ukryj opis tylko tego elementu; pozostałe zachowają swoje',
+  'share.separatorTitleDesc': 'Tytuł jest wyświetlany nad linią w menu.',
 
   // Zrzut ekranu
   'screenshot.scale': 'Skala',

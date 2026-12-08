@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 
 X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium의 게시물에 Telegram 공유 버튼을 추가하는 유저스크립트입니다. 한 번의 클릭으로 미리보기 텍스트가 포함된 링크를 보내거나, 게시물 텍스트를 복사하거나, PNG 스크린샷 — 또는 게시물의 이미지 — 을 클립보드에 넣어 원하는 Telegram 채팅에 붙여넣을 수 있습니다.
 
@@ -105,6 +105,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 | `share.actions.about` | `true` | 메뉴에 "스크립트 정보" 표시 |
 | `share.showHints` | `true` | 메뉴 항목 아래에 짧은 설명 표시 |
 | `share.actionOrder` | 여덟 개 id와 구분선 하나 | 구분선을 포함한 메뉴 항목 순서. `separator` 항목은 추가·이동·삭제할 수 있는 구분선입니다. 알 수 없는 id는 버려지고 누락된 항목은 끝에 추가됩니다 |
+| `share.itemOptions` | `{}` | 액션 id 또는 구분선 id를 키로 하는 항목별 재정의: `{ title, hint, showHint }`. 키가 없으면 기본 제목과 설명을 사용하고, 구분선은 제목만 허용하며 알 수 없는 키는 버려집니다 |
 | `screenshot.scale` | `2` | 픽셀 밀도: `1` 또는 `2`. 출력 너비는 2160 px로 제한 |
 | `screenshot.maxHeight` | `4000` | 최대 캡처 높이(픽셀, 500–8000). 더 높은 게시물은 맞게 축소됨 |
 | `screenshot.waitForImagesMs` | `3000` | 캡처 전 게시물 이미지를 기다리는 시간(밀리초, 0–10000) |

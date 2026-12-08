@@ -94,21 +94,22 @@ test('Add separator inserts a row above the last action and into the draft', () 
 
     // A new divider lands just above the last row, not after it: the menu
     // drops a divider that trails every item, so the end would be invisible.
+    // Each new divider gets its own id so it can carry its own title.
     addButton.click();
-    assert.deepEqual(rowIds(container).slice(-2), [SHARE_SEPARATOR_ID, 'about']);
+    assert.deepEqual(rowIds(container).slice(-2), ['separator-1', 'about']);
     assert.equal(
       draft.share.actionOrder.at(-2),
-      SHARE_SEPARATOR_ID,
+      'separator-1',
       'the draft mirrors the DOM order',
     );
 
     // A second click stacks another divider above the first.
     addButton.click();
     assert.deepEqual(rowIds(container).slice(-3), [
-      SHARE_SEPARATOR_ID, SHARE_SEPARATOR_ID, 'about',
+      'separator-1', 'separator-2', 'about',
     ]);
     assert.equal(
-      draft.share.actionOrder.filter((id) => id === SHARE_SEPARATOR_ID).length,
+      draft.share.actionOrder.filter((id) => id.startsWith('separator')).length,
       2,
     );
     assert.equal(
@@ -711,6 +712,253 @@ test('Escape restores several separators to their own positions', () => {
     assert.deepEqual(rowIds(container), startOrder,
       'each separator returns to its own slot, not all to the last one');
     assert.deepEqual(draft.share.actionOrder, startOrder);
+  } finally {
+    teardown();
+  }
+});
+
+function typeInto(input, value) {
+  input.value = value;
+  input.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+}
+
+function rowByAction(root, id) {
+  return root.querySelector(`.sst-reorder__row[data-action-id="${id}"]`);
+}
+
+function openDetails(row) {
+  row.querySelector('.sst-reorder__details-toggle').click();
+  return row.querySelector('.sst-reorder__details');
+}
+
+test('each row expands into its own details panel', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const row = rowByAction(container, 'linkText');
+    const toggle = row.querySelector('.sst-reorder__details-toggle');
+    const details = row.querySelector('.sst-reorder__details');
+    assert.ok(toggle, 'the details toggle exists');
+    assert.ok(details, 'the panel exists');
+    assert.equal(details.hidden, true, 'the panel starts closed');
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(toggle.getAttribute('aria-controls'), details.id);
+
+    toggle.click();
+    assert.equal(details.hidden, false);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+
+    toggle.click();
+    assert.equal(details.hidden, true);
+    assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+  } finally {
+    teardown();
+  }
+});
+
+test('every row, dividers included, has its own details panel', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const ids = [];
+    for (const row of rows) {
+      const toggle = row.querySelector('.sst-reorder__details-toggle');
+      const details = row.querySelector('.sst-reorder__details');
+      assert.ok(toggle, `${row.dataset.actionId} has a toggle`);
+      assert.ok(details, `${row.dataset.actionId} has a panel`);
+      ids.push(details.id);
+    }
+    assert.equal(new Set(ids).size, ids.length, 'panel ids are unique');
+  } finally {
+    teardown();
+  }
+});
+
+test('a custom title is stored in the draft and shown on the row', () => {
+  setup({ share: { actionOrder: ['linkText'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = rowByAction(container, 'linkText');
+    const details = openDetails(row);
+    const input = details.querySelector('input.sst-input');
+    typeInto(input, 'Send to chat');
+
+    assert.equal(draft.share.itemOptions.linkText.title, 'Send to chat');
+    assert.equal(
+      row.querySelector('.sst-reorder__summary .sst-reorder__label').textContent,
+      'Send to chat',
+    );
+    assert.ok(row.classList.contains('sst-reorder__row--custom'));
+
+    // Clearing the field removes the override and brings the built-in label
+    // back, so an entry can never be left titled with an empty string.
+    typeInto(input, '   ');
+    assert.equal('linkText' in draft.share.itemOptions, false, 'no empty object lingers');
+    assert.equal(
+      row.querySelector('.sst-reorder__summary .sst-reorder__label').textContent,
+      t('share.action.linkText'),
+    );
+    assert.equal(row.classList.contains('sst-reorder__row--custom'), false);
+  } finally {
+    teardown();
+  }
+});
+
+test('a custom description and the per-item switch reach the draft', () => {
+  setup({ share: { actionOrder: ['linkText', 'screenshot'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = rowByAction(container, 'linkText');
+    const details = openDetails(row);
+
+    // An entry without a built-in description only offers the switch once it
+    // has a description of its own.
+    const hintSwitch = details.querySelector('.sst-reorder__details-switch');
+    assert.equal(hintSwitch.hidden, true);
+
+    const area = details.querySelector('textarea');
+    typeInto(area, 'Opens a chat');
+    assert.equal(draft.share.itemOptions.linkText.hint, 'Opens a chat');
+    assert.equal(hintSwitch.hidden, false);
+
+    hintSwitch.querySelector('.sst-switch').click();
+    assert.equal(draft.share.itemOptions.linkText.showHint, false);
+
+    hintSwitch.querySelector('.sst-switch').click();
+    assert.equal('showHint' in draft.share.itemOptions.linkText, false,
+      'switching back on removes the override');
+
+    typeInto(area, '');
+    assert.equal('linkText' in draft.share.itemOptions, false,
+      'clearing the description drops the empty entry');
+  } finally {
+    teardown();
+  }
+});
+
+test('the per-item switch offers itself for built-in descriptions', () => {
+  setup({ share: { actionOrder: ['screenshot'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = rowByAction(container, 'screenshot');
+    const details = openDetails(row);
+    const hintSwitch = details.querySelector('.sst-reorder__details-switch');
+    assert.equal(hintSwitch.hidden, false);
+    hintSwitch.querySelector('.sst-switch').click();
+    assert.equal(draft.share.itemOptions.screenshot.showHint, false);
+  } finally {
+    teardown();
+  }
+});
+
+test('a divider can be given a title and has no description field', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = rowByAction(container, 'separator');
+    const details = openDetails(row);
+    assert.equal(details.querySelector('textarea'), null, 'a divider has no description');
+
+    const input = details.querySelector('input.sst-input');
+    typeInto(input, 'More');
+    assert.equal(draft.share.itemOptions.separator.title, 'More');
+    assert.equal(
+      row.querySelector('.sst-reorder__summary .sst-reorder__label').textContent,
+      'More',
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('a new divider gets a unique id and its own options slot', () => {
+  setup({ share: { actionOrder: ['linkText', 'settings'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const addButton = buttonByText(container, t('share.addSeparator'));
+    addButton.click();
+    addButton.click();
+
+    const ids = rowIds(container).filter((id) => id.startsWith('separator'));
+    assert.deepEqual(ids, ['separator-1', 'separator-2'], 'each divider has its own id');
+
+    // Titling one divider leaves the other untouched.
+    const first = rowByAction(container, 'separator-1');
+    const details = openDetails(first);
+    typeInto(details.querySelector('input'), 'Top');
+    assert.equal(draft.share.itemOptions['separator-1'].title, 'Top');
+    assert.equal('separator-2' in draft.share.itemOptions, false);
+  } finally {
+    teardown();
+  }
+});
+
+test('removing a divider drops its options with it', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = rowByAction(container, 'separator');
+    const details = openDetails(row);
+    typeInto(details.querySelector('input'), 'More');
+    assert.equal(draft.share.itemOptions.separator.title, 'More');
+
+    row.querySelector('.sst-reorder__remove').click();
+    assert.equal('separator' in draft.share.itemOptions, false);
+  } finally {
+    teardown();
+  }
+});
+
+test('per-item options survive a re-render from the same draft', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = rowByAction(container, 'linkText');
+    const details = openDetails(row);
+    typeInto(details.querySelector('input'), 'Send to chat');
+    typeInto(details.querySelector('textarea'), 'Opens Telegram');
+
+    const again = makeContainer();
+    renderSharing(again, draft);
+    const reloaded = rowByAction(again, 'linkText');
+    assert.equal(
+      reloaded.querySelector('.sst-reorder__summary .sst-reorder__label').textContent,
+      'Send to chat',
+    );
+    const reloadedDetails = reloaded.querySelector('.sst-reorder__details');
+    assert.equal(reloadedDetails.querySelector('input').value, 'Send to chat');
+    assert.equal(reloadedDetails.querySelector('textarea').value, 'Opens Telegram');
+    assert.ok(reloaded.classList.contains('sst-reorder__row--custom'));
+  } finally {
+    teardown();
+  }
+});
+
+test('an untouched row leaves no empty options entry in the draft', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const draft = getDraft();
+    draft.share.itemOptions = {};
+    const container = makeContainer();
+    renderSharing(container, draft);
+    assert.deepEqual(draft.share.itemOptions, {}, 'building rows never invents entries');
   } finally {
     teardown();
   }

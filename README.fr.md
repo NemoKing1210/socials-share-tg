@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 
 Un userscript qui ajoute un bouton de partage Telegram aux publications de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr et Medium. Un clic envoie un lien avec un texte d’aperçu, copie le texte de la publication ou place dans le presse-papiers une capture PNG — ou l’image de la publication — prête à être collée dans n’importe quelle discussion Telegram.
 
@@ -105,6 +105,7 @@ Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_setti
 | `share.actions.about` | `true` | Afficher « À propos du script » dans le menu |
 | `share.showHints` | `true` | Afficher de courtes descriptions sous les éléments du menu |
 | `share.actionOrder` | les huit ids avec un séparateur | Ordre des éléments du menu, séparateurs compris ; une entrée `separator` est une ligne de séparation à ajouter, déplacer ou supprimer ; les ids inconnus sont ignorés, les manquants ajoutés à la fin |
+| `share.itemOptions` | `{}` | Surcharges par entrée, indexées par l'id de l'action ou du séparateur : `{ title, hint, showHint }`. Une clé absente signifie le titre et la description d'origine ; les séparateurs n'acceptent qu'un titre et les clés inconnues sont ignorées |
 | `screenshot.scale` | `2` | Densité de pixels : `1` ou `2` ; la largeur de sortie est plafonnée à 2160 px |
 | `screenshot.maxHeight` | `4000` | Hauteur capturée maximale en pixels (500–8000) ; les publications plus hautes sont réduites pour tenir |
 | `screenshot.waitForImagesMs` | `3000` | Attente des images de la publication avant la capture, en millisecondes (0–10000) |

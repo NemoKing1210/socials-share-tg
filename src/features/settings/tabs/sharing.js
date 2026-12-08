@@ -21,8 +21,11 @@
  */
 import {
   SHARE_ACTION_ORDER_MAX,
+  SHARE_ITEM_HINT_MAX,
+  SHARE_ITEM_TITLE_MAX,
   SHARE_SEPARATOR_ID,
   SHARE_TEXT_TRIM_MAX,
+  isSeparatorId,
 } from '../../../core/constants.js';
 import { t } from '../../../i18n/index.js';
 import { applyTemplate } from '../../../utils/text.js';
@@ -36,6 +39,7 @@ import {
   createSelect,
   createSwitchRow,
   createTextArea,
+  createTextInput,
 } from '../controls.js';
 import { getDraft } from '../panel.js';
 import {
@@ -846,21 +850,29 @@ function startDrag(event, { draft, card, row, handle }) {
 }
 
 /**
- * Build one menu row. A `separator` row carries no icon and no visibility
- * switch: it can only be moved or removed, which is all a divider needs.
+ * Build one menu row. A divider row carries no icon and no visibility
+ * switch: it can be moved, removed, given a title and expanded into its
+ * details. Every other row carries a switch and can be expanded to change its
+ * title and description and to toggle its own description.
+ *
+ * The row is a `listitem` whose wrapper holds the summary line and a details
+ * panel that is revealed on demand.
  *
  * @param {object} options
  * @param {object} options.draft
  * @param {HTMLElement} options.card
- * @param {string} options.id an action id or `SHARE_SEPARATOR_ID`
+ * @param {string} options.id an action id or a divider id
  * @returns {HTMLElement}
  */
 function createItemRow({ draft, card, id }) {
-  const isSeparator = id === SHARE_SEPARATOR_ID;
-  const label = isSeparator ? t('share.separatorLabel') : itemLabel(id);
-  const row = el('div', isSeparator
-    ? 'sst-reorder__row sst-reorder__row--separator'
-    : 'sst-reorder__row');
+  const isSeparator = isSeparatorId(id);
+  const baseLabel = isSeparator ? t('share.separatorLabel') : itemLabel(id);
+  // A saved override is shown straight away: the card always reflects the
+  // draft, not only after its details panel has been opened once.
+  const label = displayTitle(draft, id, baseLabel);
+  const row = el('div', 'sst-reorder__row sst-reorder__row--entry');
+  if (isSeparator) row.classList.add('sst-reorder__row--separator');
+  if (label !== baseLabel) row.classList.add('sst-reorder__row--custom');
   row.setAttribute('role', 'listitem');
   row.dataset.actionId = id;
 
@@ -873,23 +885,25 @@ function createItemRow({ draft, card, id }) {
   const grip = ACTION_ICONS.grip ? ACTION_ICONS.grip() : null;
   if (grip) handle.appendChild(grip);
   else handle.textContent = '⋮⋮';
-  row.appendChild(handle);
+
+  const summary = el('div', 'sst-reorder__summary');
+  summary.appendChild(handle);
 
   if (isSeparator) {
     // A real divider line in place of an icon, so the row looks like what it
     // inserts into the menu.
     const line = el('span', 'sst-reorder__separator');
     line.setAttribute('aria-hidden', 'true');
-    row.appendChild(line);
-    row.appendChild(el('span', 'sst-reorder__label', label));
+    summary.appendChild(line);
+    summary.appendChild(el('span', 'sst-reorder__label', label));
   } else {
     const iconBox = el('span', 'sst-reorder__icon');
     iconBox.setAttribute('aria-hidden', 'true');
     const icon = itemIcon(id);
     if (icon) iconBox.appendChild(icon);
-    row.appendChild(iconBox);
+    summary.appendChild(iconBox);
 
-    row.appendChild(el('span', 'sst-reorder__label', label));
+    summary.appendChild(el('span', 'sst-reorder__label', label));
 
     const switchButton = el('button', 'sst-switch');
     switchButton.type = 'button';
@@ -905,7 +919,7 @@ function createItemRow({ draft, card, id }) {
       draft.share.actions[id] = next;
       refreshRowVisibility(row, next);
     });
-    row.appendChild(switchButton);
+    summary.appendChild(switchButton);
   }
 
   const up = el('button', 'sst-reorder__move-up');
@@ -913,14 +927,14 @@ function createItemRow({ draft, card, id }) {
   up.setAttribute('aria-label', t('share.moveUp', { item: label }));
   up.textContent = '↑';
   up.addEventListener('click', () => stepRow({ draft, card, row, button: up, delta: -1 }));
-  row.appendChild(up);
+  summary.appendChild(up);
 
   const down = el('button', 'sst-reorder__move-down');
   down.type = 'button';
   down.setAttribute('aria-label', t('share.moveDown', { item: label }));
   down.textContent = '↓';
   down.addEventListener('click', () => stepRow({ draft, card, row, button: down, delta: 1 }));
-  row.appendChild(down);
+  summary.appendChild(down);
 
   if (isSeparator) {
     const remove = el('button', 'sst-reorder__remove');
@@ -928,8 +942,44 @@ function createItemRow({ draft, card, id }) {
     remove.setAttribute('aria-label', t('share.removeSeparator'));
     remove.textContent = '×';
     remove.addEventListener('click', () => removeSeparatorRow({ draft, card, row }));
-    row.appendChild(remove);
+    summary.appendChild(remove);
   }
+
+  // Every entry can be expanded into its own options: a title for both kinds,
+  // a description and a per-entry description switch for actions.
+  const detailsId = `sst-reorder-details-${++rowSeq}`;
+  const toggle = el('button', 'sst-reorder__details-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', detailsId);
+  toggle.setAttribute('aria-label', t('share.itemDetails', { item: label }));
+  const chevron = ACTION_ICONS.chevron ? ACTION_ICONS.chevron() : null;
+  if (chevron) toggle.appendChild(chevron);
+  else toggle.textContent = '⌄';
+  summary.appendChild(toggle);
+  row.appendChild(summary);
+
+  const details = createItemDetails({ draft, id, row, detailsId });
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    details.hidden = open;
+    if (!open) {
+      try {
+        const first = details.querySelector('input, textarea');
+        if (first) first.focus({ preventScroll: true });
+      } catch {
+        /* focus is best-effort */
+      }
+    } else {
+      try {
+        toggle.focus({ preventScroll: true });
+      } catch {
+        /* focus is best-effort */
+      }
+    }
+  });
+  row.appendChild(details);
 
   handle.addEventListener('pointerdown', (event) => {
     startDrag(event, { draft, card, row, handle });
@@ -938,9 +988,169 @@ function createItemRow({ draft, card, id }) {
   return row;
 }
 
-/** The visible label of a row, for announcements. */
+/** Monotonic id source for the per-row details panels. */
+let rowSeq = 0;
+
+/**
+ * The current override object for an entry, or `null` when it has none.
+ * Reading never creates an entry: a row the user never opened must not leave
+ * an empty object behind in the draft.
+ *
+ * @param {object} draft
+ * @param {string} id
+ * @returns {object|null}
+ */
+function readItemOptions(draft, id) {
+  const map = draft && draft.share ? draft.share.itemOptions : null;
+  const options = map && typeof map === 'object' ? map[id] : null;
+  return options && typeof options === 'object' ? options : null;
+}
+
+/**
+ * Write one override field for an entry, removing the field (and the entry
+ * itself) when the value is empty. Entries always round-trip through the same
+ * normalisation the store applies, so an empty object never persists.
+ *
+ * @param {object} draft
+ * @param {string} id
+ * @param {string} key
+ * @param {unknown} value
+ */
+function writeItemOption(draft, id, key, value) {
+  try {
+    if (!draft.share.itemOptions || typeof draft.share.itemOptions !== 'object') {
+      draft.share.itemOptions = {};
+    }
+    const map = draft.share.itemOptions;
+    let options = map[id];
+    if (!options || typeof options !== 'object') {
+      options = {};
+      map[id] = options;
+    }
+    if (value === undefined || value === null || value === '') delete options[key];
+    else options[key] = value;
+    if (Object.keys(options).length === 0) delete map[id];
+  } catch {
+    /* a frozen draft is left untouched */
+  }
+}
+
+/** Drop an entry's options after it is removed. */
+function clearItemOptions(draft, id) {
+  try {
+    if (draft.share.itemOptions && typeof draft.share.itemOptions === 'object') {
+      delete draft.share.itemOptions[id];
+    }
+  } catch {
+    /* a frozen draft is left untouched */
+  }
+}
+
+/**
+ * The title a menu entry shows: the custom override or the built-in label.
+ *
+ * @param {object} draft
+ * @param {string} id
+ * @param {string} fallback
+ * @returns {string}
+ */
+function displayTitle(draft, id, fallback) {
+  const options = readItemOptions(draft, id);
+  return options && typeof options.title === 'string' && options.title
+    ? options.title
+    : fallback;
+}
+
+/**
+ * Build the collapsible options panel for one row.
+ *
+ * @param {{ draft: object, id: string, row: HTMLElement, detailsId: string }} source
+ * @returns {HTMLElement}
+ */
+function createItemDetails({ draft, id, row, detailsId }) {
+  const isSeparator = isSeparatorId(id);
+  const details = el('div', 'sst-reorder__details');
+  details.id = detailsId;
+  details.hidden = true;
+
+  const baseLabel = isSeparator ? t('share.separatorLabel') : itemLabel(id);
+  const options = () => readItemOptions(draft, id) || {};
+  const summaryLabel = row.querySelector('.sst-reorder__summary .sst-reorder__label');
+  const applyTitle = () => {
+    if (summaryLabel) summaryLabel.textContent = displayTitle(draft, id, baseLabel);
+    row.classList.toggle('sst-reorder__row--custom', Boolean(options().title));
+  };
+
+  const titleField = el('label', 'sst-reorder__details-field');
+  titleField.appendChild(el('span', 'sst-reorder__details-title', t('share.itemTitle')));
+  const titleInput = createTextInput({
+    value: options().title || '',
+    label: t('share.itemTitleFor', { item: baseLabel }),
+    placeholder: baseLabel,
+    maxLength: SHARE_ITEM_TITLE_MAX,
+    onChange: (value) => {
+      const next = value.trim();
+      writeItemOption(draft, id, 'title', next || undefined);
+      applyTitle();
+    },
+  });
+  titleField.appendChild(titleInput);
+  details.appendChild(titleField);
+
+  if (isSeparator) {
+    details.appendChild(el('p', 'sst-reorder__details-note', t('share.separatorTitleDesc')));
+    return details;
+  }
+
+  const hintField = el('label', 'sst-reorder__details-field');
+  hintField.appendChild(el('span', 'sst-reorder__details-title', t('share.itemHint')));
+  const hintInput = createTextArea({
+    value: options().hint || '',
+    label: t('share.itemHintFor', { item: baseLabel }),
+    placeholder: t('share.itemHintPlaceholder'),
+    maxLength: SHARE_ITEM_HINT_MAX,
+    rows: 2,
+    onChange: (value) => {
+      const next = value.trim();
+      writeItemOption(draft, id, 'hint', next || undefined);
+      refreshHintToggle();
+    },
+  });
+  hintField.appendChild(hintInput);
+  details.appendChild(hintField);
+
+  // The per-entry switch only makes sense when there is a description to
+  // show: the built-in one or a custom one.
+  const builtIn = id === 'screenshot' || id === 'image';
+  const hintSwitch = createSwitchRow({
+    checked: options().showHint !== false,
+    label: t('share.itemShowHint'),
+    hint: t('share.itemShowHintDesc'),
+    onChange: (value) => {
+      writeItemOption(draft, id, 'showHint', value ? undefined : false);
+    },
+  });
+  hintSwitch.classList.add('sst-reorder__details-switch');
+  details.appendChild(hintSwitch);
+
+  function refreshHintToggle() {
+    const available = builtIn || Boolean(options().hint);
+    hintSwitch.hidden = !available;
+    if (!available) {
+      const button = hintSwitch.querySelector('.sst-switch');
+      if (button) button.setAttribute('aria-checked', 'true');
+    }
+  }
+  refreshHintToggle();
+
+  return details;
+}
+
+/**
+ * The visible label of a row, for announcements.
+ */
 function rowLabel(row) {
-  const label = row ? row.querySelector('.sst-reorder__label') : null;
+  const label = row ? row.querySelector('.sst-reorder__summary .sst-reorder__label') : null;
   return label && typeof label.textContent === 'string'
     ? label.textContent
     : '';
@@ -1001,7 +1211,9 @@ function removeSeparatorRow({ draft, card, row }) {
   const rows = rowNodes(card);
   const index = rows.indexOf(row);
   if (index < 0) return;
+  const id = row.dataset.actionId;
   row.remove();
+  clearItemOptions(draft, id);
   syncDraftOrder(draft, card);
   refreshRowStates(card);
   announce(card, t('share.separatorRemoved'));
@@ -1076,13 +1288,16 @@ function addSeparator({ draft, card }) {
   // the end instead of trimming a copy of the list first.
   let anchor = null;
   for (let index = rows.length - 1; index >= 0; index -= 1) {
-    if (rows[index].dataset.actionId !== SHARE_SEPARATOR_ID) {
+    if (!isSeparatorId(rows[index].dataset.actionId)) {
       anchor = rows[index];
       break;
     }
   }
 
-  const row = createItemRow({ draft, card, id: SHARE_SEPARATOR_ID });
+  // Each new divider gets its own id, so it can carry its own title; the
+  // legacy bare `separator` token stays reserved for the default order.
+  const id = nextSeparatorId(rows);
+  const row = createItemRow({ draft, card, id });
   const list = rowContainer(card);
   // Insert *above* the last action, not after it: a divider between the last
   // two entries is visible, while one below the last entry is collapsed away
@@ -1095,6 +1310,20 @@ function addSeparator({ draft, card }) {
   announce(card, t('share.separatorAdded'));
   const addButton = card.querySelector('.sst-reorder__add-btn');
   if (addButton) addButton.focus({ preventScroll: true });
+}
+
+/**
+ * The next free generated divider id (`separator-1`, `separator-2`, …) for the
+ * rows on screen.
+ *
+ * @param {HTMLElement[]} rows
+ * @returns {string}
+ */
+function nextSeparatorId(rows) {
+  const used = new Set(rows.map((row) => row.dataset.actionId));
+  let index = 1;
+  while (used.has(`${SHARE_SEPARATOR_ID}-${index}`)) index += 1;
+  return `${SHARE_SEPARATOR_ID}-${index}`;
 }
 
 /**

@@ -112,10 +112,33 @@ export const SHARE_ACTION_IDS = Object.freeze([
 ]);
 
 /**
- * The token a user-placed divider occupies in `share.actionOrder`. It is not an
- * action: it has no visibility switch and may appear more than once.
+ * The token a user-placed divider occupies in `share.actionOrder`. A record
+ * may carry several dividers; each keeps its own id so it can have its own
+ * title. The bare token is the original separator id and is kept for legacy
+ * records and the default order; `-1`, `-2` and so on are generated ids.
  */
 export const SHARE_SEPARATOR_ID = 'separator';
+
+/** Prefix of a generated, uniquely titled divider id (`separator-1`). */
+export const SHARE_SEPARATOR_PREFIX = `${SHARE_SEPARATOR_ID}-`;
+
+/** Longest custom menu title kept in `share.itemOptions`. */
+export const SHARE_ITEM_TITLE_MAX = 60;
+
+/** Longest custom menu description kept in `share.itemOptions`. */
+export const SHARE_ITEM_HINT_MAX = 160;
+
+/**
+ * Whether a `share.actionOrder` entry is a divider (the legacy token or one of
+ * the generated ids).
+ *
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function isSeparatorId(value) {
+  return value === SHARE_SEPARATOR_ID
+    || (typeof value === 'string' && /^separator-\d+$/.test(value));
+}
 
 /** Upper bound for `share.actionOrder`, separators included. */
 export const SHARE_ACTION_ORDER_MAX = 64;
@@ -154,6 +177,12 @@ export const DEFAULT_SETTINGS = deepFreeze({
       'settings',
       'about',
     ],
+    /**
+     * Per-entry overrides, keyed by an action id or a divider id:
+     * `{ title?, hint?, showHint? }`. Absent keys mean "use the built-in
+     * label and description".
+     */
+    itemOptions: {},
   },
   screenshot: {
     scale: 2,

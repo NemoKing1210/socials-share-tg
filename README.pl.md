@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 
 Userscript dodający przycisk udostępniania w Telegramie do wpisów w X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr i Medium. Jedno kliknięcie wysyła link z tekstem podglądu, kopiuje tekst wpisu albo umieszcza w schowku zrzut PNG — lub obraz z wpisu — gotowy do wklejenia w dowolnym czacie Telegrama.
 
@@ -105,6 +105,7 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `share.actions.about` | `true` | Pokazuj „O skrypcie” w menu |
 | `share.showHints` | `true` | Pokazuj krótkie opisy pod pozycjami menu |
 | `share.actionOrder` | wszystkie osiem id i jeden separator | Kolejność pozycji menu wraz z separatorami; wpis `separator` to linia, którą można dodać, przenieść lub usunąć; nieznane id są odrzucane, a brakujące pozycje dopisywane na końcu |
+| `share.itemOptions` | `{}` | Nadpisania pojedynczych pozycji według id akcji lub separatora: `{ title, hint, showHint }`. Brak klucza oznacza wbudowany tytuł i opis; separatory przyjmują tylko tytuł, a nieznane klucze są odrzucane |
 | `screenshot.scale` | `2` | Gęstość pikseli: `1` lub `2`; szerokość wyniku jest ograniczona do 2160 px |
 | `screenshot.maxHeight` | `4000` | Maksymalna wysokość zrzutu w pikselach (500–8000); wyższe wpisy są zmniejszane |
 | `screenshot.waitForImagesMs` | `3000` | Czas oczekiwania na obrazy wpisu przed zrzutem w milisekundach (0–10000) |

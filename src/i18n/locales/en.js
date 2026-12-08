@@ -130,6 +130,15 @@ export default Object.freeze({
   'share.moveUp': 'Move {item} up',
   'share.moveDown': 'Move {item} down',
   'share.dragHandle': 'Drag to reorder: {item}',
+  'share.itemDetails': 'Details for {item}',
+  'share.itemTitle': 'Title',
+  'share.itemTitleFor': 'Title for {item}',
+  'share.itemHint': 'Description',
+  'share.itemHintFor': 'Description for {item}',
+  'share.itemHintPlaceholder': 'Leave empty for the default description',
+  'share.itemShowHint': 'Show this description',
+  'share.itemShowHintDesc': 'Hide only this item’s description; the others keep theirs',
+  'share.separatorTitleDesc': 'A title is printed above the rule in the menu.',
 
   // Screenshot
   'screenshot.scale': 'Scale',

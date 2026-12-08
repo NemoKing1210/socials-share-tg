@@ -184,3 +184,74 @@ test('separators survive normalization, repeat, and are limited in count', async
   }).share.actionOrder;
   assert.ok(huge.length <= SHARE_ACTION_ORDER_MAX);
 });
+
+test('per-entry options keep titles, descriptions and the per-item switch', async () => {
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+  const base = {
+    share: {
+      actionOrder: ['linkText', 'separator-1', 'settings'],
+      itemOptions: {
+        linkText: { title: '  Send to chat  ', hint: 'Custom', showHint: false },
+        'separator-1': { title: 'More', hint: 'ignored', showHint: false },
+        settings: { showHint: true, title: '' },
+        about: { title: 'not in the order' },
+        nope: { title: 'unknown key' },
+      },
+    },
+  };
+  const out = normalizeImportedSettings(base);
+  assert.equal(out.share.itemOptions.linkText.title, 'Send to chat', 'titles are trimmed');
+  assert.equal(out.share.itemOptions.linkText.hint, 'Custom');
+  assert.equal(out.share.itemOptions.linkText.showHint, false);
+  // A divider keeps only its title.
+  assert.equal(out.share.itemOptions['separator-1'].title, 'More');
+  assert.equal('hint' in out.share.itemOptions['separator-1'], false);
+  assert.equal('showHint' in out.share.itemOptions['separator-1'], false);
+  // `showHint: true` is the default, so it is not stored; unknown keys are
+  // dropped. "about" is appended by normalization, so its override survives;
+  // an id outside the final order would not.
+  assert.equal('settings' in out.share.itemOptions, false);
+  assert.equal(out.share.itemOptions.about.title, 'not in the order');
+  assert.equal('nope' in out.share.itemOptions, false);
+
+  // A normalised record round-trips unchanged through JSON.
+  assert.deepEqual(
+    normalizeImportedSettings(JSON.parse(JSON.stringify(out))).share.itemOptions,
+    out.share.itemOptions,
+  );
+});
+
+test('per-entry options are bounded and never throw on junk', async () => {
+  const { SHARE_ITEM_HINT_MAX, SHARE_ITEM_TITLE_MAX } =
+    await import('../src/core/constants.js');
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+  const out = normalizeImportedSettings({
+    share: {
+      actionOrder: ['linkText', 'image'],
+      itemOptions: {
+        linkText: { title: 'x'.repeat(500), hint: 'y'.repeat(500) },
+        image: 'not an object',
+      },
+    },
+  });
+  assert.equal(out.share.itemOptions.linkText.title.length, SHARE_ITEM_TITLE_MAX);
+  assert.equal(out.share.itemOptions.linkText.hint.length, SHARE_ITEM_HINT_MAX);
+  assert.equal('image' in out.share.itemOptions, false);
+});
+
+test('generated separator ids are recognised and normalised as dividers', async () => {
+  const { isSeparatorId } = await import('../src/core/constants.js');
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+  assert.equal(isSeparatorId('separator'), true);
+  assert.equal(isSeparatorId('separator-1'), true);
+  assert.equal(isSeparatorId('separator-x'), false);
+  assert.equal(isSeparatorId('separator-1-2'), false);
+  assert.equal(isSeparatorId('linkText'), false);
+  assert.equal(isSeparatorId(null), false);
+
+  const out = normalizeImportedSettings({
+    share: { actionOrder: ['separator-1', 'linkText', 'separator-1'] },
+  });
+  assert.deepEqual(out.share.actionOrder.slice(0, 3), ['separator-1', 'linkText', 'separator-1'],
+    'generated ids repeat like the legacy token');
+});

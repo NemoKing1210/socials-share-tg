@@ -163,6 +163,10 @@ export const ACTION_ICONS = {
     }
     return node;
   },
+  // Points down; the settings row rotates it while its details are open.
+  chevron: () => glyph([
+    ['path', { d: 'm4.5 6.5 3.5 3.5 3.5-3.5' }],
+  ]),
 };
 
 /** Type glyphs the toast falls back to when no `icon` is given. */

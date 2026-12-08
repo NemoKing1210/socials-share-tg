@@ -8,10 +8,11 @@ import { createIcon } from './icons.js';
  * openShareMenu({ anchor, items, onClose, theme = null })
  *
  * `items` is an ordered list of actions and separators:
- *   Array<{ id, label, icon?, hint?, onSelect } | null>
- * A `null` entry renders a separator; separators never lead or trail the
- * menu and collapse when two would touch. An action without a label or an
- * `onSelect` function is skipped entirely.
+ *   Array<{ id, label, icon?, hint?, onSelect } | { separator: true, label? } | null>
+ * A separator entry renders a divider; with a `label` the title is printed
+ * above the rule. A `null` entry is an untitled divider. Separators never lead
+ * or trail the menu and collapse when two would touch. An action without a
+ * label or an `onSelect` function is skipped entirely.
  *
  * `theme` is the host site's theme ('light' | 'dark' | null). A non-null
  * theme adds the matching `sst-theme-*` class; `null` lets the stylesheet
@@ -165,11 +166,9 @@ function buildMenu(items) {
   let lastWasSeparator = true;
 
   for (const item of list) {
-    if (item == null) {
+    if (item == null || (typeof item === 'object' && item.separator === true)) {
       if (!lastWasSeparator && records.length) {
-        const separator = el('div', SEPARATOR_CLASS);
-        separator.setAttribute('role', 'separator');
-        menu.appendChild(separator);
+        menu.appendChild(buildSeparator(item));
         lastWasSeparator = true;
       }
       continue;
@@ -190,6 +189,33 @@ function buildMenu(items) {
   }
 
   return { menu, records };
+}
+
+/**
+ * Build a divider. A titled divider is a labelled group (the title above the
+ * rule) that assistive technology announces; an untitled one is a plain
+ * separator. The title is page-derived text and is set through `textContent`.
+ *
+ * @param {object|null|undefined} item the separator entry, possibly titled
+ * @returns {HTMLElement}
+ */
+function buildSeparator(item) {
+  const label = item && typeof item === 'object' && item.label != null
+    ? String(item.label)
+    : '';
+  if (!label) {
+    const separator = el('div', SEPARATOR_CLASS);
+    separator.setAttribute('role', 'separator');
+    return separator;
+  }
+  const group = el('div', `${SEPARATOR_CLASS} ${SEPARATOR_CLASS}--titled`);
+  group.setAttribute('role', 'separator');
+  group.setAttribute('aria-label', label);
+  const title = el('span', 'sst-menu__separator-title');
+  title.setAttribute('aria-hidden', 'true');
+  title.textContent = label;
+  group.appendChild(title);
+  return group;
 }
 
 /**
@@ -219,7 +245,9 @@ function buildItem(item, index) {
   label.textContent = item.label == null ? '' : String(item.label);
   node.appendChild(label);
 
-  if (item.hint !== undefined && item.hint !== null && item.hint !== '') {
+  // The description may still exist but be switched off for this entry; the
+  // item is then a single-line row with no hint slot.
+  if (item.showHint !== false && item.hint !== undefined && item.hint !== null && item.hint !== '') {
     const hint = el('span', HINT_CLASS);
     hint.textContent = String(item.hint);
     node.appendChild(hint);

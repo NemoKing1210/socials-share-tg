@@ -15,7 +15,7 @@
 import {
   DEFAULT_SETTINGS,
   SHARE_ACTION_IDS,
-  SHARE_SEPARATOR_ID,
+  isSeparatorId,
 } from '../../core/constants.js';
 import { getShareSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
@@ -90,26 +90,9 @@ function hasText(adapter, post) {
  * @returns {{ id: string, label: string, icon: string, hint?: string, onSelect: Function }}
  */
 function menuItem(id, icon, onSelect, hint) {
-  const item = { id, label: t(`menu.${id}`), icon, onSelect };
+  const item = { id, label: t(`menu.${id}`), icon, onSelect, hasHint: Boolean(hint), showHint: true };
   if (hint) item.hint = hint;
   return item;
-}
-
-/**
- * Drop every item hint when the user turned descriptions off. Both paths —
- * building the items and rendering them — stay independent of the setting.
- *
- * @param {Array<object|null>} items
- * @param {object} share
- * @returns {Array<object|null>}
- */
-function applyHintSetting(items, share) {
-  if (share.showHints !== false) return items;
-  return items.map((item) => {
-    if (!item || typeof item !== 'object') return item;
-    const { hint, ...rest } = item;
-    return rest;
-  });
 }
 
 /**
@@ -258,6 +241,49 @@ export async function copyText(ctx = {}) {
 }
 
 /**
+ * Whether a built-in item has a description of its own, so the settings card
+ * can offer the per-item switch only where it means something.
+ *
+ * @param {string} id
+ * @returns {boolean}
+ */
+function builtInHint(id) {
+  return id === 'screenshot' || id === 'image';
+}
+
+/**
+ * Apply the per-entry and global description settings to one item.
+ *
+ * The global `showHints` switch turns every description off; a per-entry
+ * `showHint: false` turns its own off; a custom `hint` replaces the built-in
+ * text. A custom title replaces the label. The returned item always carries
+ * `hasHint` and `showHint`, so the menu renderer can decide on its own.
+ *
+ * @param {object} item
+ * @param {object|null|undefined} options
+ * @param {boolean} hintsOn
+ * @returns {object}
+ */
+function applyItemOptions(item, options, hintsOn) {
+  const override = options && typeof options === 'object' ? options : null;
+  const next = { ...item };
+  if (override) {
+    if (typeof override.title === 'string' && override.title !== '') {
+      next.label = override.title;
+    }
+    if (typeof override.hint === 'string' && override.hint !== '') {
+      next.hint = override.hint;
+    }
+  }
+  const showHint = hintsOn && !(override && override.showHint === false);
+  const hasHint = Boolean(override && override.hint) || builtInHint(item.id);
+  next.hasHint = hasHint;
+  next.showHint = showHint;
+  if (!showHint || !next.hint) delete next.hint;
+  return next;
+}
+
+/**
  * Build one menu item by id, or `null` when it cannot apply to this post (no
  * text, no media) or its handler is not registered yet.
  *
@@ -308,13 +334,29 @@ function menuItemFor(id, ctx, adapter, post) {
 }
 
 /**
+ * Build a divider entry. A titled divider keeps its title on the separator
+ * item so the menu can print it above the rule; an untitled one is `null`,
+ * the marker the menu renderer collapses and draws as a plain rule.
+ *
+ * @param {string} id the divider's order id
+ * @param {object|null|undefined} options
+ * @returns {{ separator: true, id: string, label?: string } | null}
+ */
+function separatorFor(id, options) {
+  const title = options && typeof options.title === 'string' ? options.title : '';
+  if (!title) return null;
+  return { separator: true, id, label: title };
+}
+
+/**
  * Build the menu's entry list.
  *
- * The order comes from `share.actionOrder`; a `separator` entry becomes a
- * divider, items disabled in `share.actions` and items unavailable for this
- * post are skipped. Dividers the user placed are kept as-is — the menu
- * renderer collapses adjacent ones and drops leading/trailing ones, so the
- * list may contain two in a row when an item between them was skipped.
+ * The order comes from `share.actionOrder`; a divider entry becomes a rule,
+ * items disabled in `share.actions` and items unavailable for this post are
+ * skipped. Dividers the user placed are kept as-is — the menu renderer
+ * collapses adjacent ones and drops leading/trailing ones, so the list may
+ * contain two in a row when an item between them was skipped. Per-entry
+ * titles and descriptions from `share.itemOptions` are applied last.
  *
  * @param {{ adapter?: unknown, post?: unknown }} [ctx]
  * @returns {Array<object|null>}
@@ -326,12 +368,18 @@ export function buildMenuItems(ctx = {}) {
     ? share.actions
     : {};
   const order = Array.isArray(share.actionOrder) ? share.actionOrder : SHARE_ACTION_IDS;
+  const options = share.itemOptions && typeof share.itemOptions === 'object'
+    ? share.itemOptions
+    : {};
   const itemCtx = { adapter, post };
   const items = [];
 
+  // Normalisation appends actions missing from an explicit order, so a
+  // divider the user placed under the last real action can end up before the
+  // appended ones. A divider that trails every *visible* entry is dropped.
   for (const entry of order) {
-    if (entry === SHARE_SEPARATOR_ID) {
-      items.push(null);
+    if (isSeparatorId(entry)) {
+      items.push(separatorFor(entry, options[entry]));
       continue;
     }
     if (actions[entry] === false) continue;
@@ -339,7 +387,33 @@ export function buildMenuItems(ctx = {}) {
     if (item) items.push(item);
   }
 
-  return applyHintSetting(collapseSeparators(items), share);
+  return applyItemOptionsAll(collapseSeparators(items), options, share.showHints !== false);
+}
+
+/**
+ * Apply the per-entry overrides to the whole list, after the dividers have
+ * been collapsed, so an entry that was dropped does not affect its neighbours.
+ *
+ * @param {Array<object|null>} items
+ * @param {Record<string, object>} options
+ * @param {boolean} hintsOn
+ * @returns {Array<object|null>}
+ */
+function applyItemOptionsAll(items, options, hintsOn) {
+  return items.map((item) => {
+    if (!item || typeof item !== 'object' || item.separator === true) return item;
+    return applyItemOptions(item, options[item.id], hintsOn);
+  });
+}
+
+/**
+ * Whether a built menu entry is a divider (titled or plain).
+ *
+ * @param {Array<object|null>} items
+ * @returns {boolean}
+ */
+function isDividerEntry(item) {
+  return item === null || (item && typeof item === 'object' && item.separator === true);
 }
 
 /**
@@ -353,15 +427,15 @@ export function buildMenuItems(ctx = {}) {
 function collapseSeparators(items) {
   const result = [];
   for (const item of items) {
-    if (item === null) {
+    if (isDividerEntry(item)) {
       if (!result.length) continue;
-      if (result[result.length - 1] === null) continue;
-      result.push(null);
+      if (isDividerEntry(result[result.length - 1])) continue;
+      result.push(item);
       continue;
     }
     result.push(item);
   }
-  while (result.length && result[result.length - 1] === null) result.pop();
+  while (result.length && isDividerEntry(result[result.length - 1])) result.pop();
   return result;
 }
 

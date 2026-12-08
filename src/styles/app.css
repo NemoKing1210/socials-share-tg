@@ -380,6 +380,30 @@
   border: 0;
 }
 
+/* A titled divider prints its title above the rule, like a menu group label. */
+.sst-menu__separator--titled {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  margin-top: 8px;
+  background: none;
+}
+
+.sst-menu__separator-title {
+  margin-bottom: 6px;
+  color: var(--sst-text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.sst-menu__separator--titled::after {
+  content: '';
+  height: 1px;
+  background: var(--sst-separator);
+}
+
 @keyframes sst-menu-in {
   from {
     opacity: 0;
@@ -1420,11 +1444,18 @@ html.sst-dock-resizing * {
 
 .sst-reorder__row {
   display: flex;
+  flex-direction: column;
+  min-height: 56px;
+  padding: 0;
+  transition: background-color .12s ease;
+}
+
+.sst-reorder__summary {
+  display: flex;
   align-items: center;
   gap: 10px;
   min-height: 56px;
   padding: 8px 16px 8px 10px;
-  transition: background-color .12s ease;
 }
 
 .sst-reorder__row:hover {
@@ -1433,6 +1464,89 @@ html.sst-dock-resizing * {
 
 .sst-reorder__row + .sst-reorder__row {
   border-top: 1px solid var(--sst-separator);
+}
+
+/*
+ * The details panel sits under the summary line. A custom title marks the row
+ * with a brand-tinted label, so an overridden entry is visible at a glance.
+ */
+.sst-reorder__details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 16px 16px 58px;
+}
+
+.sst-reorder__details[hidden] {
+  display: none;
+}
+
+.sst-reorder__details-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sst-reorder__details-title {
+  color: var(--sst-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
+.sst-reorder__details-note {
+  margin: 0;
+  color: var(--sst-text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.sst-reorder__details-switch.sst-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--sst-separator);
+}
+
+.sst-reorder__row--custom .sst-reorder__label {
+  color: var(--sst-brand);
+}
+
+.sst-reorder__details-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  color: var(--sst-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease;
+}
+
+.sst-reorder__details-toggle:hover {
+  color: var(--sst-text);
+  background: var(--sst-surface-sunken);
+}
+
+.sst-reorder__details-toggle:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
+.sst-reorder__details-toggle svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  transition: transform .18s ease;
+}
+
+.sst-reorder__details-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
 .sst-reorder__handle {
@@ -1570,6 +1684,12 @@ html.sst-dock-resizing * {
  */
 .sst-reorder__row--separator {
   background: var(--sst-surface-sunken);
+}
+
+/* The open details panel sits on the card surface, not the tinted row. */
+.sst-reorder__row--separator .sst-reorder__details {
+  background: var(--sst-surface);
+  border-top: 1px solid var(--sst-separator);
 }
 
 .sst-reorder__separator {
