@@ -99,6 +99,18 @@ function deepFreeze(value) {
   return value;
 }
 
+/** Share-menu item ids in default order. */
+export const SHARE_ACTION_IDS = Object.freeze([
+  'linkText',
+  'linkOnly',
+  'screenshot',
+  'image',
+  'copyLink',
+  'copyText',
+  'settings',
+  'about',
+]);
+
 /** Default settings, exactly as spec §11 (sites built from `SITE_IDS`). */
 export const DEFAULT_SETTINGS = deepFreeze({
   language: 'auto',
@@ -118,7 +130,10 @@ export const DEFAULT_SETTINGS = deepFreeze({
       image: true,
       copyLink: true,
       copyText: true,
+      settings: true,
+      about: true,
     },
+    actionOrder: ['linkText', 'linkOnly', 'screenshot', 'image', 'copyLink', 'copyText', 'settings', 'about'],
   },
   screenshot: {
     scale: 2,

@@ -15,6 +15,7 @@ import {
   PANEL_WIDTH_MAX,
   PANEL_WIDTH_MIN,
   SETTINGS_KEY,
+  SHARE_ACTION_IDS,
   SHARE_TEXT_TRIM_MAX,
   SUPPORTED_LANGUAGES,
   TOAST_MAX_DURATION_MS,
@@ -188,6 +189,29 @@ function normalizeActions(raw, fallback) {
 }
 
 /**
+ * Keep the fallback's items in a valid order: drop unknown ids and
+ * duplicates, then append any missing id in its default position. An
+ * unusable value yields the fallback order.
+ *
+ * @param {unknown} raw
+ * @param {readonly string[]} fallbackOrder
+ * @returns {string[]}
+ */
+function normalizeActionOrder(raw, fallbackOrder) {
+  const source = Array.isArray(raw) ? raw : [];
+  const result = [];
+  for (const id of source) {
+    if (typeof id === 'string'
+      && fallbackOrder.includes(id)
+      && !result.includes(id)) result.push(id);
+  }
+  for (const id of fallbackOrder) {
+    if (!result.includes(id)) result.push(id);
+  }
+  return result;
+}
+
+/**
  * @param {unknown} raw
  * @param {object} fallback
  * @returns {object}
@@ -199,6 +223,7 @@ function normalizeShare(raw, fallback) {
     textTemplate: normalizeTemplate(source.textTemplate, fallback.textTemplate),
     textTrim: normalizeInteger(source.textTrim, fallback.textTrim, 0, SHARE_TEXT_TRIM_MAX),
     actions: normalizeActions(source.actions, fallback.actions),
+    actionOrder: normalizeActionOrder(source.actionOrder, SHARE_ACTION_IDS),
   };
 }
 

@@ -99,3 +99,47 @@ test('panel width defaults to 720 and normalises into its bounds', async () => {
   assert.equal(normalizeImportedSettings({ panel: { width: 733.6 } }).panel.width, 734);
   assert.deepEqual(normalizeImportedSettings({ panel: null }).panel, { width: 720 });
 });
+
+test('menu order defaults to all eight items and normalizes unknown input', async () => {
+  const { SHARE_ACTION_IDS, getDefaults } = await import('../src/core/constants.js');
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+
+  assert.deepEqual([...SHARE_ACTION_IDS], [
+    'linkText', 'linkOnly', 'screenshot', 'image',
+    'copyLink', 'copyText', 'settings', 'about',
+  ]);
+  assert.deepEqual(getDefaults().share.actionOrder, [...SHARE_ACTION_IDS]);
+  assert.equal(getDefaults().share.actions.settings, true);
+  assert.equal(getDefaults().share.actions.about, true);
+
+  assert.deepEqual(normalizeImportedSettings({}).share.actionOrder, [...SHARE_ACTION_IDS]);
+  assert.deepEqual(
+    normalizeImportedSettings({ share: { actionOrder: 'nope' } }).share.actionOrder,
+    [...SHARE_ACTION_IDS],
+  );
+
+  // Unknown entries dropped, duplicates collapsed, missing ids appended last.
+  const partial = normalizeImportedSettings({
+    share: { actionOrder: ['about', 'nope', 'linkText', 'about', 42] },
+  }).share.actionOrder;
+  assert.deepEqual(partial, [
+    'about', 'linkText',
+    'linkOnly', 'screenshot', 'image', 'copyLink', 'copyText', 'settings',
+  ]);
+
+  // Legacy record: no actionOrder, no settings/about keys.
+  const legacy = normalizeImportedSettings({
+    share: { actions: { linkText: false } },
+  });
+  assert.deepEqual(legacy.share.actionOrder, [...SHARE_ACTION_IDS]);
+  assert.equal(legacy.share.actions.linkText, false);
+  assert.equal(legacy.share.actions.settings, true);
+  assert.equal(legacy.share.actions.about, true);
+
+  // A saved backup round-trips its order.
+  const saved = normalizeImportedSettings({ share: { actionOrder: ['about', 'settings', 'linkText'] } });
+  assert.deepEqual(
+    normalizeImportedSettings(JSON.parse(JSON.stringify(saved))).share.actionOrder,
+    saved.share.actionOrder,
+  );
+});
