@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.1-blue)](CHANGELOG.md)
 
 X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium의 게시물에 Telegram 공유 버튼을 추가하는 유저스크립트입니다. 한 번의 클릭으로 미리보기 텍스트가 포함된 링크를 보내거나, 게시물 텍스트를 복사하거나, PNG 스크린샷 — 또는 게시물의 이미지 — 을 클립보드에 넣어 원하는 Telegram 채팅에 붙여넣을 수 있습니다.
 
