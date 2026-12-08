@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.1] — 2026-12-08
+
+### Changed
+
+- **The share menu looks like the settings rail.** The popover now takes the same Telegram palette as the dock and confirm dialog (light and dark, following the host site), a 12 px card radius, 14 px rows with 8 px hover pills, 18 px icons, muted 12.5 px hints and hairline separators, so the button menu and the settings panel read as one UI.
+
 ## [0.2.0] — 2026-12-08
 
 ### Added
@@ -77,6 +83,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.2.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.1
 [0.2.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.0
 [0.1.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.2
 [0.1.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.1

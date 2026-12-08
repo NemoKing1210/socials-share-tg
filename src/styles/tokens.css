@@ -58,15 +58,17 @@
 }
 
 /*
- * Telegram palette for the settings surfaces only.
+ * Telegram palette for the settings surfaces and the share menu.
  *
- * The share menu, toasts and the screenshot preview keep the neutral shared
- * palette above; the settings dock and the settings confirm dialog echo
- * Telegram's own colours. Both blocks below declare the same token set, so an
+ * The toasts and the screenshot preview keep the neutral shared palette above;
+ * the settings dock, the settings confirm dialog and the share-menu popover
+ * echo Telegram's own colours, so the button menu reads as part of the same
+ * UI as the settings rail. Both blocks below declare the same token set, so an
  * element carrying `sst-theme-dark` redefines every one of them.
  */
 .sst-panel,
-.sst-confirm {
+.sst-confirm,
+.sst-menu {
   --sst-brand: #3390ec;
   --sst-brand-strong: #2b7fce;
   --sst-brand-soft: rgba(51, 144, 236, .12);
@@ -91,7 +93,8 @@
 }
 
 .sst-theme-dark .sst-panel,
-.sst-confirm.sst-theme-dark {
+.sst-confirm.sst-theme-dark,
+.sst-menu.sst-theme-dark {
   --sst-brand: #5288c1;
   --sst-brand-strong: #6a9bd0;
   --sst-brand-soft: rgba(82, 136, 193, .2);

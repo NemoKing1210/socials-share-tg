@@ -235,27 +235,34 @@
 
 /* --- Share menu --------------------------------------------------------- */
 
+/*
+ * The popover mirrors the settings rail: the same Telegram palette, a card at
+ * the rail's 12 px radius, rows on the rail's 56 px rhythm (a 14 px label and
+ * an optional muted hint), 8 px hover pills and hairline separators. The
+ * palette tokens are scoped to `.sst-menu` in tokens.css.
+ */
 .sst-menu {
   position: fixed;
   z-index: var(--sst-z-menu);
   box-sizing: border-box;
-  min-width: 200px;
-  max-width: min(300px, calc(100vw - 16px));
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 16px));
   max-height: calc(100vh - 16px);
   margin: 0;
-  padding: 4px;
+  padding: 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--sst-text);
   background: var(--sst-surface);
   border: 1px solid var(--sst-border);
-  border-radius: var(--sst-radius);
+  border-radius: 12px;
   box-shadow: var(--sst-shadow);
   font-family: var(--sst-font);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   transform-origin: top left;
   animation: sst-menu-in .12s ease-out;
+  scrollbar-width: thin;
 }
 
 .sst-menu--above {
@@ -271,36 +278,46 @@
 
 /*
  * With no site theme, the popover follows the OS. The token values mirror
- * the `.sst-theme-dark` block in tokens.css, scoped to the menu.
+ * the scoped dark block in tokens.css, so the menu keeps the rail's palette
+ * in both modes.
  */
 @media (prefers-color-scheme: dark) {
   .sst-menu:not(.sst-theme-light) {
-    --sst-surface: #1c1f24;
-    --sst-surface-raised: #262a31;
-    --sst-border: rgba(255, 255, 255, .16);
-    --sst-text: #e6edf3;
-    --sst-text-muted: #9aa4b0;
-    --sst-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+    --sst-brand: #5288c1;
+    --sst-brand-strong: #6a9bd0;
+    --sst-brand-soft: rgba(82, 136, 193, .2);
+    --sst-surface: #232e3c;
+    --sst-surface-raised: #2b3a4a;
+    --sst-surface-sunken: #17212b;
+    --sst-border: #101921;
+    --sst-border-strong: #33475b;
+    --sst-separator: #101921;
+    --sst-text: #ffffff;
+    --sst-text-muted: #7f91a4;
+    --sst-shadow: 0 12px 32px rgba(0, 0, 0, .55);
   }
 }
 
 .sst-menu__item {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  column-gap: 8px;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 10px;
   align-items: start;
   box-sizing: border-box;
   width: 100%;
+  min-height: 40px;
   margin: 0;
-  padding: 7px 10px;
+  padding: 9px 10px;
   color: inherit;
   background: none;
   border: 0;
-  border-radius: calc(var(--sst-radius) - 4px);
+  border-radius: 8px;
   font: inherit;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
   user-select: none;
+  transition: background-color .12s ease;
 }
 
 .sst-menu__item:hover,
@@ -310,8 +327,16 @@
 }
 
 .sst-menu__item:focus-visible {
-  outline: 1px solid var(--sst-brand);
-  outline-offset: -1px;
+  outline: 2px solid var(--sst-brand);
+  outline-offset: -2px;
+}
+
+.sst-menu__item:active {
+  background: var(--sst-brand-soft);
+}
+
+.sst-menu__item:active .sst-menu__icon {
+  color: var(--sst-brand);
 }
 
 .sst-menu__icon {
@@ -319,15 +344,15 @@
   grid-row: 1 / span 2;
   align-items: center;
   justify-content: center;
-  width: 16px;
+  width: 18px;
   height: 18px;
   color: var(--sst-text-muted);
 }
 
 .sst-menu__icon svg {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
 .sst-menu__label {
@@ -338,16 +363,17 @@
 
 .sst-menu__hint {
   grid-column: 2;
-  margin-top: 1px;
+  margin-top: 2px;
   color: var(--sst-text-muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .sst-menu__separator {
   height: 1px;
-  margin: 4px 6px;
-  background: var(--sst-border);
+  margin: 4px 10px;
+  background: var(--sst-separator);
   border: 0;
 }
 
@@ -366,6 +392,10 @@
 @media (prefers-reduced-motion: reduce) {
   .sst-menu {
     animation: none;
+  }
+
+  .sst-menu__item {
+    transition: none;
   }
 }
 

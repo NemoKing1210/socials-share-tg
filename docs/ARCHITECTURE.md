@@ -169,7 +169,7 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 - Adapters never touch the network, storage, clipboard or UI.
 - The screenshot never leaves the browser; there is no upload path in the code.
 - All injected classes and ids are `sst-`-prefixed; the script does not restyle page classes. While the settings dock is open it adds `sst-dock-open` to `<html>` and pads `body` by the rail width so the page is pushed aside, never covered; those are the only page-level rules besides the `sst-busy` capture hide. A drag adds `sst-dock-resizing` to `<html>` for the duration, which suspends the page's padding transition.
-- Every settings colour comes from a token. `tokens.css` scopes a Telegram palette to `.sst-panel` and `.sst-confirm` (light and, through `.sst-theme-dark`, dark); the share menu, toasts and preview modal keep the neutral shared palette.
+- Every settings colour comes from a token. `tokens.css` scopes a Telegram palette to `.sst-panel`, `.sst-confirm` and `.sst-menu` (light and, through `.sst-theme-dark`, dark), so the share menu reads as part of the settings rail; the toasts and preview modal keep the neutral shared palette.
 - Storage key is `sst_settings_v1`; injected CSS prefix is `sst-`.
 - Every locale has the same keys in the same order; English is the reference and fallback.
 - Clipboard writes happen only from a user gesture.

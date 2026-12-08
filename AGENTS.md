@@ -50,11 +50,16 @@ Deduplicate outermost posts carefully: `closest()` includes the element itself, 
 
 `package.json` is the single source of the version: `vite.config.js` writes it into `@version`, and the About page reads it from the manager. Never hand-edit a version anywhere else.
 
-- Every user-facing change — feature, fix, i18n or site-adapter update — adds an entry under `[Unreleased]` in `CHANGELOG.md` in the same commit. Internal refactors that change nothing a user can see may skip it.
-- When the changes are ready to ship, cut a release instead of leaving them unreleased: bump the version with SemVer (`npm version <major|minor|patch> --no-git-tag-version` updates `package.json` and `package-lock.json`; features are minor, fixes are patch), move the `[Unreleased]` entries under a new `## [x.y.z] — YYYY-MM-DD` heading, and add its link definition at the bottom of the changelog.
-- Update the version badge (`version-x.y.z-blue`) in all ten READMEs.
-- Rebuild the artifacts before running the full suite: `npm run ci`, then `npm test`. `test/version.test.js` fails when `package.json`, `package-lock.json`, `CHANGELOG.md`, the README badges and the generated `@version` disagree.
-- Commit `package.json`, `package-lock.json`, `CHANGELOG.md`, the ten READMEs and both rebuilt root artifacts together, then tag `vx.y.z`.
+- Every user-facing change — feature, fix, i18n or site-adapter update — must **bump the version and add a changelog entry in the same change**. Never leave a user-facing change unreleased: there is no "finish it first, release later" step.
+  - New functionality, a new adapter, a new setting or any other feature → minor (`npm version minor --no-git-tag-version`).
+  - A fix, a correction or a restyle of existing behaviour (including CSS) → patch (`npm version patch --no-git-tag-version`).
+  - A breaking change → major.
+- `npm version <level> --no-git-tag-version` updates `package.json` and `package-lock.json`. Then, in the same change:
+  1. Move the `[Unreleased]` entries under a new `## [x.y.z] — YYYY-MM-DD` heading and add its link definition at the bottom of the changelog.
+  2. Update the version badge (`version-x.y.z-blue`) in all ten READMEs.
+  3. Rebuild the artifacts: `npm run ci`, then run `npm test`.
+  4. Commit `package.json`, `package-lock.json`, `CHANGELOG.md`, the ten READMEs and both rebuilt root artifacts together, then tag `vx.y.z`.
+- `test/version.test.js` fails when `package.json`, `package-lock.json`, `CHANGELOG.md`, the README badges and the generated `@version` disagree, so a stale version is a red suite, not a style preference. Internal refactors that change nothing a user can see may skip the bump.
 
 ## Documentation
 

@@ -117,21 +117,34 @@ test('every tab-specific class is styled', () => {
 });
 
 test('the settings surfaces use the Telegram palette in both modes', () => {
-  const light = tokensCss.match(/\.sst-panel,\s*\.sst-confirm\s*\{([^}]*)\}/);
+  const light = tokensCss.match(/\.sst-panel,\s*\.sst-confirm,\s*\.sst-menu\s*\{([^}]*)\}/);
   assert.ok(light, 'the scoped light palette exists');
   assert.match(light[1], /--sst-brand:\s*#3390ec/i);
 
-  const dark = tokensCss.match(/\.sst-theme-dark\s+\.sst-panel,\s*\.sst-confirm\.sst-theme-dark\s*\{([^}]*)\}/);
+  const dark = tokensCss.match(/\.sst-theme-dark\s+\.sst-panel,\s*\.sst-confirm\.sst-theme-dark,\s*\.sst-menu\.sst-theme-dark\s*\{([^}]*)\}/);
   assert.ok(dark, 'the scoped dark palette exists');
   assert.match(dark[1], /--sst-brand:\s*#5288c1/i);
+});
+
+test('the share menu shares the settings rail palette', () => {
+  assert.match(tokensCss, /\.sst-panel,\s*\.sst-confirm,\s*\.sst-menu\s*\{/,
+    'the popover gets the Telegram palette, not the neutral one');
+  assert.match(tokensCss, /\.sst-menu\.sst-theme-dark\s*\{/,
+    'a dark menu gets the scoped dark palette');
+  assert.match(appCss, /\.sst-menu\s*\{[^}]*border-radius:\s*12px/,
+    'the popover uses the settings card radius');
+  assert.match(appCss, /\.sst-menu__item\s*\{[^}]*border-radius:\s*8px/,
+    'a menu row uses the settings nav pill');
+  assert.match(appCss, /\.sst-menu__separator\s*\{[^}]*background:\s*var\(--sst-separator\)/,
+    'the separator uses the settings hairline token');
 });
 
 test('every scoped settings token is defined in both modes', () => {
   const names = (text) => new Set(
     Array.from(text.matchAll(/(--sst-[\w-]+)\s*:/g)).map((match) => match[1]),
   );
-  const light = tokensCss.match(/\.sst-panel,\s*\.sst-confirm\s*\{([^}]*)\}/)[1];
-  const dark = tokensCss.match(/\.sst-theme-dark\s+\.sst-panel,\s*\.sst-confirm\.sst-theme-dark\s*\{([^}]*)\}/)[1];
+  const light = tokensCss.match(/\.sst-panel,\s*\.sst-confirm,\s*\.sst-menu\s*\{([^}]*)\}/)[1];
+  const dark = tokensCss.match(/\.sst-theme-dark\s+\.sst-panel,\s*\.sst-confirm\.sst-theme-dark,\s*\.sst-menu\.sst-theme-dark\s*\{([^}]*)\}/)[1];
   const lightNames = names(light);
   for (const name of names(dark)) {
     assert.ok(lightNames.has(name), `${name} is defined in both modes`);
