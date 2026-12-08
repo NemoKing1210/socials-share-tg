@@ -99,6 +99,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': 'Sprawdź, czy adapter witryny działa na tej stronie',
   'sites.diagnosed': 'Witryna: {site}; znalezione wpisy: {posts}; zamontowano: {mounted}',
   'sites.noAdapter': 'Brak adaptera dla tej witryny',
+  'sites.openSite': 'Otwórz {site}',
 
   // Udostępnianie
   'share.target': 'Cel Telegrama',

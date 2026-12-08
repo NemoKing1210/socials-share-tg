@@ -100,6 +100,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': 'Check if a site adapter is working on this page',
   'sites.diagnosed': 'Site: {site}; posts found: {posts}; mounted: {mounted}',
   'sites.noAdapter': 'No adapter for this site',
+  'sites.openSite': 'Open {site}',
 
   // Sharing
   'share.target': 'Telegram target',

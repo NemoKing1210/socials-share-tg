@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
 
 X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium의 게시물에 Telegram 공유 버튼을 추가하는 유저스크립트입니다. 한 번의 클릭으로 미리보기 텍스트가 포함된 링크를 보내거나, 게시물 텍스트를 복사하거나, PNG 스크린샷 — 또는 게시물의 이미지 — 을 클립보드에 넣어 원하는 Telegram 채팅에 붙여넣을 수 있습니다.
 
@@ -79,7 +79,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 
 ## 설정
 
-설정은 유저스크립트 관리자가 `sst_settings_v1` 아래에 저장하며 `localStorage`를 대체 수단으로 사용합니다. 패널은 관리자의 스크립트 메뉴 명령 또는 공유 메뉴의 **설정** / **스크립트 정보** 항목에서 엽니다. 오른쪽에서 열려 페이지를 밀어내므로 설정과 페이지를 비교하면서 페이지를 계속 사용할 수 있습니다. 왼쪽 가장자리를 끌어 너비를 조절하며(기본 720 px, 380–1200 px), 사이트의 밝은/어두운 테마를 따릅니다. 탭은 일반, 게시, 시스템 제목 아래로 묶여 있고, 각 페이지는 짧은 설명으로 시작하며, 게시 탭은 Telegram으로 보낼 메시지를 미리 보여 주고 공유 메뉴의 모든 항목을 숨기거나 순서를 바꿀 수 있습니다(화살표 또는 드래그). 패널은 초안을 편집하며, **저장** 만 변경 사항을 기록하고 패널을 닫습니다. **취소**, 닫기 버튼 또는 Esc 를 누르면 초안이 버려집니다.
+설정은 유저스크립트 관리자가 `sst_settings_v1` 아래에 저장하며 `localStorage`를 대체 수단으로 사용합니다. 패널은 관리자의 스크립트 메뉴 명령 또는 공유 메뉴의 **설정** / **스크립트 정보** 항목에서 엽니다. 오른쪽에서 열려 페이지를 밀어내므로 설정과 페이지를 비교하면서 페이지를 계속 사용할 수 있습니다. 왼쪽 가장자리를 끌어 너비를 조절하며(기본 720 px, 380–1200 px), 사이트의 밝은/어두운 테마를 따릅니다. 탭은 일반, 게시, 시스템 제목 아래로 묶여 있고, 각 페이지는 짧은 설명으로 시작하며, 게시 탭은 Telegram으로 보낼 메시지를 미리 보여 주고 공유 메뉴의 모든 항목을 숨기거나 순서를 바꿀 수 있습니다(화살표 또는 드래그). 패널은 초안을 편집하며, **저장** 만 변경 사항을 기록하고 패널을 닫습니다. **취소**, 닫기 버튼 또는 Esc 를 누르면 초안이 버려집니다. 사이트 탭의 각 사이트에는 홈페이지 링크가 있어 패널을 닫지 않고 새 탭에서 열 수 있습니다.
 
 | 키 | 기본값 | 비고 |
 |----|--------|------|

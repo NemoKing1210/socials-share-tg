@@ -99,6 +99,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': 'Prüfen, ob der Website-Adapter auf dieser Seite funktioniert',
   'sites.diagnosed': 'Website: {site}; Beiträge gefunden: {posts}; eingebunden: {mounted}',
   'sites.noAdapter': 'Für diese Website gibt es keinen Adapter',
+  'sites.openSite': '{site} öffnen',
 
   // Teilen
   'share.target': 'Telegram-Ziel',

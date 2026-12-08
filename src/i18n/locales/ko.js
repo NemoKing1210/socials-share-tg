@@ -98,6 +98,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': '이 페이지에서 사이트 어댑터가 작동하는지 확인',
   'sites.diagnosed': '사이트: {site}; 발견된 게시물: {posts}; 마운트됨: {mounted}',
   'sites.noAdapter': '이 사이트에 대한 어댑터가 없습니다',
+  'sites.openSite': '{site} 열기',
 
   // 공유
   'share.target': 'Telegram 대상',

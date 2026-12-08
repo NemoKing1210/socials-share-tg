@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
 
 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr、Medium の投稿に Telegram 共有ボタンを追加するユーザースクリプトです。ワンクリックでプレビューテキスト付きのリンクを送信したり、投稿テキストをコピーしたり、PNG スクリーンショット — または投稿の画像 — をクリップボードに入れて、任意の Telegram チャットに貼り付けられます。
 
@@ -79,7 +79,7 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 
 ## 設定
 
-設定はユーザースクリプトマネージャーによって `sst_settings_v1` に保存され、`localStorage` がフォールバックです。パネルはマネージャーのスクリプトメニューコマンド、または共有メニューの **設定** / **スクリプトについて** から開きます。右側に開いてページを押しのけるため、設定とページを見比べながらページを使えます。左端をドラッグして幅を変えられ（既定 720 px、380〜1200 px）、サイトのライト／ダークテーマに合わせます。タブは「一般」「公開」「システム」の見出しでグループ化され、各ページは短い説明から始まり、「公開」タブでは Telegram に送られるメッセージのプレビューを表示し、共有メニューの各項目を非表示にしたり並べ替えたりできます（矢印またはドラッグ）。パネルは下書きを編集し、**保存** だけが変更を書き込んでパネルを閉じます。**キャンセル**、閉じるボタン、または Esc で下書きは破棄されます。
+設定はユーザースクリプトマネージャーによって `sst_settings_v1` に保存され、`localStorage` がフォールバックです。パネルはマネージャーのスクリプトメニューコマンド、または共有メニューの **設定** / **スクリプトについて** から開きます。右側に開いてページを押しのけるため、設定とページを見比べながらページを使えます。左端をドラッグして幅を変えられ（既定 720 px、380〜1200 px）、サイトのライト／ダークテーマに合わせます。タブは「一般」「公開」「システム」の見出しでグループ化され、各ページは短い説明から始まり、「公開」タブでは Telegram に送られるメッセージのプレビューを表示し、共有メニューの各項目を非表示にしたり並べ替えたりできます（矢印またはドラッグ）。パネルは下書きを編集し、**保存** だけが変更を書き込んでパネルを閉じます。**キャンセル**、閉じるボタン、または Esc で下書きは破棄されます。「サイト」タブでは各サイトのホームページへのリンクがあり、パネルを閉じずに新しいタブで開けます。
 
 | キー | 既定値 | 備考 |
 |------|--------|------|

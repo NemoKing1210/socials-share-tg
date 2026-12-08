@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
 
 一个用户脚本，为 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr 和 Medium 的帖子添加 Telegram 分享按钮。一键即可发送带预览文字的链接、复制帖子文字，或把 PNG 截图——或帖子自带的图片——放入剪贴板，随时粘贴到任意 Telegram 聊天。
 
@@ -79,7 +79,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 
 ## 设置
 
-设置由用户脚本管理器存储在 `sst_settings_v1` 下，并以 `localStorage` 作为后备。可通过管理器中该脚本的菜单命令，或分享菜单中的 **设置** / **关于脚本** 项打开面板。面板从右侧打开并推开页面，因此在对照页面查看设置时页面仍可使用；拖动其左边缘可调整宽度（默认 720 px，380–1200 px），面板跟随站点的浅色或深色主题。标签页按“常规”“发送”“系统”标题分组，每个页面以简短说明开头，“发送”标签页会预览发送到 Telegram 的消息，并可隐藏或重新排列分享菜单的每个项目（箭头或拖动）。面板编辑的是草稿；只有 **保存** 会写入更改并关闭面板；**取消**、关闭按钮或 Esc 会丢弃草稿。
+设置由用户脚本管理器存储在 `sst_settings_v1` 下，并以 `localStorage` 作为后备。可通过管理器中该脚本的菜单命令，或分享菜单中的 **设置** / **关于脚本** 项打开面板。面板从右侧打开并推开页面，因此在对照页面查看设置时页面仍可使用；拖动其左边缘可调整宽度（默认 720 px，380–1200 px），面板跟随站点的浅色或深色主题。标签页按“常规”“发送”“系统”标题分组，每个页面以简短说明开头，“发送”标签页会预览发送到 Telegram 的消息，并可隐藏或重新排列分享菜单的每个项目（箭头或拖动）。面板编辑的是草稿；只有 **保存** 会写入更改并关闭面板；**取消**、关闭按钮或 Esc 会丢弃草稿。「网站」标签页为每个网站提供主页链接，可在不关闭面板的情况下在新标签页中打开。
 
 | 键 | 默认值 | 说明 |
 |----|--------|------|

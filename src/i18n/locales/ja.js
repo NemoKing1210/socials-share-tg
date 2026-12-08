@@ -99,6 +99,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': 'このページでサイトアダプターが動作するか確認する',
   'sites.diagnosed': 'サイト: {site}、検出された投稿: {posts}、マウント済み: {mounted}',
   'sites.noAdapter': 'このサイト用のアダプターはありません',
+  'sites.openSite': '{site} を開く',
 
   // 共有
   'share.target': 'Telegram の送信先',

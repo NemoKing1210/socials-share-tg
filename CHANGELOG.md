@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-08
+
+### Added
+
+- **The Sites tab links to each site.** Every site row now carries a small link beside its switch that opens the site's home page in a new tab, so you can visit it without leaving the open dock or losing the unsaved draft. The link has an accessible name ("Open Reddit" and the like, translated into all ten locales), sits outside the row label so it never toggles the switch, and is left off the generic fallback because there is no site behind it.
+
 ## [0.7.0] — 2026-12-08
 
 ### Fixed
@@ -153,6 +159,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.8.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.8.0
 [0.7.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.7.0
 [0.6.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.5.1

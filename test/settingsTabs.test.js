@@ -20,7 +20,7 @@ import {
   openSettingsPanel,
 } from '../src/features/settings/panel.js';
 import { renderGeneral } from '../src/features/settings/tabs/general.js';
-import { SITE_LABELS, renderSites } from '../src/features/settings/tabs/sites.js';
+import { SITE_HOME_URLS, SITE_LABELS, renderSites } from '../src/features/settings/tabs/sites.js';
 import { SAMPLE_VARS, isReorderDragging, renderSharing } from '../src/features/settings/tabs/sharing.js';
 import { renderScreenshot } from '../src/features/settings/tabs/screenshot.js';
 import { renderBackup, serializeBackup } from '../src/features/settings/tabs/backup.js';
@@ -970,6 +970,49 @@ test('every site row shows that site\'s favicon', () => {
   } finally {
     teardown();
   }
+});
+
+test('every site row links to that site in a new tab', () => {
+  setup();
+  try {
+    const container = makeContainer();
+    renderSites(container, getDraft());
+
+    const links = container.querySelectorAll('.sst-site-link');
+    assert.equal(links.length, SITE_IDS.length, 'one quick link per site');
+
+    for (const id of SITE_IDS) {
+      const row = findTitled(container, SITE_LABELS[id]);
+      const link = row.querySelector('.sst-site-link');
+      assert.ok(link, `${id}: link rendered`);
+      assert.equal(link.href, SITE_HOME_URLS[id], `${id}: points at the site home`);
+      assert.equal(link.target, '_blank', `${id}: opens in a new tab`);
+      assert.match(link.rel, /noopener/, `${id}: no opener access`);
+      assert.match(link.rel, /noreferrer/, `${id}: no referrer`);
+      assert.equal(link.getAttribute('aria-label'), t('sites.openSite', { site: SITE_LABELS[id] }));
+      assert.ok(link.querySelector('svg'), `${id}: the link shows a glyph`);
+
+      // The link must not sit inside the row label, or clicking it would
+      // toggle the site switch as well as navigating.
+      assert.equal(row.querySelector('label .sst-site-link'), null, `${id}: outside the label`);
+      assert.ok(row.querySelector('.sst-switch'), `${id}: the switch is still there`);
+    }
+
+    assert.equal(findTitled(container, t('sites.generic')).querySelector('.sst-site-link'), null,
+      'the fallback has no site to open');
+  } finally {
+    teardown();
+  }
+});
+
+test('every site home URL is a unique https address', () => {
+  for (const id of SITE_IDS) {
+    const href = SITE_HOME_URLS[id];
+    assert.ok(href, `${id}: has a home URL`);
+    assert.match(href, /^https:\/\//, `${id}: https only`);
+  }
+  const values = Object.values(SITE_HOME_URLS);
+  assert.equal(new Set(values).size, values.length, 'no two sites share a home URL');
 });
 
 test('the generic row draws the globe glyph, not a site favicon', () => {

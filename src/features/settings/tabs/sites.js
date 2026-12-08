@@ -11,6 +11,7 @@ import { Codes, createLogger } from '../../../core/logger/index.js';
 import { t } from '../../../i18n/index.js';
 import { createIcon } from '../../../ui/icons.js';
 import { el } from '../../../utils/dom.js';
+import { toAbsoluteUrl } from '../../../utils/url.js';
 import {
   createButton,
   createRow,
@@ -39,6 +40,55 @@ export const SITE_LABELS = Object.freeze({
   habr: 'Habr',
   medium: 'Medium',
 });
+
+/**
+ * The home page of each site, offered as a quick way to visit it from the
+ * Sites tab. Mastodon is federated and has no single home, so its row links to
+ * the project's join page instead. The generic fallback has no site at all.
+ */
+export const SITE_HOME_URLS = Object.freeze({
+  twitter: 'https://x.com/',
+  reddit: 'https://www.reddit.com/',
+  vk: 'https://vk.com/',
+  linkedin: 'https://www.linkedin.com/',
+  facebook: 'https://www.facebook.com/',
+  instagram: 'https://www.instagram.com/',
+  youtube: 'https://www.youtube.com/',
+  tiktok: 'https://www.tiktok.com/',
+  threads: 'https://www.threads.com/',
+  bluesky: 'https://bsky.app/',
+  mastodon: 'https://joinmastodon.org/',
+  pinterest: 'https://www.pinterest.com/',
+  habr: 'https://habr.com/',
+  medium: 'https://medium.com/',
+});
+
+/**
+ * A link that opens the site in a new tab. Kept as a plain anchor: the dock is
+ * a non-modal aside, so navigating in place would also lose the open panel.
+ *
+ * @param {string} id adapter id
+ * @returns {HTMLAnchorElement|null}
+ */
+function siteLink(id) {
+  const href = toAbsoluteUrl(SITE_HOME_URLS[id]);
+  if (!href) return null;
+  const label = SITE_LABELS[id] || id;
+  const link = el('a', 'sst-site-link');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.setAttribute('aria-label', t('sites.openSite', { site: label }));
+  link.setAttribute('title', t('sites.openSite', { site: label }));
+  const icon = createIcon('open');
+  if (icon) {
+    icon.classList.add('sst-site-link__icon');
+    link.appendChild(icon);
+  } else {
+    link.textContent = label;
+  }
+  return link;
+}
 
 /** Late-bound page diagnosis hook installed by `setDiagnose`. */
 let diagnoseFn = null;
@@ -126,6 +176,7 @@ export function renderSites(container, draft = getDraft()) {
       checked: draft.sites[id] !== false,
       label: SITE_LABELS[id] || id,
       icon: siteIcon(id),
+      action: siteLink(id),
       onChange: (value) => {
         draft.sites[id] = value;
       },

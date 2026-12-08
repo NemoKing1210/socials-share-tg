@@ -100,6 +100,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': 'Verificar se o adaptador do site funciona nesta página',
   'sites.diagnosed': 'Site: {site}; publicações encontradas: {posts}; montado: {mounted}',
   'sites.noAdapter': 'Não há adaptador para este site',
+  'sites.openSite': 'Abrir {site}',
 
   // Compartilhamento
   'share.target': 'Destino do Telegram',

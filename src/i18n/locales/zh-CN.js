@@ -99,6 +99,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': '检查网站适配器在此页面上是否正常工作',
   'sites.diagnosed': '网站：{site}；找到帖子：{posts}；已挂载：{mounted}',
   'sites.noAdapter': '此网站没有适配器',
+  'sites.openSite': '打开 {site}',
 
   // 分享
   'share.target': 'Telegram 目标',

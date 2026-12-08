@@ -161,6 +161,7 @@ export function createField({ label = '', hint = '', control = null } = {}) {
  * @param {string} [options.label]
  * @param {string} [options.hint]
  * @param {Element|null} [options.icon]
+ * @param {Element|null} [options.action] a trailing control beside the switch
  * @param {(checked: boolean) => void} [options.onChange]
  * @returns {HTMLDivElement}
  */
@@ -169,6 +170,7 @@ export function createSwitchRow({
   label = '',
   hint = '',
   icon = null,
+  action = null,
   onChange,
 } = {}) {
   let state = Boolean(checked);
@@ -191,7 +193,11 @@ export function createSwitchRow({
     }
   });
 
-  return createRow({ label, hint, icon, control: button });
+  const row = createRow({ label, hint, icon, control: button });
+  // A trailing action sits after the switch, never inside the label: a link
+  // inside a label would toggle the switch as well as navigate.
+  if (action) row.appendChild(action);
+  return row;
 }
 
 /**

@@ -99,6 +99,7 @@ export default Object.freeze({
   'sites.diagnoseDesc': 'Проверить, работает ли адаптер сайта на этой странице',
   'sites.diagnosed': 'Сайт: {site}; найдено постов: {posts}; установлено: {mounted}',
   'sites.noAdapter': 'Для этого сайта нет адаптера',
+  'sites.openSite': 'Открыть {site}',
 
   // Отправка
   'share.target': 'Куда отправлять в Telegram',

@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
 
 Um userscript que adiciona um botão de compartilhamento no Telegram às publicações de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr e Medium. Um clique envia um link com texto de prévia, copia o texto da publicação ou coloca na área de transferência uma captura PNG — ou a própria imagem da publicação — pronta para colar em qualquer conversa do Telegram.
 
@@ -79,7 +79,7 @@ A captura é copiada para a área de transferência; o Telegram **não** é aber
 
 ## Configurações
 
-O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou pelos itens **Configurações** / **Sobre o script** no menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram e permite ocultar ou reordenar cada item do menu de compartilhamento (setas ou arrastar). O painel edita um rascunho; somente **Salvar** grava as alterações e fecha o painel, enquanto **Cancelar**, o botão de fechar ou Esc descartam o rascunho.
+O gerenciador de userscripts armazena as configurações em `sst_settings_v1`, com `localStorage` como alternativa. O painel abre pelo comando de menu do script no gerenciador ou pelos itens **Configurações** / **Sobre o script** no menu de compartilhamento. Ele abre à direita e empurra a página, que continua utilizável enquanto você compara as configurações com ela; arraste a borda esquerda para redimensionar (720 px por padrão, 380–1200 px) e ele segue o tema claro ou escuro do site. As abas são agrupadas sob Geral, Publicação e Sistema, cada página começa com uma breve descrição e a aba Publicação mostra uma prévia da mensagem que será enviada ao Telegram e permite ocultar ou reordenar cada item do menu de compartilhamento (setas ou arrastar). O painel edita um rascunho; somente **Salvar** grava as alterações e fecha o painel, enquanto **Cancelar**, o botão de fechar ou Esc descartam o rascunho. A aba Sites tem um link para a página inicial de cada site, que abre em uma nova aba sem sair do painel.
 
 | Chave | Padrão | Observações |
 |-------|--------|-------------|

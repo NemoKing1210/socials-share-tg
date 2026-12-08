@@ -1314,6 +1314,42 @@ html.sst-dock-resizing * {
   color: var(--sst-text-muted);
 }
 
+/*
+ * The quick link on a site row. It sits beside the switch, outside the row
+ * label, and only shows a glyph: the accessible name is the row's site plus
+ * "Open". A muted tone keeps it from competing with the switch, and hover and
+ * focus bring it forward.
+ */
+.sst-site-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -4px;
+  color: var(--sst-text-muted);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color .12s ease, color .12s ease;
+}
+
+.sst-site-link svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.sst-site-link:hover {
+  color: var(--sst-brand);
+  background: var(--sst-surface-sunken);
+}
+
+.sst-site-link:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
 .sst-field {
   display: flex;
   flex-direction: column;
