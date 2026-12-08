@@ -353,6 +353,8 @@ function createItemRow({ draft, card, id }) {
   const switchButton = el('button', 'sst-switch');
   switchButton.type = 'button';
   switchButton.setAttribute('role', 'switch');
+  // The row is not a labelable control, so the switch carries its own name.
+  switchButton.setAttribute('aria-label', label);
   const checked = draft.share.actions[id] !== false;
   switchButton.setAttribute('aria-checked', String(checked));
   refreshRowVisibility(row, checked);

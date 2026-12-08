@@ -58,6 +58,7 @@ Both managers also work with `npm run dev`: vite-plugin-monkey serves a developm
 - A broken adapter must fail as "no adapter", not as a broken page. If a page logs repeated selector errors, fix the adapter instead of the lifecycle.
 
 ## Fixture and verification status
+
 A live button-presence pass was run on 2026-12-07 with the built 0.1.2 script in Chromium + ScriptCat: every adapter that the session could reach was checked for button presence, placement in the post's action area and rendered size on a signed-in feed or permalink. The `live-feed.html` fixtures for X, LinkedIn, Threads, Instagram, Bluesky and Mastodon are reduced captures of that live markup. Flow QA (link, screenshot, image, clipboard failure) and the other browsers in the QA matrix are still pending. Adapters that could not be reached are recorded as such below.
 
 When adding or changing a fixture:

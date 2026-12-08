@@ -434,6 +434,23 @@ test('a drag whose card was removed cleans itself up without throwing', () => {
   }
 });
 
+test('menu item rows expose accessible names for the switch and the arrows', () => {
+  setup();
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const row = container.querySelector('.sst-reorder__row[data-action-id="linkOnly"]');
+    const toggle = row.querySelector('.sst-switch');
+    assert.equal(toggle.getAttribute('aria-label'), t('share.action.linkOnly'));
+    assert.ok(row.querySelector('.sst-reorder__handle').getAttribute('aria-label'));
+    assert.ok(row.querySelector('.sst-reorder__move-up').getAttribute('aria-label'));
+    assert.ok(row.querySelector('.sst-reorder__move-down').getAttribute('aria-label'));
+  } finally {
+    teardown();
+  }
+});
+
 test('Screenshot tab edits scale, bounds and the two capture switches', () => {
   setup();
   try {
