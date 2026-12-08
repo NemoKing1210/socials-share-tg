@@ -153,17 +153,17 @@ The four documentation screenshots — menu over a post, settings panel, toast a
 
 ## Release steps
 
-1. Update the version in `package.json` and `CHANGELOG.md`.
-2. Run the full suite and the artifact build:
+1. Cut the release: `npm version <major|minor|patch> --no-git-tag-version` bumps `package.json` and `package-lock.json`. Move the `[Unreleased]` entries in `CHANGELOG.md` under a new dated heading with its link definition, and update the version badge in all ten READMEs. `test/version.test.js` checks that these agree.
+2. Run the artifact build first, then the full suite:
 
    ```bash
-   npm test
    npm run ci
+   npm test
    ```
 
 3. Confirm the root artifacts `socials-share-tg.user.js` and `socials-share-tg.meta.js` match `dist/`. The release build pins terser comment handling to `comments: 'some'` and, after minification, inserts a `/*!` MIT banner for the bundled `modern-screenshot` immediately after the userscript metadata block, so the required notice is present in the published userscript.
-4. Commit `package.json`, `CHANGELOG.md` and both root artifacts with the source changes.
-5. Tag the release — for 0.1.0: `git tag v0.1.0` — and push the branch and tag.
+4. Commit `package.json`, `package-lock.json`, `CHANGELOG.md`, the ten READMEs and both root artifacts with the source changes.
+5. Tag the release — for 0.2.0: `git tag v0.2.0` — and push the branch and tag.
 6. Create the GitHub release and attach `socials-share-tg.user.js` and `socials-share-tg.meta.js`.
 7. Verify the published raw URLs in `vite.config.js` (`@updateURL`, `@downloadURL`) and install once from the release URL.
 

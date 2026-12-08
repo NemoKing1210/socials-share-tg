@@ -46,6 +46,16 @@ Node.js 22 or newer. `src/` is the source of truth. Never edit `socials-share-tg
 
 Deduplicate outermost posts carefully: `closest()` includes the element itself, so a `closest(selector) === post` filter does not exclude nested quoted, boosted or reply elements.
 
+## Versions and releases
+
+`package.json` is the single source of the version: `vite.config.js` writes it into `@version`, and the About page reads it from the manager. Never hand-edit a version anywhere else.
+
+- Every user-facing change — feature, fix, i18n or site-adapter update — adds an entry under `[Unreleased]` in `CHANGELOG.md` in the same commit. Internal refactors that change nothing a user can see may skip it.
+- When the changes are ready to ship, cut a release instead of leaving them unreleased: bump the version with SemVer (`npm version <major|minor|patch> --no-git-tag-version` updates `package.json` and `package-lock.json`; features are minor, fixes are patch), move the `[Unreleased]` entries under a new `## [x.y.z] — YYYY-MM-DD` heading, and add its link definition at the bottom of the changelog.
+- Update the version badge (`version-x.y.z-blue`) in all ten READMEs.
+- Rebuild the artifacts before running the full suite: `npm run ci`, then `npm test`. `test/version.test.js` fails when `package.json`, `package-lock.json`, `CHANGELOG.md`, the README badges and the generated `@version` disagree.
+- Commit `package.json`, `package-lock.json`, `CHANGELOG.md`, the ten READMEs and both rebuilt root artifacts together, then tag `vx.y.z`.
+
 ## Documentation
 
 - `README.md` plus nine translations; keep URLs, code blocks and keys identical.

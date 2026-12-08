@@ -4,8 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-08
+
 ### Added
 
+- **Configurable share-menu items.** Every entry in the share menu, including Settings and About, can be hidden and reordered on the Sharing tab. Each row has a grip handle for pointer dragging and up/down arrow buttons for keyboard use; the order is stored as `share.actionOrder` and the visibility switches stay in `share.actions`. Settings and About keep their separator wherever an action sits above them. When every item is hidden the menu does not open and a toast explains how to reach the settings.
 - **Resizable settings dock.** The rail's left edge is an 8 px separator: drag it, or use the arrow keys, Home/End or Enter on it, to set a width between 380 and 1200 px. The default is 720 px, the width is stored in settings (`panel.width`) and a double-click or Enter on a focused separator restores the default. Below 900 px the rail fills the window and the separator is hidden.
 - **Telegram-style settings surfaces.** The dock and confirm dialog now use a Telegram palette scoped to them, with grouped navigation under Main, Publishing and System headers, a page title and description on every tab, card sections with caps titles and explanatory hints, and a chat preview on the Sharing tab that shows the rendered message in Telegram bubbles.
 - **A written About the script page.** Renamed from "About" in every locale and rebuilt: a hero with the script name, tagline and version badge, the author, project rows for the source, bug reports and the security policy, the license and the bundled library, and the non-affiliation notice.
@@ -74,6 +77,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.2.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.0
 [0.1.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.2
 [0.1.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.1
 [0.1.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.0
