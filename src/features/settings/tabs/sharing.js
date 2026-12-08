@@ -119,15 +119,119 @@ function rowNodes(card) {
   return Array.from(card.querySelectorAll('.sst-reorder__row'));
 }
 
+/** Duration of the row slide/settle animations, in milliseconds. */
+const MOVE_DURATION = 200;
+/** Distance from a scroll container's edge that starts auto-scrolling. */
+const EDGE_SCROLL_PX = 36;
+/** Pixels scrolled per pointer event while near an edge. */
+const EDGE_SCROLL_STEP = 16;
+
+/** Whether the OS asks for reduced motion, tolerating a missing matchMedia. */
+function motionReduced() {
+  try {
+    const view = typeof window !== 'undefined' ? window : null;
+    if (!view || typeof view.matchMedia !== 'function') return false;
+    return view.matchMedia('(prefers-reduced-motion: reduce)').matches === true;
+  } catch {
+    return false;
+  }
+}
+
+/** The first ancestor that actually scrolls vertically, or null. */
+function scrollableAncestor(node) {
+  let current = node ? node.parentElement : null;
+  while (current) {
+    try {
+      const style = getComputedStyle(current);
+      const overflow = style ? style.overflowY : '';
+      if ((overflow === 'auto' || overflow === 'scroll')
+        && current.scrollHeight > current.clientHeight) return current;
+    } catch {
+      /* an unreadable ancestor is skipped */
+    }
+    current = current.parentElement;
+  }
+  return null;
+}
+
 /**
- * Move a row to a new index, in both the draft order and the DOM.
+ * Record each row's top edge before a DOM move.
+ *
+ * @param {HTMLElement} card
+ * @returns {Map<HTMLElement, number>}
+ */
+function measureRows(card) {
+  const tops = new Map();
+  for (const row of rowNodes(card)) {
+    try {
+      const rect = row.getBoundingClientRect();
+      tops.set(row, Number.isFinite(rect.top) ? rect.top : 0);
+    } catch {
+      /* a row without layout is simply not animated */
+    }
+  }
+  return tops;
+}
+
+/** Cancel a running slide on a row, so the next one starts from the truth. */
+function stopMoveAnimation(row) {
+  try {
+    if (typeof row.getAnimations !== 'function') return;
+    for (const animation of row.getAnimations()) {
+      if (animation && animation.__sstMove) animation.cancel();
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * FLIP: slide every row that moved back from its old position. Layout has
+ * already been updated, so the difference between the recorded top and the
+ * current one is the distance to travel. `skip` is the lifted row, which
+ * follows the pointer and must not be fought by an animation.
+ *
+ * @param {Map<HTMLElement, number>} before
+ * @param {HTMLElement|null} skip
+ */
+function slideRows(before, skip) {
+  if (!before || motionReduced()) return;
+  for (const [row, oldTop] of before) {
+    if (row === skip || !row.isConnected) continue;
+    let current = 0;
+    try {
+      current = row.getBoundingClientRect().top;
+    } catch {
+      continue;
+    }
+    const dy = oldTop - current;
+    if (!Number.isFinite(dy) || Math.abs(dy) < 1) continue;
+    stopMoveAnimation(row);
+    try {
+      if (typeof row.animate !== 'function') continue;
+      const animation = row.animate(
+        [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }],
+        { duration: MOVE_DURATION, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+      );
+      // Tagged so a fast second move cancels the first instead of stacking.
+      if (animation) animation.__sstMove = true;
+    } catch {
+      /* an engine without a usable animation API just jumps */
+    }
+  }
+}
+
+/**
+ * Move a row to a new index, in both the draft order and the DOM. Rows that
+ * shift animate into place; the lifted row (while dragging) is skipped.
  *
  * @param {object} draft
  * @param {HTMLElement} card
  * @param {number} from
  * @param {number} to
+ * @param {HTMLElement|null} [skip] the row following the pointer
  */
-function moveRow(draft, card, from, to) {
+function moveRow(draft, card, from, to, skip = null) {
   const rows = rowNodes(card);
   const count = rows.length;
   if (!count) return;
@@ -137,6 +241,7 @@ function moveRow(draft, card, from, to) {
   const anchor = rows[to];
   if (!moving || !anchor) return;
 
+  const before = measureRows(card);
   if (from < to) anchor.after(moving);
   else anchor.before(moving);
 
@@ -146,6 +251,7 @@ function moveRow(draft, card, from, to) {
     order.splice(to, 0, id);
   }
   refreshRowStates(card);
+  slideRows(before, skip);
 }
 
 /** Enable the first row's up arrow and the last row's down arrow only. */
@@ -182,9 +288,14 @@ function endDrag() {
 
   try {
     current.card.classList.remove('sst-reorder--dragging');
+    if (current.handle && typeof current.handle.setAttribute === 'function') {
+      current.handle.setAttribute('aria-grabbed', 'false');
+    }
   } catch {
     /* a detached card is fine */
   }
+
+  settleRow(current);
 
   try {
     const handle = current.handle;
@@ -194,6 +305,134 @@ function endDrag() {
     }
   } catch {
     /* capture was never acquired */
+  }
+}
+
+/**
+ * Drop the lifted row back into the list. It animates from where the pointer
+ * left it to its final slot instead of teleporting.
+ *
+ * @param {object} current
+ */
+function settleRow(current) {
+  const row = current.row;
+  if (!row || !row.classList.contains('sst-reorder__row--lifted')) return;
+
+  let from = null;
+  try {
+    from = row.getBoundingClientRect().top;
+  } catch {
+    from = null;
+  }
+
+  try {
+    row.classList.remove('sst-reorder__row--lifted');
+    row.style.removeProperty('--sst-lift-y');
+  } catch {
+    /* a detached row is fine */
+  }
+
+  if (motionReduced() || from === null) return;
+  let to = null;
+  try {
+    to = row.getBoundingClientRect().top;
+  } catch {
+    to = null;
+  }
+  if (to === null) return;
+  const dy = from - to;
+  if (!Number.isFinite(dy)) return;
+  try {
+    if (typeof row.animate !== 'function') return;
+    row.animate(
+      [
+        { transform: `translateY(${dy}px) scale(1.015)` },
+        { transform: 'translateY(0) scale(1)' },
+      ],
+      { duration: MOVE_DURATION, easing: 'cubic-bezier(.2, .8, .2, 1)' },
+    );
+  } catch {
+    /* an engine without a usable animation API just places the row */
+  }
+}
+
+/**
+ * Start the lift: remember where inside the row the pointer grabbed it, so the
+ * row does not snap under the cursor, and mark it as the floating row.
+ *
+ * @param {object} current
+ * @param {number} clientY
+ */
+function liftRow(current, clientY) {
+  if (typeof clientY !== 'number' || !Number.isFinite(clientY)) return;
+  try {
+    const rect = current.row.getBoundingClientRect();
+    current.pointerOffset = clientY - (Number.isFinite(rect.top) ? rect.top : clientY);
+  } catch {
+    current.pointerOffset = 0;
+  }
+  current.delta = 0;
+  try {
+    current.row.classList.add('sst-reorder__row--lifted');
+  } catch {
+    /* styling is best-effort */
+  }
+}
+
+/**
+ * Move the lifted row so its grabbed point stays under the pointer. The row
+ * keeps its layout slot (it is only transformed), so reordering the list needs
+ * no placeholder: the slot travels with the row and the neighbours slide.
+ *
+ * @param {object} current
+ * @param {number} clientY
+ */
+function followPointer(current, clientY) {
+  if (!Number.isFinite(clientY)) return;
+  let baseTop = null;
+  try {
+    // `getBoundingClientRect` includes the transform this code applied, so the
+    // current delta is subtracted to recover the row's laid-out top.
+    baseTop = current.row.getBoundingClientRect().top - (current.delta || 0);
+  } catch {
+    return;
+  }
+  const desiredTop = clientY - (current.pointerOffset || 0);
+  const delta = desiredTop - baseTop;
+  if (!Number.isFinite(delta)) return;
+  current.delta = delta;
+  try {
+    current.row.style.setProperty('--sst-lift-y', `${delta}px`);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Scroll the nearest scrolling ancestor when the pointer nears an edge, so a
+ * long list can be reordered without letting go.
+ *
+ * @param {object} current
+ * @param {number} clientY
+ * @param {Event} event the pointer event, cancelled? no — only position is used
+ */
+function autoScroll(current, clientY) {
+  if (!Number.isFinite(clientY)) return;
+  let scroller = current.scroller;
+  if (scroller === undefined) {
+    scroller = scrollableAncestor(current.card);
+    current.scroller = scroller;
+  }
+  if (!scroller) return;
+  try {
+    const rect = scroller.getBoundingClientRect();
+    if (clientY - rect.top < EDGE_SCROLL_PX) {
+      scroller.scrollTop -= EDGE_SCROLL_STEP;
+    } else if (rect.bottom - clientY < EDGE_SCROLL_PX) {
+      scroller.scrollTop += EDGE_SCROLL_STEP;
+    }
+  } catch {
+    /* a detached scroller is ignored */
   }
 }
 
@@ -247,6 +486,9 @@ function startDrag(event, { draft, card, row, handle, id }) {
     handle,
     id,
     pointerId: event && event.pointerId !== undefined ? event.pointerId : undefined,
+    pointerOffset: 0,
+    delta: 0,
+    scroller: undefined,
     onMove: null,
     onUp: null,
     onKey: null,
@@ -267,11 +509,18 @@ function startDrag(event, { draft, card, row, handle, id }) {
       return;
     }
     if (!Number.isFinite(clientY)) return;
+
+    if (!current.row.classList.contains('sst-reorder__row--lifted')) {
+      liftRow(current, clientY);
+    }
+    followPointer(current, clientY);
+    autoScroll(current, clientY);
+
     const target = rowIndexAt(current.card, clientY);
     const rows = rowNodes(current.card);
     const from = rows.indexOf(current.row);
     if (target >= 0 && from >= 0 && target !== from) {
-      moveRow(current.draft, current.card, from, target);
+      moveRow(current.draft, current.card, from, target, current.row);
     }
   };
 
@@ -296,6 +545,9 @@ function startDrag(event, { draft, card, row, handle, id }) {
   setReorderDragging(true);
   try {
     current.card.classList.add('sst-reorder--dragging');
+    if (handle && typeof handle.setAttribute === 'function') {
+      handle.setAttribute('aria-grabbed', 'true');
+    }
   } catch {
     /* styling is best-effort */
   }
@@ -346,6 +598,9 @@ function createItemRow({ draft, card, id }) {
   const handle = el('button', 'sst-reorder__handle');
   handle.type = 'button';
   handle.setAttribute('aria-label', t('share.dragHandle', { item: label }));
+  // Screen readers announce the row as grabbed while it floats, and edge
+  // auto-scrolling needs the document not to react to the press natively.
+  handle.setAttribute('aria-grabbed', 'false');
   const grip = ACTION_ICONS.grip ? ACTION_ICONS.grip() : null;
   if (grip) handle.appendChild(grip);
   else handle.textContent = '⋮⋮';

@@ -1386,6 +1386,33 @@ html.sst-dock-resizing * {
   user-select: none;
 }
 
+/*
+ * While a row is being dragged it floats above the list and follows the
+ * pointer (the JS writes `--sst-lift-y`). The row keeps its layout slot, so
+ * the neighbours can slide into place under it as it passes; no placeholder
+ * is needed and the list never loses a row.
+ */
+.sst-reorder__row--lifted {
+  position: relative;
+  z-index: 2;
+  transform: translateY(var(--sst-lift-y, 0));
+  background: var(--sst-surface);
+  border-radius: 10px;
+  box-shadow: var(--sst-shadow);
+  pointer-events: none;
+  transition: none;
+  will-change: transform;
+}
+
+.sst-reorder__row--lifted::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--sst-brand);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 .sst-reorder__row {
   display: flex;
   align-items: center;
@@ -1422,11 +1449,19 @@ html.sst-dock-resizing * {
   border-radius: 6px;
   cursor: grab;
   touch-action: none;
+  transition: color .15s ease, background-color .15s ease;
 }
 
 .sst-reorder__handle:hover {
   color: var(--sst-text);
   background: var(--sst-surface-sunken);
+}
+
+/* A held grip reads as active while its row floats. */
+.sst-reorder__handle[aria-grabbed="true"] {
+  color: var(--sst-brand);
+  background: var(--sst-brand-soft);
+  cursor: grabbing;
 }
 
 .sst-reorder__handle:focus-visible {
@@ -1503,6 +1538,12 @@ html.sst-dock-resizing * {
 
 .sst-reorder--dragging .sst-reorder__row {
   cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sst-reorder__row--lifted {
+    transition: none;
+  }
 }
 
 /*

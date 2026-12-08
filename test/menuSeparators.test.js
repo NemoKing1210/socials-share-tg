@@ -227,3 +227,72 @@ test('the separator row exposes accessible names', () => {
     teardown();
   }
 });
+
+test('a drag lifts the row, follows the pointer and settles it on drop', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    rows[0].getBoundingClientRect = () => ({
+      top: 0, bottom: 56, height: 56, left: 0, right: 300, width: 300,
+    });
+    rows[1].getBoundingClientRect = () => ({
+      top: 56, bottom: 112, height: 56, left: 0, right: 300, width: 300,
+    });
+    rows[2].getBoundingClientRect = () => ({
+      top: 112, bottom: 168, height: 56, left: 0, right: 300, width: 300,
+    });
+
+    const handle = rows[0].querySelector('.sst-reorder__handle');
+    assert.equal(handle.getAttribute('aria-grabbed'), 'false');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    assert.equal(handle.getAttribute('aria-grabbed'), 'true');
+
+    env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+      bubbles: true, clientX: 10, clientY: 60,
+    }));
+    assert.ok(rows[0].classList.contains('sst-reorder__row--lifted'),
+      'the row floats above the list while dragged');
+    assert.ok(rows[0].style.getPropertyValue('--sst-lift-y') !== '');
+    assert.equal(draft.share.actionOrder[0], 'separator', 'the move was applied');
+
+    env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+      bubbles: true, clientX: 10, clientY: 140,
+    }));
+    env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+
+    assert.equal(rows[0].classList.contains('sst-reorder__row--lifted'), false,
+      'the row rejoins the list on drop');
+    assert.equal(rows[0].style.getPropertyValue('--sst-lift-y'), '');
+    assert.equal(handle.getAttribute('aria-grabbed'), 'false');
+  } finally {
+    teardown();
+  }
+});
+
+test('a still pointer does not lift or animate anything', () => {
+  setup({ share: { actionOrder: ['linkText', 'settings'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const row = container.querySelector('.sst-reorder__row');
+    let animated = 0;
+    row.animate = () => { animated += 1; return { cancel() {} }; };
+
+    row.querySelector('.sst-reorder__handle').dispatchEvent(
+      new env.window.PointerEvent('pointerdown', {
+        bubbles: true, button: 0, clientX: 10, clientY: 20,
+      }),
+    );
+    env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+
+    assert.equal(animated, 0, 'no lift, no settle animation');
+    assert.equal(row.classList.contains('sst-reorder__row--lifted'), false);
+  } finally {
+    teardown();
+  }
+});

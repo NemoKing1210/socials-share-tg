@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-08
+
+### Changed
+
+- **Dragging a menu item now feels like dragging.** The row lifts off the card, follows the pointer, gets a brand outline and a shadow, and the rows it passes slide into place with a short eased animation instead of jumping. The list auto-scrolls when the pointer nears an edge, and on release the row settles into its slot. The held grip shows an active state, the handle reports `aria-grabbed`, and everything collapses to an instant move under `prefers-reduced-motion`.
+
 ## [0.3.0] — 2026-12-08
 
 ### Added
@@ -99,6 +105,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.4.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.0
 [0.3.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.3.0
 [0.2.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.2
 [0.2.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.1

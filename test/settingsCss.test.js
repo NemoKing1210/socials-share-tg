@@ -179,6 +179,17 @@ test('separator rows render a divider line and an add control', () => {
     'the add control sits under the rows');
 });
 
+test('a dragged row floats above the list instead of jumping', () => {
+  assert.match(appCss, /\.sst-reorder__row--lifted\s*\{[^}]*transform:\s*translateY\(var\(--sst-lift-y/,
+    'the row follows the pointer through a transform');
+  assert.match(appCss, /\.sst-reorder__row--lifted\s*\{[^}]*box-shadow:\s*var\(--sst-shadow\)/,
+    'a lifted row is raised off the card');
+  assert.match(appCss, /\.sst-reorder__row--lifted::before\s*\{[^}]*border:\s*1px solid var\(--sst-brand\)/,
+    'a brand outline marks the floating row');
+  assert.match(appCss, /\.sst-reorder__handle\[aria-grabbed="true"\]\s*\{[^}]*background:\s*var\(--sst-brand-soft\)/,
+    'the held grip shows it is active');
+});
+
 test('the resizer sits on the left edge and disables the page transition while dragging', () => {
   assert.match(appCss, /\.sst-panel__resizer\s*\{[^}]*cursor:\s*col-resize/);
   assert.match(appCss, /html\.sst-dock-resizing\s+body\s*\{[^}]*transition:\s*none/);
