@@ -6,6 +6,8 @@ import {
   copyPostImage,
   copyPostScreenshot,
   initScreenshotFeature,
+  previewPostImage,
+  previewPostScreenshot,
   screenshotDeps,
 } from '../src/features/screenshot/index.js';
 import { buildMenuItems, registerScreenshotActions } from '../src/features/share/actions.js';
@@ -596,5 +598,88 @@ test('initScreenshotFeature registers both handlers, idempotently', () => {
   } finally {
     registerScreenshotActions({});
     restoreSettings();
+  }
+});
+
+test('initScreenshotFeature registers the preview factories too', () => {
+  registerScreenshotActions({});
+  stubSettings();
+  try {
+    initScreenshotFeature();
+    const items = buildMenuItems({ adapter: makeAdapter(), post: null });
+    const screenshot = items.find((item) => item && item.id === 'screenshot');
+    const image = items.find((item) => item && item.id === 'image');
+    assert.equal(typeof screenshot.preview, 'function');
+    assert.equal(typeof image.preview, 'function');
+  } finally {
+    registerScreenshotActions({});
+    restoreSettings();
+  }
+});
+
+test('previewPostScreenshot rasterises without touching the clipboard', async () => {
+  const h = harness();
+
+  try {
+    const blob = await previewPostScreenshot({ adapter: makeAdapter(), post: h.post });
+
+    assert.equal(blob, h.blob, 'the captured blob is returned');
+    assertNotBusy(h);
+    assert.ok(h.calls.includes('begin'));
+    assert.ok(h.calls.includes('capture'));
+    assert.ok(h.calls.includes('restore'), 'the page is restored');
+    assert.ok(!h.calls.includes('writePng'), 'previewing never writes the clipboard');
+    assert.ok(!h.calls.includes('closeMenu'), 'previewing never closes the menu itself');
+    assert.equal(h.previews.length, 0, 'the preview factory does not open the fallback modal');
+  } finally {
+    h.cleanup();
+  }
+});
+
+test('previewPostScreenshot restores the page and rejects for a detached post', async () => {
+  const h = harness();
+  h.post.remove();
+
+  try {
+    await assert.rejects(() => previewPostScreenshot({ adapter: makeAdapter(), post: h.post }));
+    assertNotBusy(h);
+    assert.ok(!h.calls.includes('writePng'));
+  } finally {
+    h.cleanup();
+  }
+});
+
+test('previewPostImage fetches and encodes the first image without writing', async () => {
+  const h = harness({
+    overrides: (parts) => ({
+      fetchImage: async (url) => {
+        parts.calls.push('fetchImage');
+        return PNG_DATA_URL;
+      },
+    }),
+  });
+
+  try {
+    const blob = await previewPostImage({ adapter: makeAdapter(), post: h.post });
+    assert.equal(blob, h.blob);
+    assert.ok(h.calls.includes('fetchImage'));
+    assert.ok(!h.calls.includes('writePng'), 'previewing never writes the clipboard');
+    assert.equal(h.previews.length, 0);
+  } finally {
+    h.cleanup();
+  }
+});
+
+test('previewPostImage rejects when the post has no media', async () => {
+  const h = harness();
+
+  try {
+    await assert.rejects(
+      () => previewPostImage({ adapter: makeAdapter({ getMedia: () => [] }), post: h.post }),
+      (error) => error && error.code === 'no-media',
+    );
+    assert.ok(!h.calls.includes('fetchImage'));
+  } finally {
+    h.cleanup();
   }
 });

@@ -16,6 +16,14 @@ export default Object.freeze({
   'menu.nothingAvailable': 'この投稿には共有できる内容がありません',
   'menu.screenshotHint': '投稿は画像として保存されます',
   'menu.imageHint': '送信する投稿内の画像を 1 つ選択してください',
+  'preview.open': 'プレビュー',
+  'preview.title': '送信される内容',
+  'preview.note': 'Telegram ではこのように表示されます。まだ何も送信されていません。',
+  'preview.loading': '画像を準備しています…',
+  'preview.empty': 'この投稿には準備できる内容がありません。',
+  'preview.error': '画像を準備できませんでした',
+  'preview.imageAlt': '送信される画像',
+  'preview.screenshotAlt': '送信されるスクリーンショット',
 
   // 通知
   'toast.copied': '{what}をコピーしました',

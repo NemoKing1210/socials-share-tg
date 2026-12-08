@@ -12,6 +12,7 @@ import { closeSettingsPanel } from '../src/features/settings/panel.js';
 import { applyShareButtonSettings } from '../src/features/shareButton/index.js';
 import { closePreviewModal, openPreviewModal } from '../src/ui/previewModal.js';
 import { closeShareMenu, openShareMenu } from '../src/ui/shareMenu.js';
+import { closeSharePreview, openSharePreview } from '../src/ui/sharePreview.js';
 import {
   init,
   registerMenuCommands,
@@ -269,6 +270,7 @@ test('navigation closes the share menu, preview modal and settings panel', async
 
   openSettings();
   openPreviewModal({ blob: new Blob(['x']), filename: 'preview.png' });
+  openSharePreview({ title: 'Preview', text: 'What will be sent' });
   const anchor = document.createElement('button');
   document.body.appendChild(anchor);
   openShareMenu({
@@ -279,12 +281,14 @@ test('navigation closes the share menu, preview modal and settings panel', async
 
   assert.ok(document.querySelector('.sst-panel'), 'panel is open');
   assert.ok(document.querySelector('.sst-preview'), 'preview modal is open');
+  assert.ok(document.querySelector('.sst-shareview'), 'share preview is open');
   assert.ok(document.querySelector('.sst-menu'), 'menu is open');
 
   window.history.pushState({}, '', '/after-navigation');
 
   assert.equal(document.querySelector('.sst-panel'), null, 'panel closed');
   assert.equal(document.querySelector('.sst-preview'), null, 'preview modal closed');
+  assert.equal(document.querySelector('.sst-shareview'), null, 'share preview closed');
   assert.equal(document.querySelector('.sst-menu'), null, 'menu closed');
 
   // The exported reset behaves the same when called directly.

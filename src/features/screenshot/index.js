@@ -190,6 +190,103 @@ function openTelegramAction(url) {
 }
 
 /**
+ * Rasterise the post without touching the clipboard, restoring the page in
+ * every path. Used by the menu's preview eye; the copy path below wraps the
+ * same steps around a pending clipboard write.
+ *
+ * @param {unknown} adapter
+ * @param {unknown} post
+ * @returns {Promise<Blob>} rejects when the post cannot be captured
+ */
+async function renderPostScreenshot(adapter, post) {
+  const deps = screenshotDeps;
+  deps.setCaptureBusy(true);
+  try {
+    if (!post || !post.isConnected) {
+      throw Object.assign(new Error('capture-failed'), { code: 'capture-failed' });
+    }
+
+    const screenshot = readScreenshotSettings();
+    const { url } = shareUrl(adapter, post);
+    const hideSelectors = screenshot.hideSiteChrome && adapter
+      && Array.isArray(adapter.hideDuringCapture)
+      ? adapter.hideDuringCapture
+      : [];
+    const caption = screenshot.sourceCaption
+      ? { site: adapter && typeof adapter.name === 'string' ? adapter.name : '', url }
+      : null;
+
+    const restore = await deps.beginCapture(post, {
+      waitForImagesMs: screenshot.waitForImagesMs,
+      hideSelectors,
+      caption,
+    });
+    try {
+      if (!post.isConnected) {
+        throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
+      }
+      const shot = await deps.capture(post, {
+        scale: screenshot.scale,
+        maxWidth: SCREENSHOT_MAX_WIDTH,
+        maxHeight: screenshot.maxHeight,
+        background: '#fff',
+        hideSelectors,
+      });
+      if (!post.isConnected) {
+        throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
+      }
+      return shot && shot.blob ? shot.blob : shot;
+    } finally {
+      try {
+        restore();
+      } catch {
+        /* restoring is best-effort */
+      }
+    }
+  } finally {
+    deps.setCaptureBusy(false);
+  }
+}
+
+/**
+ * Capture the post for the share-menu preview.
+ *
+ * @param {{ adapter?: unknown, post?: unknown }} [ctx]
+ * @returns {Promise<Blob>}
+ */
+export function previewPostScreenshot(ctx = {}) {
+  const { adapter = null, post = null } = ctx || {};
+  return renderPostScreenshot(adapter, post);
+}
+
+/**
+ * Fetch, fit and encode the post's first image for the share-menu preview,
+ * without writing it anywhere.
+ *
+ * @param {{ adapter?: unknown, post?: unknown }} [ctx]
+ * @returns {Promise<Blob>}
+ */
+export async function previewPostImage(ctx = {}) {
+  const { adapter = null, post = null } = ctx || {};
+  const deps = screenshotDeps;
+
+  const media = readMedia(adapter, post);
+  const source = media.length > 0 ? mediaUrl(media[0]) : '';
+  if (!source) {
+    throw Object.assign(new Error('no-media'), { code: 'no-media' });
+  }
+
+  const screenshot = readScreenshotSettings();
+  const dataUrl = await deps.fetchImage(source);
+  const image = await deps.loadImage(dataUrl);
+  const canvas = deps.fitCanvas(image, {
+    maxWidth: SCREENSHOT_MAX_WIDTH,
+    maxHeight: screenshot.maxHeight,
+  });
+  return deps.canvasToBlob(canvas, 'image/png');
+}
+
+/**
  * Capture the post screenshot and copy it, falling back to the preview modal
  * when the clipboard rejects. Never throws.
  *
@@ -385,6 +482,8 @@ export function initScreenshotFeature() {
   registerScreenshotActions({
     screenshot: copyPostScreenshot,
     image: copyPostImage,
+    screenshotPreview: previewPostScreenshot,
+    imagePreview: previewPostImage,
   });
   initialized = true;
   return initialized;

@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { el } from '../utils/dom.js';
 import { watchNavigation } from '../utils/navigation.js';
 import { createIcon } from './icons.js';
@@ -8,11 +9,17 @@ import { createIcon } from './icons.js';
  * openShareMenu({ anchor, items, onClose, theme = null })
  *
  * `items` is an ordered list of actions and separators:
- *   Array<{ id, label, icon?, hint?, onSelect } | { separator: true, label? } | null>
+ *   Array<{ id, label, icon?, hint?, onSelect, preview? } | { separator: true, label? } | null>
  * A separator entry renders a divider; with a `label` the title is printed
  * above the rule. A `null` entry is an untitled divider. Separators never lead
  * or trail the menu and collapse when two would touch. An action without a
  * label or an `onSelect` function is skipped entirely.
+ *
+ * An action with a `preview` function gets an eye button on the right of its
+ * row. The button opens whatever the function shows (the payload preview, the
+ * captured image, …) and never runs the action itself. ArrowRight moves focus
+ * from the row to its eye, ArrowLeft moves back, and Enter on the eye opens
+ * the preview; a mouse click does the same without selecting the action.
  *
  * `theme` is the host site's theme ('light' | 'dark' | null). A non-null
  * theme adds the matching `sst-theme-*` class; `null` lets the stylesheet
@@ -30,6 +37,7 @@ const ITEM_CLASS = 'sst-menu__item';
 const ICON_CLASS = 'sst-menu__icon';
 const LABEL_CLASS = 'sst-menu__label';
 const HINT_CLASS = 'sst-menu__hint';
+const PREVIEW_CLASS = 'sst-menu__preview';
 const SEPARATOR_CLASS = 'sst-menu__separator';
 const ABOVE_CLASS = 'sst-menu--above';
 
@@ -85,10 +93,28 @@ export function openShareMenu({ anchor, items, onClose, theme = null } = {}) {
 
   for (let index = 0; index < records.length; index += 1) {
     const entry = records[index];
-    entry.node.addEventListener('click', () => selectItem(record, index, false));
+    const previewNode = entry.node.querySelector(`.${PREVIEW_CLASS}`);
+    if (previewNode) entry.previewNode = previewNode;
+    entry.node.addEventListener('click', (event) => {
+      // The eye has its own handler; a click on it must not run the action.
+      if (previewNode && previewNode.contains(event.target)) return;
+      selectItem(record, index, false);
+    });
+    if (previewNode) {
+      previewNode.addEventListener('click', (event) => {
+        try {
+          event.preventDefault();
+          event.stopPropagation();
+        } catch {
+          /* a synthetic event may refuse */
+        }
+        runPreview(record, index);
+      });
+    }
   }
   menu.addEventListener('focusin', (event) => {
-    const index = records.findIndex((entry) => entry.node === event.target);
+    const index = records.findIndex((entry) => entry.node === event.target
+      || entry.node.contains(event.target));
     if (index >= 0) record.activeIndex = index;
   });
 
@@ -179,7 +205,12 @@ function buildMenu(items) {
 
     const node = buildItem(item, records.length);
     menu.appendChild(node);
-    records.push({ id: item.id, node, onSelect: item.onSelect });
+    records.push({
+      id: item.id,
+      node,
+      onSelect: item.onSelect,
+      preview: typeof item.preview === 'function' ? item.preview : null,
+    });
     lastWasSeparator = false;
   }
 
@@ -232,6 +263,7 @@ function buildItem(item, index) {
   node.setAttribute('role', 'menuitem');
   node.tabIndex = -1;
   node.dataset.sstMenuItem = String(item.id ?? index);
+  if (typeof item.preview === 'function') node.classList.add(`${ITEM_CLASS}--previewable`);
 
   const iconNode = iconElement(item.icon);
   if (iconNode) {
@@ -253,7 +285,28 @@ function buildItem(item, index) {
     node.appendChild(hint);
   }
 
+  if (typeof item.preview === 'function') node.appendChild(buildPreviewButton());
+
   return node;
+}
+
+/**
+ * The trailing eye button that opens an item's "what will be sent" preview.
+ * It is a real button so it takes focus and is announced on its own; the
+ * tooltip and accessible name both say "Preview".
+ *
+ * @returns {HTMLButtonElement}
+ */
+function buildPreviewButton() {
+  const button = el('button', PREVIEW_CLASS);
+  button.type = 'button';
+  button.tabIndex = -1;
+  const label = t('preview.open');
+  button.setAttribute('aria-label', label);
+  button.setAttribute('title', label);
+  const icon = iconElement('eye');
+  if (icon) button.appendChild(icon);
+  return button;
 }
 
 /**
@@ -295,6 +348,31 @@ function onKeyDown(record, event) {
   const count = record.records.length;
   if (!count) return;
 
+  // An eye is a button inside a row; arrows move between the row and its eye
+  // instead of jumping to another action.
+  const previewNode = previewOf(record, activeIndex(record));
+  const focused = document.activeElement;
+  const eyeFocused = previewNode && focused === previewNode;
+  const rowFocused = !eyeFocused
+    && previewNode
+    && focused === record.records[activeIndex(record)].node;
+
+  if (key === 'ArrowRight' && rowFocused) {
+    consume(event);
+    focusSafely(previewNode);
+    return;
+  }
+  if (key === 'ArrowLeft' && eyeFocused) {
+    consume(event);
+    focusSafely(record.records[activeIndex(record)].node);
+    return;
+  }
+  if ((key === 'Enter' || key === ' ') && eyeFocused) {
+    consume(event);
+    runPreview(record, activeIndex(record));
+    return;
+  }
+
   if (key === 'ArrowDown') {
     consume(event);
     focusItem(record, record.activeIndex + 1);
@@ -313,9 +391,26 @@ function onKeyDown(record, event) {
   }
 }
 
+/** The eye button of a record's row, or `null`. */
+function previewOf(record, index) {
+  const entry = record.records[index];
+  return entry && entry.previewNode ? entry.previewNode : null;
+}
+
+/** Focus a node without letting a detached node throw. */
+function focusSafely(node) {
+  if (!node || typeof node.focus !== 'function') return;
+  try {
+    node.focus();
+  } catch {
+    /* focus is best-effort */
+  }
+}
+
 /**
- * The focused item's index, falling back to the roving index when focus was
- * lost or never took (jsdom and odd hosts).
+ * The focused entry's index, falling back to the roving index when focus was
+ * lost or never took (jsdom and odd hosts). Focus inside an entry's eye
+ * button belongs to that entry.
  *
  * @param {object} record
  * @returns {number}
@@ -324,7 +419,10 @@ function activeIndex(record) {
   let index = -1;
   try {
     const focused = document.activeElement;
-    if (focused) index = record.records.findIndex((entry) => entry.node === focused);
+    if (focused) {
+      index = record.records.findIndex((entry) => entry.node === focused
+        || entry.node.contains(focused));
+    }
   } catch {
     /* fall through */
   }
@@ -365,6 +463,33 @@ function selectItem(record, index, restoreFocus) {
   if (!entry) return;
   closeMenu({ restoreFocus });
   entry.onSelect();
+}
+
+/**
+ * Close, then run an item's preview. The preview gets its own overlay, so the
+ * menu is torn down first and focus is not pulled back to the anchor.
+ *
+ * @param {object} record
+ * @param {number} index
+ */
+function runPreview(record, index) {
+  if (state !== record) return;
+  const entry = record.records[index];
+  if (!entry || typeof entry.preview !== 'function') return;
+  const labelNode = entry.node.querySelector(`.${LABEL_CLASS}`);
+  const label = labelNode && typeof labelNode.textContent === 'string'
+    ? labelNode.textContent
+    : '';
+  const anchor = record.anchor;
+  closeMenu();
+  // Focus returns to the anchor so the dialog, which remembers the focused
+  // element, hands focus back to the share button when it closes.
+  focusSafely(anchor);
+  try {
+    entry.preview(label);
+  } catch {
+    /* a broken preview must not take the page down */
+  }
 }
 
 /**

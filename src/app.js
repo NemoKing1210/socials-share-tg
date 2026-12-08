@@ -46,6 +46,7 @@ import { initScreenshotFeature } from './features/screenshot/index.js';
 import { diagnosePage } from './features/diagnostics/index.js';
 import { closePreviewModal } from './ui/previewModal.js';
 import { closeShareMenu, openShareMenu } from './ui/shareMenu.js';
+import { closeSharePreview } from './ui/sharePreview.js';
 import { showToast } from './ui/toast.js';
 import { watchNavigation } from './utils/navigation.js';
 
@@ -158,6 +159,7 @@ export function registerMenuCommands({ openSettings: openPanel, diagnose } = {})
  */
 export function resetOverlaysOnNavigation() {
   closeShareMenu();
+  closeSharePreview();
   closePreviewModal();
   closeSettingsPanel();
 }

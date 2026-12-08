@@ -533,3 +533,157 @@ test('a titled separator after the last item is dropped like any divider', () =>
     restoreSettings();
   }
 });
+
+test('the sending actions carry a preview; copying and system items do not', () => {
+  registerScreenshotActions({ screenshot: () => {}, image: () => {} });
+  stubSettings();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const byId = (id) => items.find((item) => item && item.id === id);
+    for (const id of ['linkText', 'linkOnly', 'screenshot', 'image']) {
+      assert.equal(typeof byId(id).preview, 'function', `${id} has a preview`);
+    }
+    for (const id of ['copyLink', 'copyText', 'settings', 'about']) {
+      assert.equal('preview' in byId(id), false, `${id} has no preview`);
+    }
+  } finally {
+    restoreSettings();
+  }
+});
+
+test('the link-and-text preview opens the dialog with the templated text and card', async () => {
+  stubSettings({ textTemplate: '{title}\n{text}' });
+  const { document, cleanup } = installDom();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const item = items.find((entry) => entry && entry.id === 'linkText');
+    item.preview();
+
+    const root = document.querySelector('.sst-shareview');
+    assert.ok(root, 'the preview dialog opens');
+    assert.equal(root.querySelector('.sst-chat__bubble--out').textContent, 'Hello title Hello world');
+    const card = root.querySelector('.sst-shareview__card');
+    assert.equal(card.querySelector('.sst-shareview__card-site').textContent, 'X (Twitter)');
+    assert.equal(card.querySelector('.sst-shareview__card-title').textContent, 'Hello title');
+    assert.equal(
+      card.querySelector('.sst-shareview__card-url').textContent,
+      'https://x.com/a/status/1',
+    );
+    assert.equal(root.querySelector('.sst-shareview__media'), null);
+  } finally {
+    const { closeSharePreview } = await import('../src/ui/sharePreview.js');
+    closeSharePreview();
+    cleanup();
+    restoreSettings();
+  }
+});
+
+test('the link-only preview shows the card and no message text', async () => {
+  stubSettings();
+  const { document, cleanup } = installDom();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    items.find((entry) => entry && entry.id === 'linkOnly').preview();
+
+    const root = document.querySelector('.sst-shareview');
+    assert.equal(root.querySelector('.sst-chat__bubble--out'), null);
+    assert.ok(root.querySelector('.sst-shareview__card'));
+  } finally {
+    const { closeSharePreview } = await import('../src/ui/sharePreview.js');
+    closeSharePreview();
+    cleanup();
+    restoreSettings();
+  }
+});
+
+test('the screenshot preview renders the blob the preview handler resolves', async () => {
+  const blob = new Blob(['png'], { type: 'image/png' });
+  let received = null;
+  registerScreenshotActions({
+    screenshot: () => {},
+    image: () => {},
+    screenshotPreview: (ctx) => {
+      received = ctx;
+      return Promise.resolve(blob);
+    },
+  });
+  stubSettings();
+  const { window, document, cleanup } = installDom();
+  const originalCreate = window.URL.createObjectURL;
+  const originalRevoke = window.URL.revokeObjectURL;
+  window.scrollTo = () => {};
+  const created = [];
+  window.URL.createObjectURL = (value) => {
+    created.push(value);
+    return 'blob:sst-action-preview';
+  };
+  window.URL.revokeObjectURL = () => {};
+  const adapter = makeAdapter();
+
+  try {
+    const items = buildMenuItems({ adapter, post: POST });
+    items.find((entry) => entry && entry.id === 'screenshot').preview();
+    assert.equal(received.adapter, adapter, 'the preview factory receives the post context');
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    assert.deepEqual(created, [blob], 'the captured blob becomes an object URL');
+    const image = document.querySelector('.sst-shareview__image');
+    assert.ok(image, 'the screenshot is rendered in the dialog');
+    assert.equal(image.getAttribute('src'), 'blob:sst-action-preview');
+    assert.equal(image.getAttribute('alt'), t('preview.screenshotAlt'));
+  } finally {
+    const { closeSharePreview } = await import('../src/ui/sharePreview.js');
+    closeSharePreview();
+    if (originalCreate === undefined) delete window.URL.createObjectURL;
+    else window.URL.createObjectURL = originalCreate;
+    if (originalRevoke === undefined) delete window.URL.revokeObjectURL;
+    else window.URL.revokeObjectURL = originalRevoke;
+    cleanup();
+    restoreSettings();
+  }
+});
+
+test('choosing per-entry titles renames the preview dialog heading', async () => {
+  stubOptions({
+    order: ['linkText'],
+    itemOptions: { linkText: { title: 'Send to chat' } },
+  });
+  const { document, cleanup } = installDom();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const item = items.find((entry) => entry && entry.id === 'linkText');
+    // The menu passes the row's visible (possibly renamed) label.
+    item.preview(item.label);
+    assert.equal(
+      document.querySelector('.sst-shareview__dialog').getAttribute('aria-label'),
+      'Send to chat',
+    );
+  } finally {
+    const { closeSharePreview } = await import('../src/ui/sharePreview.js');
+    closeSharePreview();
+    cleanup();
+    restoreSettings();
+  }
+});
+
+test('a media preview without a registered factory still opens and explains', async () => {
+  registerScreenshotActions({ screenshot: () => {}, image: () => {} });
+  stubSettings();
+  const { document, cleanup } = installDom();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    items.find((entry) => entry && entry.id === 'image').preview();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const root = document.querySelector('.sst-shareview');
+    assert.ok(root, 'the dialog still opens');
+    assert.ok(root.querySelector('.sst-shareview__error'), 'the missing factory is explained');
+  } finally {
+    const { closeSharePreview } = await import('../src/ui/sharePreview.js');
+    closeSharePreview();
+    cleanup();
+    restoreSettings();
+  }
+});

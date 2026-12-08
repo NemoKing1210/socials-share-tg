@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
 
 Userscript dodający przycisk udostępniania w Telegramie do wpisów w X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr i Medium. Jedno kliknięcie wysyła link z tekstem podglądu, kopiuje tekst wpisu albo umieszcza w schowku zrzut PNG — lub obraz z wpisu — gotowy do wklejenia w dowolnym czacie Telegrama.
 
@@ -69,7 +69,7 @@ Kliknięcie przycisku Telegrama otwiera menu obsługiwane klawiaturą. Pozycje, 
 | 5 | Kopiuj link | Zawsze | Kopiuje adres wpisu |
 | 6 | Kopiuj tekst | Wpis zawiera tekst | Kopiuje tekst wpisu przycięty do skonfigurowanego limitu |
 
-Pod akcjami znajdują się Ustawienia i O skrypcie.
+Pod akcjami znajdują się Ustawienia i O skrypcie. Cztery akcje wysyłania (link i tekst, tylko link, zrzut ekranu i obraz) mają po prawej stronie wiersza mały przycisk oka: podpowiedź **„Podgląd”** i okno pokazują dokładnie to, co zostanie wysłane — wiadomość z kartą linku w Telegramie albo przygotowany obraz — bez wysyłania i kopiowania czegokolwiek.
 
 ### Co oznacza „Wyślij zrzut ekranu”
 

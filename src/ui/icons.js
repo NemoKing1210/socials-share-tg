@@ -117,6 +117,11 @@ export const ACTION_ICONS = {
     ['path', { d: 'M7.25 4.25 8.4 3.1a2.55 2.55 0 0 1 3.6 3.6l-1.15 1.15' }],
     ['path', { d: 'M8.75 11.75 7.6 12.9a2.55 2.55 0 0 1-3.6-3.6l1.15-1.15' }],
   ]),
+  // Open eye, the conventional "preview" affordance.
+  eye: () => glyph([
+    ['path', { d: 'M1.75 8S4.15 4 8 4s6.25 4 6.25 4-2.4 4-6.25 4S1.75 8 1.75 8Z' }],
+    ['circle', { cx: '8', cy: '8', r: '2' }],
+  ]),
   text: () => glyph([
     ['path', { d: 'M3 4h10' }],
     ['path', { d: 'M3 8h10' }],

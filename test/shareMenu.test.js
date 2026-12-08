@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installDom } from './helpers/dom.js';
 import { openShareMenu, closeShareMenu, isShareMenuOpen } from '../src/ui/shareMenu.js';
+import { t } from '../src/i18n/index.js';
 
 function setup() {
   const env = installDom('<button id="anchor">T</button><button id="anchor2">U</button>');
@@ -438,6 +439,130 @@ test('a titled separator between two titled ones collapses to one divider', () =
     const separators = document.querySelectorAll('[role="separator"]');
     assert.equal(separators.length, 1);
     assert.equal(separators[0].getAttribute('aria-label'), 'One');
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('an item with a preview gets a trailing eye with the Preview label', () => {
+  const { document, anchor, cleanup } = setup();
+  try {
+    openShareMenu({
+      anchor,
+      items: [
+        { id: 'a', label: 'A', onSelect() {}, preview() {} },
+        { id: 'b', label: 'B', onSelect() {} },
+      ],
+    });
+    const [first, second] = document.querySelectorAll('.sst-menu__item');
+    const eye = first.querySelector('.sst-menu__preview');
+    assert.ok(eye, 'the previewable row has an eye');
+    assert.equal(eye.tagName, 'BUTTON');
+    assert.equal(eye.getAttribute('aria-label'), t('preview.open'));
+    assert.equal(eye.getAttribute('title'), t('preview.open'));
+    assert.ok(eye.querySelector('svg'), 'the eye is an svg glyph');
+    assert.equal(first.classList.contains('sst-menu__item--previewable'), true);
+    assert.equal(second.querySelector('.sst-menu__preview'), null, 'other rows have no eye');
+    assert.equal(second.classList.contains('sst-menu__item--previewable'), false);
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('clicking the eye runs the preview and closes the menu without the action', () => {
+  const { document, anchor, cleanup } = setup();
+  let previewed = 0;
+  let selected = 0;
+  try {
+    openShareMenu({
+      anchor,
+      items: [{
+        id: 'a',
+        label: 'A',
+        onSelect: () => { selected += 1; },
+        preview: () => { previewed += 1; },
+      }],
+    });
+    document.querySelector('.sst-menu__preview').click();
+    assert.equal(previewed, 1);
+    assert.equal(selected, 0, 'the action itself is not run');
+    assert.equal(isShareMenuOpen(), false, 'the menu closes so the dialog can open');
+    assert.equal(anchor.getAttribute('aria-expanded'), 'false');
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('clicking the row body still runs the action, not the preview', () => {
+  const { document, anchor, cleanup } = setup();
+  let previewed = 0;
+  let selected = 0;
+  try {
+    openShareMenu({
+      anchor,
+      items: [{
+        id: 'a',
+        label: 'A',
+        onSelect: () => { selected += 1; },
+        preview: () => { previewed += 1; },
+      }],
+    });
+    document.querySelector('.sst-menu__label').click();
+    assert.equal(selected, 1);
+    assert.equal(previewed, 0);
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('ArrowRight enters the eye and Enter there previews; ArrowLeft returns', () => {
+  const { document, anchor, cleanup } = setup();
+  const env = { document, window: document.defaultView };
+  let previewed = 0;
+  let selected = 0;
+  try {
+    openShareMenu({
+      anchor,
+      items: [{
+        id: 'a',
+        label: 'A',
+        onSelect: () => { selected += 1; },
+        preview: () => { previewed += 1; },
+      }],
+    });
+    const row = document.querySelector('.sst-menu__item');
+    const eye = document.querySelector('.sst-menu__preview');
+    assert.equal(document.activeElement, row);
+
+    press(env, 'ArrowRight');
+    assert.equal(document.activeElement, eye, 'focus moves to the eye');
+
+    press(env, 'ArrowLeft');
+    assert.equal(document.activeElement, row, 'focus moves back to the row');
+
+    press(env, 'ArrowRight');
+    press(env, 'Enter');
+    assert.equal(previewed, 1);
+    assert.equal(selected, 0);
+    assert.equal(isShareMenuOpen(), false);
+  } finally {
+    closeShareMenu();
+    cleanup();
+  }
+});
+
+test('ArrowRight on a row without an eye does nothing', () => {
+  const { document, anchor, cleanup } = setup();
+  const env = { document, window: document.defaultView };
+  try {
+    openShareMenu({ anchor, items: [{ id: 'a', label: 'A', onSelect() {} }] });
+    press(env, 'ArrowRight');
+    assert.equal(document.activeElement, document.querySelector('.sst-menu__item'));
+    assert.equal(isShareMenuOpen(), true);
   } finally {
     closeShareMenu();
     cleanup();

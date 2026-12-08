@@ -16,6 +16,14 @@ export default Object.freeze({
   'menu.nothingAvailable': 'Nie ma czego udostępnić z tego wpisu',
   'menu.screenshotHint': 'Wpis zostanie zapisany jako obraz',
   'menu.imageHint': 'Wybierz jeden z obrazów wpisu do wysłania',
+  'preview.open': 'Podgląd',
+  'preview.title': 'Co zostanie wysłane',
+  'preview.note': 'Tak będzie to wyglądać w Telegramie. Nic jeszcze nie zostało wysłane.',
+  'preview.loading': 'Przygotowywanie obrazu…',
+  'preview.empty': 'Nie ma nic do przygotowania dla tego wpisu.',
+  'preview.error': 'Nie udało się przygotować obrazu',
+  'preview.imageAlt': 'Obraz, który zostanie wysłany',
+  'preview.screenshotAlt': 'Zrzut, który zostanie wysłany',
 
   // Powiadomienia
   'toast.copied': 'Skopiowano: {what}',

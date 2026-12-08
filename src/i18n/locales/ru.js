@@ -16,6 +16,14 @@ export default Object.freeze({
   'menu.nothingAvailable': 'Из этого поста нечего отправить',
   'menu.screenshotHint': 'Пост сохраняется как изображение',
   'menu.imageHint': 'Выберите одну из картинок поста для отправки',
+  'preview.open': 'Предпросмотр',
+  'preview.title': 'Что будет отправлено',
+  'preview.note': 'Так это будет выглядеть в Telegram. Пока ничего не отправлено.',
+  'preview.loading': 'Готовим изображение…',
+  'preview.empty': 'Для этого поста нечего подготовить.',
+  'preview.error': 'Не удалось подготовить изображение',
+  'preview.imageAlt': 'Изображение, которое будет отправлено',
+  'preview.screenshotAlt': 'Скриншот, который будет отправлен',
 
   // Уведомления
   'toast.copied': 'Скопировано: {what}',

@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
 
 一个用户脚本，为 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr 和 Medium 的帖子添加 Telegram 分享按钮。一键即可发送带预览文字的链接、复制帖子文字，或把 PNG 截图——或帖子自带的图片——放入剪贴板，随时粘贴到任意 Telegram 聊天。
 
@@ -69,7 +69,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | 5 | 复制链接 | 始终 | 复制帖子 URL |
 | 6 | 复制文字 | 帖子有文字 | 复制帖子文字，并裁剪到配置的长度 |
 
-操作下方还有“设置”和“关于脚本”。
+操作下方还有“设置”和“关于脚本”。四个发送操作（链接和文字、仅链接、截图和图片）右侧各有一个小眼睛按钮：**“预览”** 提示和对话框会显示将要发送的确切内容——Telegram 中的消息与链接卡片，或准备好的图片——而不会发送或复制任何内容。
 
 ### “发送截图”是什么意思
 

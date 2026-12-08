@@ -17,6 +17,14 @@ export default Object.freeze({
   'menu.nothingAvailable': 'Nothing to share from this post',
   'menu.screenshotHint': 'The post is captured as an image',
   'menu.imageHint': 'Choose one of the post images to send',
+  'preview.open': 'Preview',
+  'preview.title': 'What will be sent',
+  'preview.note': 'This is what Telegram receives. Nothing has been sent yet.',
+  'preview.loading': 'Preparing the image…',
+  'preview.empty': 'There is nothing to prepare for this post.',
+  'preview.error': 'The image could not be prepared',
+  'preview.imageAlt': 'Image that will be sent',
+  'preview.screenshotAlt': 'Screenshot that will be sent',
 
   // Toasts
   'toast.copied': '{what} copied',

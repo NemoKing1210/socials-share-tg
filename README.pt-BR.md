@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
 
 Um userscript que adiciona um botão de compartilhamento no Telegram às publicações de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr e Medium. Um clique envia um link com texto de prévia, copia o texto da publicação ou coloca na área de transferência uma captura PNG — ou a própria imagem da publicação — pronta para colar em qualquer conversa do Telegram.
 
@@ -69,7 +69,7 @@ Clicar no botão do Telegram abre um menu navegável pelo teclado. Itens que nã
 | 5 | Copiar link | Sempre | Copia a URL da publicação |
 | 6 | Copiar texto | A publicação tem texto | Copia o texto da publicação, cortado no limite configurado |
 
-Abaixo das ações ficam Configurações e Sobre o script.
+Abaixo das ações ficam Configurações e Sobre o script. As quatro ações de envio (link e texto, somente link, captura e imagem) têm um pequeno botão de olho à direita da linha: sua dica **Pré-visualizar** e a janela mostram exatamente o que será enviado — a mensagem com o cartão do link no Telegram ou a imagem preparada — sem enviar nem copiar nada.
 
 ### O que significa “Enviar captura”
 

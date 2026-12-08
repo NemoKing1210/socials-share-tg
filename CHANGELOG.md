@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-08
+
+### Added
+
+- **Preview what a menu action will send.** The sending actions — Link and text, Link only, Screenshot and Image — now carry a small eye button on the right of their row. Hovering or focusing the row reveals it, its tooltip and accessible name say "Preview", and clicking it opens a dialog with exactly what Telegram will receive: the rendered message bubble and the link-preview card for the link actions, and the captured screenshot or first post image for the media actions. The picture is prepared in the background and the dialog shows a spinner until it is ready; a capture that fails is explained in place instead of closing the dialog. Nothing is sent, copied or navigated to from the preview. The menu closes first so the dialog has the screen to itself, keyboard users reach the eye with ArrowRight and return with ArrowLeft (Enter opens it), Escape, the close button, Done or a click on the overlay dismiss it, and navigation closes it like every other overlay. The dialog uses the settings rail's Telegram palette in both light and dark host themes.
+- **The link and image previews read the exact settings that will be used.** The message bubble is the templated, trimmed text the action itself would send, the card carries the post URL, site name and title, and a per-item title you set in the Sharing tab also names the dialog.
+
 ## [0.8.0] — 2026-12-08
 
 ### Added
@@ -159,6 +166,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.9.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.0
 [0.8.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.8.0
 [0.7.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.7.0
 [0.6.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.6.0

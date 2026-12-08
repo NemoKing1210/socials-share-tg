@@ -60,7 +60,8 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/features/settings/confirm.js` | Confirmation dialog for destructive actions |
 | `src/features/settings/index.js` | Registers the six pages and exposes the panel opener and diagnosis hook |
 | `src/features/settings/tabs/*.js` | General, Sites, Sharing, Screenshot, Backup and About the script page renderers |
-| `src/ui/shareMenu.js` | Popover menu: ARIA, keyboard, viewport clamping, theme classes |
+| `src/ui/shareMenu.js` | Popover menu: ARIA, keyboard, viewport clamping, theme classes, per-item eye button for previews |
+| `src/ui/sharePreview.js` | "What will be sent" dialog: message bubble, link card, pending screenshot/image, focus trap |
 | `src/ui/toast.js` | Notifications with optional persistent actions |
 | `src/ui/previewModal.js` | Screenshot fallback with Copy and Download |
 | `src/ui/icons.js` | Telegram mark and action glyphs |
@@ -135,7 +136,7 @@ Resolution order in `sites/index.js`: host-suffix match, then `match(loc)` predi
 7. A bounded settle window (20 × 250 ms) retries the container query after navigation, because SPA shells mount posts late.
 8. `watchNavigation()` re-resolves the adapter and rebuilds observers on pushState/popstate/turbo/pjax events; it also watches `<body>` replacement and direct `<html>` children.
 9. A single capture-phase delegated `click` listener on `document` handles `.sst-share-btn`, so re-rendered posts can never leave dead listeners.
-10. Navigation closes the share menu, preview modal and settings panel.
+10. Navigation closes the share menu, the share preview, the screenshot fallback modal and the settings panel.
 
 ## Screenshot pipeline
 

@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
 
 A userscript that adds a Telegram share button to posts on X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr and Medium. One click sends a link with preview text, copies the post text, or puts a PNG screenshot — or the post's own image — on the clipboard, ready to paste into any Telegram chat.
 
@@ -69,7 +69,7 @@ Clicking the Telegram button opens a keyboard-navigable menu. Items that cannot 
 | 5 | Copy link | Always | Copies the post URL |
 | 6 | Copy text | The post has text | Copies the post text, trimmed to the configured limit |
 
-Settings and About the script are available below the actions.
+Settings and About the script are available below the actions. The four sending actions (Link and text, Link only, Screenshot and Image) also carry a small eye button on the right of their row: its **Preview** tooltip and dialog show exactly what will be sent — the Telegram message bubble and link card, or the captured picture — without sending or copying anything.
 
 ### What "Send screenshot" means
 

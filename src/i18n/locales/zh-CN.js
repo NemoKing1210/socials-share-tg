@@ -17,6 +17,14 @@ export default Object.freeze({
   'menu.nothingAvailable': '这条帖子没有可分享的内容',
   'menu.screenshotHint': '帖子将保存为图片',
   'menu.imageHint': '选择帖子中的一张图片发送',
+  'preview.open': '预览',
+  'preview.title': '将要发送的内容',
+  'preview.note': '这是它在 Telegram 中的显示效果。目前尚未发送任何内容。',
+  'preview.loading': '正在准备图片…',
+  'preview.empty': '此帖没有可准备的内容。',
+  'preview.error': '无法准备图片',
+  'preview.imageAlt': '将要发送的图片',
+  'preview.screenshotAlt': '将要发送的截图',
 
   // 通知
   'toast.copied': '{what}已复制',

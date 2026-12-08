@@ -17,6 +17,14 @@ export default Object.freeze({
   'menu.nothingAvailable': 'Não há nada para compartilhar desta publicação',
   'menu.screenshotHint': 'A publicação é salva como imagem',
   'menu.imageHint': 'Escolha uma das imagens da publicação para enviar',
+  'preview.open': 'Pré-visualizar',
+  'preview.title': 'O que será enviado',
+  'preview.note': 'É assim que vai aparecer no Telegram. Nada foi enviado ainda.',
+  'preview.loading': 'Preparando a imagem…',
+  'preview.empty': 'Não há nada para preparar nesta publicação.',
+  'preview.error': 'Não foi possível preparar a imagem',
+  'preview.imageAlt': 'Imagem que será enviada',
+  'preview.screenshotAlt': 'Captura que será enviada',
 
   // Notificações
   'toast.copied': '{what} copiado',

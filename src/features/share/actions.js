@@ -20,6 +20,7 @@ import {
 import { getShareSettings } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { ACTION_ICONS } from '../../ui/icons.js';
+import { openSharePreview } from '../../ui/sharePreview.js';
 import { showToast } from '../../ui/toast.js';
 import { writeText } from '../../utils/clipboard.js';
 import { buildSharePayload } from './payload.js';
@@ -29,7 +30,12 @@ import { openShare } from './telegram.js';
 let panelOpener = () => {};
 
 /** Handlers registered by the screenshot feature (Task 16). */
-let registeredActions = { screenshot: null, image: null };
+let registeredActions = {
+  screenshot: null,
+  image: null,
+  screenshotPreview: null,
+  imagePreview: null,
+};
 
 /**
  * Read the sharing settings, falling back to defaults if the store misbehaves.
@@ -142,6 +148,100 @@ function resolveContext(ctx) {
     trim: share.textTrim,
   });
   return { share, payload };
+}
+
+/**
+ * Read the host site's theme for a preview dialog, never throwing.
+ *
+ * @param {unknown} adapter
+ * @param {unknown} post
+ * @returns {'light'|'dark'|null}
+ */
+function readTheme(adapter, post) {
+  try {
+    const fn = adapter && typeof adapter === 'object' ? adapter.getTheme : null;
+    const value = typeof fn === 'function' ? fn.call(adapter, post) : null;
+    return value === 'light' || value === 'dark' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Open the preview dialog, swallowing any failure: a broken preview must not
+ * break the menu.
+ *
+ * @param {{ adapter: unknown, post: unknown }} ctx
+ * @param {{ title: string, text?: string, link?: object|null, image?: Promise<Blob>, alt?: string }} options
+ */
+function previewDialog(ctx, options) {
+  try {
+    openSharePreview({ ...options, theme: readTheme(ctx.adapter, ctx.post) });
+  } catch {
+    /* a preview is never worth an exception */
+  }
+}
+
+/**
+ * Build the preview for a sending action: the message bubble and, when the
+ * action sends one, the Telegram link card.
+ *
+ * @param {{ adapter: unknown, post: unknown }} ctx
+ * @param {{ title: string, withText: boolean, withLink: boolean }} options
+ * @returns {(label?: string) => void}
+ */
+function payloadPreview(ctx, { title, withText, withLink }) {
+  return (label) => {
+    let text = '';
+    let link = null;
+    try {
+      const { payload } = resolveContext(ctx);
+      if (withText) text = payload.text;
+      if (withLink && payload.url) {
+        link = { url: payload.url, site: payload.site, title: payload.title };
+      }
+    } catch {
+      /* an unreadable post previews as an empty message */
+    }
+    previewDialog(ctx, {
+      title: typeof label === 'string' && label !== '' ? label : title,
+      text,
+      link,
+    });
+  };
+}
+
+/**
+ * Build the preview for a media action: the picture that will be sent, or an
+ * explanation when it cannot be produced.
+ *
+ * @param {{ adapter: unknown, post: unknown }} ctx
+ * @param {Function|null} factory registered by the screenshot feature
+ * @param {string} title fallback dialog heading
+ * @param {string} alt translated image description
+ * @returns {(label?: string) => void}
+ */
+function mediaPreview(ctx, factory, title, alt) {
+  return (label) => {
+    let image;
+    if (typeof factory === 'function') {
+      try {
+        image = Promise.resolve(factory(ctx));
+      } catch {
+        image = Promise.reject(new Error('preview-failed'));
+      }
+    } else {
+      // No factory registered yet: the dialog explains instead of spinning.
+      image = Promise.reject(new Error('preview-unavailable'));
+    }
+    // The dialog consumes the rejection; this catch only ties the promise.
+    image.catch(() => {});
+    previewDialog(ctx, {
+      title: typeof label === 'string' && label !== '' ? label : title,
+      image,
+      alt,
+    });
+  };
 }
 
 /**
@@ -295,29 +395,57 @@ function applyItemOptions(item, options, hintsOn) {
  */
 function menuItemFor(id, ctx, adapter, post) {
   switch (id) {
-    case 'linkText':
-      return menuItem('linkText', ACTION_ICONS.link, () => shareLinkText(ctx));
-    case 'linkOnly':
-      return menuItem('linkOnly', ACTION_ICONS.link, () => shareLinkOnly(ctx));
+    case 'linkText': {
+      const item = menuItem('linkText', ACTION_ICONS.link, () => shareLinkText(ctx));
+      item.preview = payloadPreview(ctx, {
+        title: t('menu.linkText'),
+        withText: true,
+        withLink: true,
+      });
+      return item;
+    }
+    case 'linkOnly': {
+      const item = menuItem('linkOnly', ACTION_ICONS.link, () => shareLinkOnly(ctx));
+      item.preview = payloadPreview(ctx, {
+        title: t('menu.linkOnly'),
+        withText: false,
+        withLink: true,
+      });
+      return item;
+    }
     case 'screenshot': {
       const handler = registeredActions.screenshot;
       if (typeof handler !== 'function') return null;
-      return menuItem(
+      const item = menuItem(
         'screenshot',
         ACTION_ICONS.screenshot,
         () => handler(ctx),
         t('menu.screenshotHint'),
       );
+      item.preview = mediaPreview(
+        ctx,
+        registeredActions.screenshotPreview,
+        t('menu.screenshot'),
+        t('preview.screenshotAlt'),
+      );
+      return item;
     }
     case 'image': {
       const handler = registeredActions.image;
       if (typeof handler !== 'function' || !hasMedia(adapter, post)) return null;
-      return menuItem(
+      const item = menuItem(
         'image',
         ACTION_ICONS.image,
         () => handler(ctx),
         t('menu.imageHint'),
       );
+      item.preview = mediaPreview(
+        ctx,
+        registeredActions.imagePreview,
+        t('menu.image'),
+        t('preview.imageAlt'),
+      );
+      return item;
     }
     case 'copyLink':
       return menuItem('copyLink', ACTION_ICONS.copy, () => copyLink(ctx));
@@ -452,13 +580,24 @@ export function setPanelOpener(fn) {
 /**
  * Register the screenshot and image handlers from the screenshot feature.
  * Both handlers may be absent; calling without arguments clears them again.
+ * The optional `*Preview` functions resolve to the blob each element will
+ * send, so the menu's eye button can show the picture before it is copied.
  *
- * @param {{ screenshot?: Function, image?: Function }} [handlers]
+ * @param {{
+ *   screenshot?: Function,
+ *   image?: Function,
+ *   screenshotPreview?: Function,
+ *   imagePreview?: Function,
+ * }} [handlers]
  */
 export function registerScreenshotActions(handlers = {}) {
   const source = handlers && typeof handlers === 'object' ? handlers : {};
   registeredActions = {
     screenshot: typeof source.screenshot === 'function' ? source.screenshot : null,
     image: typeof source.image === 'function' ? source.image : null,
+    screenshotPreview: typeof source.screenshotPreview === 'function'
+      ? source.screenshotPreview
+      : null,
+    imagePreview: typeof source.imagePreview === 'function' ? source.imagePreview : null,
   };
 }

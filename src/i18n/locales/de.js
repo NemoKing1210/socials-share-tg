@@ -16,6 +16,14 @@ export default Object.freeze({
   'menu.nothingAvailable': 'Aus diesem Beitrag gibt es nichts zu teilen',
   'menu.screenshotHint': 'Der Beitrag wird als Bild gespeichert',
   'menu.imageHint': 'Wählen Sie eines der Bilder des Beitrags zum Senden',
+  'preview.open': 'Vorschau',
+  'preview.title': 'Das wird gesendet',
+  'preview.note': 'So sieht es in Telegram aus. Es wurde noch nichts gesendet.',
+  'preview.loading': 'Bild wird vorbereitet…',
+  'preview.empty': 'Für diesen Beitrag gibt es nichts vorzubereiten.',
+  'preview.error': 'Das Bild konnte nicht vorbereitet werden',
+  'preview.imageAlt': 'Bild, das gesendet wird',
+  'preview.screenshotAlt': 'Screenshot, der gesendet wird',
 
   // Benachrichtigungen
   'toast.copied': '{what} kopiert',

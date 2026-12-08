@@ -16,6 +16,14 @@ export default Object.freeze({
   'menu.nothingAvailable': '이 게시물에는 공유할 내용이 없습니다',
   'menu.screenshotHint': '게시물이 이미지로 저장됩니다',
   'menu.imageHint': '보낼 게시물 이미지를 하나 선택하세요',
+  'preview.open': '미리보기',
+  'preview.title': '보낼 내용',
+  'preview.note': 'Telegram에서 이렇게 표시됩니다. 아직 아무것도 보내지 않았습니다.',
+  'preview.loading': '이미지를 준비하는 중…',
+  'preview.empty': '이 게시물에는 준비할 내용이 없습니다.',
+  'preview.error': '이미지를 준비할 수 없습니다',
+  'preview.imageAlt': '보낼 이미지',
+  'preview.screenshotAlt': '보낼 스크린샷',
 
   // 알림
   'toast.copied': '{what} 복사됨',
