@@ -599,9 +599,6 @@ function selectPage(current, id) {
 function renderActivePage(current) {
   // Re-rendering drops the rows a drag was holding; cancel it first.
   cancelReorder();
-  // A save re-renders in place; keep the user where they were reading instead
-  // of jumping back to the top of the page.
-  const scrollTop = current.body.scrollTop;
   current.body.replaceChildren();
   current.emptyEl = null;
 
@@ -622,13 +619,6 @@ function renderActivePage(current) {
     log.error(Codes.PANEL_SAVE, 'settings page render failed', { page: page.id, error });
   }
   applySearch(current);
-  if (scrollTop > 0) {
-    try {
-      current.body.scrollTop = scrollTop;
-    } catch {
-      /* scrolling is cosmetic */
-    }
-  }
 }
 
 /**
@@ -739,10 +729,10 @@ function handleKeyDown(current, event) {
 }
 
 /**
- * Save the draft and broadcast the change. The dock stays open: settings are
- * often adjusted by looking at the page beside the panel, and closing on every
- * save forced the user to reopen the dock to compare or tweak another value.
- * Cancel, the close button and Escape still discard and close.
+ * Save the draft, broadcast the change and close. Closing keeps the familiar
+ * "save and get back to the page" flow; the live preview in the General tab
+ * already shows the result before the save, so there is no need to keep the
+ * dock open to inspect it.
  */
 function savePanel() {
   const current = state;
@@ -754,11 +744,8 @@ function savePanel() {
     log.error(Codes.PANEL_SAVE, 'saving settings failed', error);
     return;
   }
-  // Keep the draft in sync with what the store returned, so a normalised
-  // value (e.g. a clamped width) is what the next save starts from.
-  current.draft = clone(saved);
   emitSettingsEvents(saved);
-  renderActivePage(current);
+  closeSettingsPanel();
   showToast({ type: 'success', title: t('toast.saved') });
 }
 

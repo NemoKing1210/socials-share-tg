@@ -6,10 +6,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.7.0] — 2026-12-08
 
-### Changed
-
-- **Saving settings no longer closes the dock.** **Save** now persists the draft, keeps the panel open and re-renders the current page from the saved values, so you can adjust a setting, look at the page beside the dock and keep tweaking in one session. The page scroll position is kept across that re-render, and the change reaches the mounted share buttons immediately. **Cancel**, the close button and Escape still discard the draft and close the dock.
-
 ### Fixed
 
 - **The colour row appears as soon as Custom is picked.** It used to stay collapsed until the panel was reopened, because the settings search had left `hidden` set on the row while it was conditionally hidden. Visibility is now driven by its own attribute and re-evaluated against the current search query, so picking Custom shows the colour control immediately and a search still filters it like any other row.

@@ -232,7 +232,7 @@ test('nav groups pages in registration order and selects the requested page', ()
   }
 });
 
-test('Save persists the draft, emits each settings event once, keeps the panel open and toasts', () => {
+test('Save persists the draft, emits each settings event once, closes and toasts', () => {
   setup();
   const { counts, unsubscribe } = countSettingsEvents();
   try {
@@ -255,21 +255,13 @@ test('Save persists the draft, emits each settings event once, keeps the panel o
 
     footerButton(document, 'Save').click();
 
-    assert.equal(isSettingsPanelOpen(), true, 'the dock stays open after saving');
-    assert.ok(document.querySelector('.sst-panel'));
+    assert.equal(isSettingsPanelOpen(), false);
+    assert.equal(document.querySelector('.sst-panel'), null);
     assert.equal(getSettings().enabled, false);
     const toast = document.querySelector('.sst-toast--success');
     assert.ok(toast);
     assert.match(toast.querySelector('.sst-toast__title').textContent, /Settings saved/);
     for (const event of SETTINGS_EVENTS) assert.equal(counts[event], 1, event);
-
-    // The page is rewritten from the saved record, so the control still
-    // reflects the value and a second save does not lose it.
-    const rerendered = document.querySelector('.sst-panel__body .sst-switch');
-    assert.equal(rerendered.getAttribute('aria-checked'), 'false');
-    footerButton(document, 'Save').click();
-    assert.equal(getSettings().enabled, false);
-    for (const event of SETTINGS_EVENTS) assert.equal(counts[event], 2, event);
   } finally {
     for (const off of unsubscribe) off();
     teardown();
