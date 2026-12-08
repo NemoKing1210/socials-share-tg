@@ -333,8 +333,11 @@
   outline: none;
 }
 
-/* The preview eye: a quiet button that becomes visible on row hover or focus
-   and on its own focus, so it never competes with the action's label. */
+/*
+ * The preview eye: hidden until its row is active (hovered or focused, which
+ * includes the eye itself). Hiding it with `visibility` keeps the reserved
+ * 28 px column, so the label never shifts when the eye appears.
+ */
 .sst-menu__preview {
   display: inline-flex;
   grid-column: 3;
@@ -351,7 +354,8 @@
   background: transparent;
   border: 0;
   border-radius: 7px;
-  opacity: .55;
+  visibility: hidden;
+  opacity: 0;
   cursor: pointer;
   transition: background-color .12s ease, color .12s ease, opacity .12s ease;
 }
@@ -363,8 +367,10 @@
 }
 
 .sst-menu__item:hover .sst-menu__preview,
+.sst-menu__item:focus .sst-menu__preview,
 .sst-menu__item:focus-within .sst-menu__preview,
 .sst-menu__preview:focus-visible {
+  visibility: visible;
   opacity: 1;
 }
 
@@ -381,7 +387,8 @@
 /* Touch screens have no hover to reveal the eye, so it is always visible. */
 @media (hover: none) {
   .sst-menu__preview {
-    opacity: .8;
+    visibility: visible;
+    opacity: 1;
   }
 }
 

@@ -462,6 +462,7 @@ test('an item with a preview gets a trailing eye with the Preview label', () => 
     assert.equal(eye.getAttribute('aria-label'), t('preview.open'));
     assert.equal(eye.getAttribute('title'), t('preview.open'));
     assert.ok(eye.querySelector('svg'), 'the eye is an svg glyph');
+    assert.equal(eye.tabIndex, -1, 'the eye stays out of the Tab order');
     assert.equal(first.classList.contains('sst-menu__item--previewable'), true);
     assert.equal(second.querySelector('.sst-menu__preview'), null, 'other rows have no eye');
     assert.equal(second.classList.contains('sst-menu__item--previewable'), false);

@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.1-blue)](CHANGELOG.md)
 
 Un userscript qui ajoute un bouton de partage Telegram aux publications de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr et Medium. Un clic envoie un lien avec un texte d’aperçu, copie le texte de la publication ou place dans le presse-papiers une capture PNG — ou l’image de la publication — prête à être collée dans n’importe quelle discussion Telegram.
 
@@ -69,7 +69,7 @@ Un clic sur le bouton Telegram ouvre un menu utilisable au clavier. Les élémen
 | 5 | Copier le lien | Toujours | Copie l’URL de la publication |
 | 6 | Copier le texte | La publication contient du texte | Copie le texte de la publication, tronqué à la limite configurée |
 
-Paramètres et À propos du script se trouvent sous les actions. Les quatre actions d’envoi (lien et texte, lien seul, capture et image) portent un petit bouton en forme d’œil à droite de leur ligne : son infobulle **Aperçu** et sa fenêtre montrent exactement ce qui sera envoyé — le message avec la carte du lien dans Telegram ou l’image préparée — sans rien envoyer ni copier.
+Paramètres et À propos du script se trouvent sous les actions. Les quatre actions d’envoi (lien et texte, lien seul, capture et image) portent un petit bouton en forme d’œil à droite de leur ligne, qui apparaît au survol ou au focus de la ligne : son infobulle **Aperçu** et sa fenêtre montrent exactement ce qui sera envoyé — le message avec la carte du lien dans Telegram ou l’image préparée — sans rien envoyer ni copier.
 
 ### Ce que signifie « Envoyer une capture »
 

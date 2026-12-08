@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.1-blue)](CHANGELOG.md)
 
 Un userscript que añade un botón para compartir en Telegram a las publicaciones de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr y Medium. Un clic envía un enlace con texto de vista previa, copia el texto de la publicación o pone en el portapapeles una captura PNG —o la propia imagen de la publicación— lista para pegar en cualquier chat de Telegram.
 
@@ -69,7 +69,7 @@ Al hacer clic en el botón de Telegram se abre un menú navegable con el teclado
 | 5 | Copiar enlace | Siempre | Copia la URL de la publicación |
 | 6 | Copiar texto | La publicación tiene texto | Copia el texto de la publicación, recortado al límite configurado |
 
-Debajo de las acciones están Ajustes y Acerca del script. Las cuatro acciones de envío (enlace y texto, solo enlace, captura e imagen) llevan un pequeño botón de ojo a la derecha de su fila: su información **Vista previa** y su diálogo muestran exactamente lo que se enviará —el mensaje con la tarjeta del enlace en Telegram o la imagen preparada— sin enviar ni copiar nada.
+Debajo de las acciones están Ajustes y Acerca del script. Las cuatro acciones de envío (enlace y texto, solo enlace, captura e imagen) llevan un pequeño botón de ojo a la derecha de su fila que aparece al pasar el cursor o enfocar la fila: su información **Vista previa** y su diálogo muestran exactamente lo que se enviará —el mensaje con la tarjeta del enlace en Telegram o la imagen preparada— sin enviar ni copiar nada.
 
 ### Qué significa «Enviar captura»
 

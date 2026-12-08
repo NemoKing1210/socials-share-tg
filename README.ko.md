@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.1-blue)](CHANGELOG.md)
 
 X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium의 게시물에 Telegram 공유 버튼을 추가하는 유저스크립트입니다. 한 번의 클릭으로 미리보기 텍스트가 포함된 링크를 보내거나, 게시물 텍스트를 복사하거나, PNG 스크린샷 — 또는 게시물의 이미지 — 을 클립보드에 넣어 원하는 Telegram 채팅에 붙여넣을 수 있습니다.
 
@@ -69,7 +69,7 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 | 5 | 링크 복사 | 항상 | 게시물 URL을 복사합니다 |
 | 6 | 텍스트 복사 | 게시물에 텍스트가 있음 | 게시물 텍스트를 설정된 한도까지 잘라 복사합니다 |
 
-작업 아래에는 설정과 스크립트 정보가 있습니다. 네 가지 전송 작업(링크와 텍스트, 링크만, 스크린샷, 이미지)의 행 오른쪽에는 작은 눈 모양 버튼이 있습니다. **“미리보기”** 툴팁과 대화상자에서 전송될 내용 그대로 — Telegram 메시지와 링크 카드 또는 준비된 이미지 — 를 확인할 수 있으며, 아무것도 보내거나 복사하지 않습니다.
+작업 아래에는 설정과 스크립트 정보가 있습니다. 네 가지 전송 작업(링크와 텍스트, 링크만, 스크린샷, 이미지)의 행 오른쪽에는 행에 마우스를 올리거나 포커스할 때 나타나는 작은 눈 모양 버튼이 있습니다. **“미리보기”** 툴팁과 대화상자에서 전송될 내용 그대로 — Telegram 메시지와 링크 카드 또는 준비된 이미지 — 를 확인할 수 있으며, 아무것도 보내거나 복사하지 않습니다.
 
 ### "스크린샷 보내기"의 의미
 

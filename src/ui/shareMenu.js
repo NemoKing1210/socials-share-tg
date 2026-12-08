@@ -293,7 +293,10 @@ function buildItem(item, index) {
 /**
  * The trailing eye button that opens an item's "what will be sent" preview.
  * It is a real button so it takes focus and is announced on its own; the
- * tooltip and accessible name both say "Preview".
+ * tooltip and accessible name both say "Preview". The button is hidden by CSS
+ * (and therefore out of the accessibility tree) until its row is hovered or
+ * focused; it never enters the Tab order, because ArrowRight moves focus onto
+ * it from its row.
  *
  * @returns {HTMLButtonElement}
  */

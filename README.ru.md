@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.1-blue)](CHANGELOG.md)
 
 Userscript, который добавляет кнопку отправки в Telegram к постам в X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr и Medium. Одно нажатие отправляет ссылку с текстом-превью, копирует текст поста или кладёт в буфер обмена PNG-скриншот либо картинку из поста — остаётся только вставить её в любой чат Telegram.
 
@@ -69,7 +69,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | 5 | Копировать ссылку | Всегда | Копирует ссылку на пост |
 | 6 | Копировать текст | В посте есть текст | Копирует текст поста, обрезанный до заданного лимита |
 
-Ниже действий доступны «Настройки» и «О скрипте». У четырёх действий отправки (ссылка и текст, только ссылка, скриншот и картинка) справа в строке есть кнопка-глаз: подсказка **«Предпросмотр»** и диалог показывают, что именно будет отправлено — сообщение и карточку ссылки в Telegram или подготовленное изображение, — ничего не отправляя и не копируя.
+Ниже действий доступны «Настройки» и «О скрипте». У четырёх действий отправки (ссылка и текст, только ссылка, скриншот и картинка) справа в строке есть кнопка-глаз, появляющаяся при наведении или фокусе на строке: подсказка **«Предпросмотр»** и диалог показывают, что именно будет отправлено — сообщение и карточку ссылки в Telegram или подготовленное изображение, — ничего не отправляя и не копируя.
 
 ### Что означает «Отправить скриншот»
 

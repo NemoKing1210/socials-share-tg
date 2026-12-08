@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.9.1-blue)](CHANGELOG.md)
 
 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr、Medium の投稿に Telegram 共有ボタンを追加するユーザースクリプトです。ワンクリックでプレビューテキスト付きのリンクを送信したり、投稿テキストをコピーしたり、PNG スクリーンショット — または投稿の画像 — をクリップボードに入れて、任意の Telegram チャットに貼り付けられます。
 
@@ -69,7 +69,7 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 | 5 | リンクをコピー | 常に | 投稿 URL をコピーする |
 | 6 | テキストをコピー | 投稿にテキストがある | 投稿テキストを設定された上限まで切り詰めてコピーする |
 
-アクションの下には「設定」と「スクリプトについて」があります。4 つの送信アクション（リンクとテキスト、リンクのみ、スクリーンショット、画像）の行の右側には小さな目のボタンがあります。**「プレビュー」** のツールチップとダイアログで、送信される内容そのもの（Telegram のメッセージとリンクカード、または準備された画像）を確認できます。何も送信・コピーされません。
+アクションの下には「設定」と「スクリプトについて」があります。4 つの送信アクション（リンクとテキスト、リンクのみ、スクリーンショット、画像）の行の右側には、行にカーソルを合わせるかフォーカスすると表示される小さな目のボタンがあります。**「プレビュー」** のツールチップとダイアログで、送信される内容そのもの（Telegram のメッセージとリンクカード、または準備された画像）を確認できます。何も送信・コピーされません。
 
 ### 「スクリーンショットを送信」の意味
 
