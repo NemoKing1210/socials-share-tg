@@ -13,6 +13,8 @@ export default Object.freeze({
   'menu.copyText': '复制文字',
   'menu.settings': '设置',
   'menu.about': '关于脚本',
+  'menu.allHidden': '所有菜单项均已隐藏。请在设置中启用一些。',
+  'menu.nothingAvailable': '这条帖子没有可分享的内容',
   'menu.screenshotHint': '帖子将保存为图片',
   'menu.imageHint': '选择帖子中的一张图片发送',
 
@@ -108,13 +110,16 @@ export default Object.freeze({
   'share.trim': '帖子文字上限（字符）',
   'share.trimDesc': '更长的文字会被裁剪到此长度',
   'share.actions': '菜单操作',
-  'share.actionsDesc': '分享菜单中显示哪些项目',
+  'share.actionsDesc': '分享菜单中显示哪些项目以及它们的顺序',
   'share.action.linkText': '链接和文字',
   'share.action.linkOnly': '仅链接',
   'share.action.screenshot': '截图',
   'share.action.image': '图片',
   'share.action.copyLink': '复制链接',
   'share.action.copyText': '复制文字',
+  'share.moveUp': '上移「{item}」',
+  'share.moveDown': '下移「{item}」',
+  'share.dragHandle': '拖动以重新排序：{item}',
 
   // 截图
   'screenshot.scale': '缩放',

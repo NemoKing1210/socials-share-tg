@@ -13,6 +13,8 @@ export default Object.freeze({
   'menu.copyText': 'Copy text',
   'menu.settings': 'Settings',
   'menu.about': 'About the script',
+  'menu.allHidden': 'All menu items are hidden. Enable some in Settings.',
+  'menu.nothingAvailable': 'Nothing to share from this post',
   'menu.screenshotHint': 'The post is captured as an image',
   'menu.imageHint': 'Choose one of the post images to send',
 
@@ -109,13 +111,16 @@ export default Object.freeze({
   'share.trim': 'Post text limit (characters)',
   'share.trimDesc': 'Longer text is trimmed to this length',
   'share.actions': 'Menu actions',
-  'share.actionsDesc': 'Which items appear in the share menu',
+  'share.actionsDesc': 'Which items appear in the share menu and in what order',
   'share.action.linkText': 'Link and text',
   'share.action.linkOnly': 'Link only',
   'share.action.screenshot': 'Screenshot',
   'share.action.image': 'Image',
   'share.action.copyLink': 'Copy link',
   'share.action.copyText': 'Copy text',
+  'share.moveUp': 'Move {item} up',
+  'share.moveDown': 'Move {item} down',
+  'share.dragHandle': 'Drag to reorder: {item}',
 
   // Screenshot
   'screenshot.scale': 'Scale',

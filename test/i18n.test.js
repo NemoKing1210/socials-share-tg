@@ -39,6 +39,11 @@ test('the settings dock keys exist in every locale', () => {
     'settings.resize',
     'share.previewChat',
     'share.previewSample',
+    'share.moveUp',
+    'share.moveDown',
+    'share.dragHandle',
+    'menu.allHidden',
+    'menu.nothingAvailable',
   ];
   for (const locale of Object.keys(TRANSLATIONS)) {
     for (const key of keys) {

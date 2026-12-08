@@ -12,6 +12,8 @@ export default Object.freeze({
   'menu.copyText': 'Копировать текст',
   'menu.settings': 'Настройки',
   'menu.about': 'О скрипте',
+  'menu.allHidden': 'Все пункты меню скрыты. Включите нужные в настройках.',
+  'menu.nothingAvailable': 'Из этого поста нечего отправить',
   'menu.screenshotHint': 'Пост сохраняется как изображение',
   'menu.imageHint': 'Выберите одну из картинок поста для отправки',
 
@@ -108,13 +110,16 @@ export default Object.freeze({
   'share.trim': 'Лимит текста поста (символов)',
   'share.trimDesc': 'Более длинный текст обрезается до этой длины',
   'share.actions': 'Пункты меню',
-  'share.actionsDesc': 'Какие пункты показывать в меню отправки',
+  'share.actionsDesc': 'Какие пункты показывать в меню отправки и в каком порядке',
   'share.action.linkText': 'Ссылка и текст',
   'share.action.linkOnly': 'Только ссылка',
   'share.action.screenshot': 'Скриншот',
   'share.action.image': 'Картинка',
   'share.action.copyLink': 'Копировать ссылку',
   'share.action.copyText': 'Копировать текст',
+  'share.moveUp': 'Переместить «{item}» вверх',
+  'share.moveDown': 'Переместить «{item}» вниз',
+  'share.dragHandle': 'Перетащите, чтобы изменить порядок: {item}',
 
   // Скриншот
   'screenshot.scale': 'Масштаб',

@@ -12,6 +12,8 @@ export default Object.freeze({
   'menu.copyText': 'テキストをコピー',
   'menu.settings': '設定',
   'menu.about': 'スクリプトについて',
+  'menu.allHidden': 'すべてのメニュー項目が非表示です。設定で有効にしてください。',
+  'menu.nothingAvailable': 'この投稿には共有できる内容がありません',
   'menu.screenshotHint': '投稿は画像として保存されます',
   'menu.imageHint': '送信する投稿内の画像を 1 つ選択してください',
 
@@ -108,13 +110,16 @@ export default Object.freeze({
   'share.trim': '投稿テキストの上限（文字数）',
   'share.trimDesc': 'これより長いテキストはこの長さに切り詰められます',
   'share.actions': 'メニューの操作',
-  'share.actionsDesc': '共有メニューに表示する項目',
+  'share.actionsDesc': '共有メニューに表示する項目とその順序',
   'share.action.linkText': 'リンクとテキスト',
   'share.action.linkOnly': 'リンクのみ',
   'share.action.screenshot': 'スクリーンショット',
   'share.action.image': '画像',
   'share.action.copyLink': 'リンクをコピー',
   'share.action.copyText': 'テキストをコピー',
+  'share.moveUp': '「{item}」を上へ',
+  'share.moveDown': '「{item}」を下へ',
+  'share.dragHandle': 'ドラッグして並べ替え: {item}',
 
   // スクリーンショット
   'screenshot.scale': '倍率',

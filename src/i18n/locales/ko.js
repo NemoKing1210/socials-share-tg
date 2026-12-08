@@ -12,6 +12,8 @@ export default Object.freeze({
   'menu.copyText': '텍스트 복사',
   'menu.settings': '설정',
   'menu.about': '스크립트 정보',
+  'menu.allHidden': '모든 메뉴 항목이 숨겨져 있습니다. 설정에서 일부를 활성화하세요.',
+  'menu.nothingAvailable': '이 게시물에는 공유할 내용이 없습니다',
   'menu.screenshotHint': '게시물이 이미지로 저장됩니다',
   'menu.imageHint': '보낼 게시물 이미지를 하나 선택하세요',
 
@@ -107,13 +109,16 @@ export default Object.freeze({
   'share.trim': '게시물 텍스트 제한(문자)',
   'share.trimDesc': '더 긴 텍스트는 이 길이로 잘립니다',
   'share.actions': '메뉴 작업',
-  'share.actionsDesc': '공유 메뉴에 표시할 항목',
+  'share.actionsDesc': '공유 메뉴에 표시할 항목과 그 순서',
   'share.action.linkText': '링크와 텍스트',
   'share.action.linkOnly': '링크만',
   'share.action.screenshot': '스크린샷',
   'share.action.image': '이미지',
   'share.action.copyLink': '링크 복사',
   'share.action.copyText': '텍스트 복사',
+  'share.moveUp': '“{item}” 위로 이동',
+  'share.moveDown': '“{item}” 아래로 이동',
+  'share.dragHandle': '드래그하여 순서 변경: {item}',
 
   // 스크린샷
   'screenshot.scale': '배율',

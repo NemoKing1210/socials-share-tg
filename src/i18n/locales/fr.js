@@ -12,6 +12,8 @@ export default Object.freeze({
   'menu.copyText': 'Copier le texte',
   'menu.settings': 'Paramètres',
   'menu.about': 'À propos du script',
+  'menu.allHidden': 'Tous les éléments du menu sont masqués. Activez-en dans les paramètres.',
+  'menu.nothingAvailable': 'Rien à partager depuis cette publication',
   'menu.screenshotHint': 'La publication est enregistrée sous forme d’image',
   'menu.imageHint': 'Choisissez une des images de la publication à envoyer',
 
@@ -108,13 +110,16 @@ export default Object.freeze({
   'share.trim': 'Limite de texte (caractères)',
   'share.trimDesc': 'Les textes plus longs sont coupés à cette longueur',
   'share.actions': 'Actions du menu',
-  'share.actionsDesc': 'Quels éléments apparaissent dans le menu de partage',
+  'share.actionsDesc': 'Quels éléments apparaissent dans le menu de partage et dans quel ordre',
   'share.action.linkText': 'Lien et texte',
   'share.action.linkOnly': 'Lien seul',
   'share.action.screenshot': 'Capture',
   'share.action.image': 'Image',
   'share.action.copyLink': 'Copier le lien',
   'share.action.copyText': 'Copier le texte',
+  'share.moveUp': 'Monter « {item} »',
+  'share.moveDown': 'Descendre « {item} »',
+  'share.dragHandle': 'Faire glisser pour réordonner : {item}',
 
   // Capture
   'screenshot.scale': 'Échelle',

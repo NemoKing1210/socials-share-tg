@@ -12,6 +12,8 @@ export default Object.freeze({
   'menu.copyText': 'Kopiuj tekst',
   'menu.settings': 'Ustawienia',
   'menu.about': 'O skrypcie',
+  'menu.allHidden': 'Wszystkie pozycje menu są ukryte. Włącz niektóre w ustawieniach.',
+  'menu.nothingAvailable': 'Nie ma czego udostępnić z tego wpisu',
   'menu.screenshotHint': 'Wpis zostanie zapisany jako obraz',
   'menu.imageHint': 'Wybierz jeden z obrazów wpisu do wysłania',
 
@@ -108,13 +110,16 @@ export default Object.freeze({
   'share.trim': 'Limit tekstu wpisu (znaki)',
   'share.trimDesc': 'Dłuższy tekst zostanie skrócony do tej długości',
   'share.actions': 'Akcje menu',
-  'share.actionsDesc': 'Które pozycje pojawiają się w menu udostępniania',
+  'share.actionsDesc': 'Które pozycje pojawiają się w menu udostępniania i w jakiej kolejności',
   'share.action.linkText': 'Link i tekst',
   'share.action.linkOnly': 'Tylko link',
   'share.action.screenshot': 'Zrzut ekranu',
   'share.action.image': 'Obraz',
   'share.action.copyLink': 'Kopiuj link',
   'share.action.copyText': 'Kopiuj tekst',
+  'share.moveUp': 'Przenieś „{item}” w górę',
+  'share.moveDown': 'Przenieś „{item}” w dół',
+  'share.dragHandle': 'Przeciągnij, aby zmienić kolejność: {item}',
 
   // Zrzut ekranu
   'screenshot.scale': 'Skala',
