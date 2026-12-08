@@ -59,6 +59,8 @@ export default Object.freeze({
   'settings.widthHint': 'Drag the left edge of the panel or enter a value between {min} and {max}',
   'settings.resize': 'Resize settings panel',
   'settings.searchEmpty': 'Nothing found',
+  'settings.searchEmptyHint': 'Try a different word.',
+  'settings.searchMatches': 'Matches: {count}',
   'settings.saved': 'Saved',
   'settings.confirmReset': 'Reset all settings?',
   'settings.confirmResetDesc':

@@ -153,6 +153,11 @@ export const ACTION_ICONS = {
     ['path', { d: 'm4 4 8 8' }],
     ['path', { d: 'm12 4-8 8' }],
   ]),
+  // Magnifier, the conventional "search" affordance.
+  search: () => glyph([
+    ['circle', { cx: '7', cy: '7', r: '4.25' }],
+    ['path', { d: 'm10.25 10.25 3.25 3.25' }],
+  ]),
   globe: () => glyph([
     ['circle', { cx: '8', cy: '8', r: '5.75' }],
     ['path', { d: 'M2.25 8h11.5' }],

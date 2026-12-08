@@ -58,6 +58,8 @@ export default Object.freeze({
   'settings.widthHint': 'Faites glisser le bord gauche du panneau ou saisissez une valeur entre {min} et {max}',
   'settings.resize': 'Redimensionner le panneau des paramètres',
   'settings.searchEmpty': 'Aucun résultat',
+  'settings.searchEmptyHint': 'Essayez un autre mot.',
+  'settings.searchMatches': 'Résultats : {count}',
   'settings.saved': 'Enregistré',
   'settings.confirmReset': 'Réinitialiser tous les paramètres ?',
   'settings.confirmResetDesc':

@@ -365,30 +365,149 @@ test('search filters rows and shows the empty state when nothing matches', () =>
     });
 
     openSettingsPanel('general');
-    const rows = Array.from(document.querySelectorAll('.sst-panel__body .sst-row'));
-    assert.equal(rows.length, 2);
+    const rows = () => Array.from(document.querySelectorAll('.sst-panel__body .sst-row'));
+    assert.equal(rows().length, 2);
     const search = document.querySelector('.sst-panel__search');
     assert.equal(search.getAttribute('placeholder'), 'Search settings');
 
     search.value = 'alpha';
     search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
-    assert.equal(rows[0].hidden, false);
-    assert.equal(rows[1].hidden, true);
+    assert.equal(rows()[0].hidden, false);
+    assert.equal(rows()[1].hidden, true);
     assert.equal(document.querySelector('.sst-panel__empty'), null);
 
     search.value = 'zzz';
     search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
-    assert.equal(rows[0].hidden, true);
-    assert.equal(rows[1].hidden, true);
+    assert.equal(rows()[0].hidden, true);
+    assert.equal(rows()[1].hidden, true);
     const empty = document.querySelector('.sst-panel__empty');
     assert.ok(empty);
     assert.match(empty.textContent, /Nothing found/);
+    assert.match(empty.textContent, /Try a different word/);
 
     search.value = '';
     search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
-    assert.equal(rows[0].hidden, false);
-    assert.equal(rows[1].hidden, false);
+    assert.equal(rows()[0].hidden, false);
+    assert.equal(rows()[1].hidden, false);
     assert.equal(document.querySelector('.sst-panel__empty'), null);
+  } finally {
+    teardown();
+  }
+});
+
+test('search spans every settings page and groups the results by tab', () => {
+  setup();
+  try {
+    registerGeneral((body) => {
+      body.appendChild(createRow({ label: 'Alpha setting' }));
+    });
+    registerSites((body) => {
+      body.appendChild(createRow({ label: 'Beta setting' }));
+    });
+
+    openSettingsPanel('general');
+    const body = document.querySelector('.sst-panel__body');
+    assert.match(body.textContent, /Alpha setting/);
+    assert.doesNotMatch(body.textContent, /Beta setting/);
+
+    const search = document.querySelector('.sst-panel__search');
+    search.value = 'beta';
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+
+    // Both tabs are rendered as result groups, with only the matching tab open.
+    // Other suites leave their own pages registered, so select ours by id.
+    const group = (id) => document.querySelector(`.sst-panel__result-group[data-page-id="${id}"]`);
+    assert.equal(group('general').hidden, true);
+    assert.equal(group('sites').hidden, false);
+    const title = group('sites').querySelector('.sst-panel__result-title');
+    assert.equal(title.textContent, t('tab.sites'));
+
+    // The result is the real, editable row, and the match is highlighted.
+    const betaRow = group('sites').querySelector('.sst-row');
+    assert.equal(betaRow.hidden, false);
+    assert.ok(group('sites').querySelector('mark.sst-search-hit'));
+
+    // A live count sits beside the tab and above the groups.
+    const count = group('sites').querySelector('.sst-panel__result-count');
+    assert.equal(count.hidden, false);
+    assert.equal(count.textContent, '1');
+    assert.match(
+      document.querySelector('.sst-panel__search-summary').textContent,
+      /^Matches: \d+$/,
+    );
+
+    // The rail steps aside while searching and comes back when cleared.
+    assert.equal(document.querySelector('.sst-panel').classList.contains('sst-panel--search'), true);
+
+    search.value = '';
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    assert.equal(document.querySelectorAll('.sst-panel__result-group').length, 0);
+    assert.equal(document.querySelector('.sst-panel').classList.contains('sst-panel--search'), false);
+    assert.match(body.textContent, /Alpha setting/);
+    assert.doesNotMatch(body.textContent, /Beta setting/);
+  } finally {
+    teardown();
+  }
+});
+
+test('search finds a page by name and a card by its header', () => {
+  setup();
+  try {
+    registerGeneral((body) => {
+      body.appendChild(createRow({ label: 'Alpha setting' }));
+    });
+    registerSites((body) => {
+      body.appendChild(createSection({ title: 'Networks', hint: 'Supported sites' }))
+        .appendChild(createRow({ label: 'Beta setting' }));
+    });
+
+    openSettingsPanel('general');
+    const search = document.querySelector('.sst-panel__search');
+
+    // The tab name is part of the searchable text: every row on it matches.
+    search.value = t('tab.sites');
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    const sitesGroup = () => document.querySelector('.sst-panel__result-group[data-page-id="sites"]');
+    assert.equal(document.querySelector('.sst-panel__result-group[data-page-id="general"]').hidden, true);
+    assert.equal(sitesGroup().hidden, false);
+    assert.equal(sitesGroup().querySelector('.sst-row').hidden, false);
+
+    // A card header match keeps the whole card, not just the heading.
+    search.value = 'networks';
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    assert.equal(sitesGroup().hidden, false);
+    assert.equal(sitesGroup().querySelector('.sst-row').hidden, false);
+    assert.ok(sitesGroup().querySelector('.sst-section__title mark.sst-search-hit'));
+  } finally {
+    teardown();
+  }
+});
+
+test('picking a tab or pressing Escape leaves the cross-tab results', () => {
+  setup();
+  try {
+    registerGeneral((body) => body.appendChild(createRow({ label: 'Alpha setting' })));
+    registerSites((body) => body.appendChild(createRow({ label: 'Beta setting' })));
+
+    openSettingsPanel('general');
+    const search = document.querySelector('.sst-panel__search');
+    const group = (id) => document.querySelector(`.sst-panel__result-group[data-page-id="${id}"]`);
+    search.value = 'beta';
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    assert.ok(group('sites'));
+
+    keydown(document, env.window, 'Escape');
+    assert.equal(search.value, '');
+    assert.equal(document.querySelectorAll('.sst-panel__result-group').length, 0);
+    assert.match(document.querySelector('.sst-panel__body').textContent, /Alpha setting/);
+    assert.equal(isSettingsPanelOpen(), true);
+
+    search.value = 'beta';
+    search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
+    document.querySelector('.sst-panel__nav-item[data-page-id="sites"]').click();
+    assert.equal(search.value, '');
+    assert.equal(document.querySelectorAll('.sst-panel__result-group').length, 0);
+    assert.match(document.querySelector('.sst-panel__body').textContent, /Beta setting/);
   } finally {
     teardown();
   }
@@ -745,11 +864,11 @@ test('search collapses a card whose rows are all filtered out', () => {
     });
 
     openSettingsPanel('search-cards');
-    const cards = Array.from(document.querySelectorAll('.sst-section'));
     const search = document.querySelector('.sst-panel__search');
     search.value = 'alpha';
     search.dispatchEvent(new env.window.Event('input', { bubbles: true }));
 
+    const cards = Array.from(document.querySelectorAll('.sst-section'));
     assert.equal(cards[0].hidden, false);
     assert.equal(cards[1].hidden, true);
   } finally {

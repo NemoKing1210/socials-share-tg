@@ -58,6 +58,8 @@ export default Object.freeze({
   'settings.widthHint': 'Ziehen Sie die linke Kante des Panels oder geben Sie einen Wert zwischen {min} und {max} ein',
   'settings.resize': 'Breite des Einstellungsfensters ändern',
   'settings.searchEmpty': 'Nichts gefunden',
+  'settings.searchEmptyHint': 'Versuchen Sie ein anderes Wort.',
+  'settings.searchMatches': 'Treffer: {count}',
   'settings.saved': 'Gespeichert',
   'settings.confirmReset': 'Alle Einstellungen zurücksetzen?',
   'settings.confirmResetDesc':

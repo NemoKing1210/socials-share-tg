@@ -58,6 +58,8 @@ export default Object.freeze({
   'settings.widthHint': '패널 왼쪽 가장자리를 끌거나 {min}에서 {max} 사이의 값을 입력하세요',
   'settings.resize': '설정 패널 너비 조정',
   'settings.searchEmpty': '결과 없음',
+  'settings.searchEmptyHint': '다른 단어로 검색해 보세요.',
+  'settings.searchMatches': '일치: {count}',
   'settings.saved': '저장됨',
   'settings.confirmReset': '모든 설정을 초기화할까요?',
   'settings.confirmResetDesc': '모든 옵션이 기본값으로 돌아갑니다. 이 작업은 되돌릴 수 없습니다.',

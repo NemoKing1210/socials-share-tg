@@ -58,6 +58,8 @@ export default Object.freeze({
   'settings.widthHint': 'Перетащите левый край панели или введите значение от {min} до {max}',
   'settings.resize': 'Изменить ширину панели настроек',
   'settings.searchEmpty': 'Ничего не найдено',
+  'settings.searchEmptyHint': 'Попробуйте другое слово.',
+  'settings.searchMatches': 'Совпадений: {count}',
   'settings.saved': 'Сохранено',
   'settings.confirmReset': 'Сбросить все настройки?',
   'settings.confirmResetDesc':

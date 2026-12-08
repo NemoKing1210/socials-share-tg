@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-09
+
+### Added
+
+- **Settings search now covers every tab, not only the page on screen.** Typing a query turns the dock body into a cross-tab result list: each tab with a match keeps its icon, name and a live match count, and only the matching rows are shown under it. Results are the real settings rows, so a match can be changed in place, and every match is highlighted. The search also finds a tab by its name or description — searching "Screenshot" returns the whole tab — and a card by its heading, which keeps the card's rows together. The rail steps aside while searching so the results use the full width; clearing the query, pressing Escape or picking a tab returns to the normal page. Match counts and the empty state are translated in all ten languages.
+
 ## [0.9.4] — 2026-12-09
 
 ### Fixed
@@ -196,6 +202,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.10.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.10.0
 [0.9.4]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.4
 [0.9.3]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.3
 [0.9.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.2

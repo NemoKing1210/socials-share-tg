@@ -59,6 +59,8 @@ export default Object.freeze({
   'settings.widthHint': 'Arraste a borda esquerda do painel ou informe um valor entre {min} e {max}',
   'settings.resize': 'Redimensionar o painel de configurações',
   'settings.searchEmpty': 'Nada encontrado',
+  'settings.searchEmptyHint': 'Tente outra palavra.',
+  'settings.searchMatches': 'Resultados: {count}',
   'settings.saved': 'Salvo',
   'settings.confirmReset': 'Redefinir todas as configurações?',
   'settings.confirmResetDesc':

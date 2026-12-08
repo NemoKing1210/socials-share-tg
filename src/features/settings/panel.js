@@ -42,6 +42,26 @@ const DOCK_FULL_CLASS = 'sst-dock-full';
 /** Stamped on `<html>` while the rail's edge is being dragged. */
 const DOCK_RESIZE_CLASS = 'sst-dock-resizing';
 
+/**
+ * Marks a row a tab hides conditionally. The search filter owns `hidden` on
+ * every row, so conditional visibility is expressed with this attribute
+ * instead and the filter keeps those rows out of results.
+ */
+export const CONDITIONAL_ROW_ATTR = 'data-sst-conditional-hidden';
+
+/** Text containers the search highlights; controls and options stay untouched. */
+const HIGHLIGHT_SELECTOR = [
+  '.sst-row__title',
+  '.sst-hint',
+  '.sst-section__title',
+  '.sst-section__hint',
+  '.sst-reorder__label',
+  '.sst-about__name',
+  '.sst-about__tagline',
+  '.sst-about__link',
+  '.sst-panel__result-title',
+].join(', ');
+
 /** id -> normalised page descriptor, in registration order. */
 const pages = new Map();
 
@@ -215,7 +235,17 @@ export function openSettingsPanel(pageId) {
   search.placeholder = t('settings.search');
   search.setAttribute('aria-label', t('settings.search'));
   shieldFieldControl(search);
-  header.appendChild(search);
+
+  // The magnifier is decorative; the field carries the accessible name.
+  const searchWrap = el('div', 'sst-panel__search-wrap');
+  const searchIcon = createIcon('search');
+  if (searchIcon) {
+    searchIcon.classList.add('sst-panel__search-icon');
+    searchIcon.setAttribute('aria-hidden', 'true');
+    searchWrap.appendChild(searchIcon);
+  }
+  searchWrap.appendChild(search);
+  header.appendChild(searchWrap);
   panel.appendChild(header);
 
   const main = el('div', 'sst-panel__main');
@@ -252,6 +282,11 @@ export function openSettingsPanel(pageId) {
     previousFocus,
     activePageId: requested,
     emptyEl: null,
+    summaryEl: null,
+    /** True while the body shows results from every tab instead of one page. */
+    searching: false,
+    /** Suppresses the filter while pages are being rebuilt. */
+    rendering: false,
     onKeyDown: null,
     onResize: null,
     width: clampChosenWidth(draft.panel?.width),
@@ -276,7 +311,11 @@ export function openSettingsPanel(pageId) {
   resizer.addEventListener('dblclick', () => setDockWidth(current, DOCK_DEFAULT));
 
   search.addEventListener('input', () => {
-    if (state === current) applySearch(current);
+    if (state !== current) return;
+    // Entering or leaving search swaps the whole body: one tab when idle, every
+    // tab grouped into results while a query is present.
+    if (Boolean(searchQuery(current)) !== current.searching) renderActivePage(current);
+    else applySearch(current);
   });
   document.addEventListener('keydown', current.onKeyDown, true);
   window.addEventListener('resize', current.onResize);
@@ -587,12 +626,100 @@ function updateActiveNav(current) {
 function selectPage(current, id) {
   if (state !== current || !pages.has(id)) return;
   current.activePageId = id;
+  // Picking a tab is a destination, not a filter: leave the cross-tab results
+  // and clear the field so what is shown and what is typed always agree.
+  if (current.search.value) current.search.value = '';
   updateActiveNav(current);
   renderActivePage(current);
 }
 
 /**
- * Render the active page into the body.
+ * The trim/lower-cased query currently in the search field.
+ *
+ * @param {object} current
+ * @returns {string}
+ */
+function searchQuery(current) {
+  return (current.search.value || '').trim().toLowerCase();
+}
+
+/**
+ * The text a page can be found by: its tab label, description and id.
+ *
+ * @param {object} page
+ * @returns {string}
+ */
+function pageSearchText(page) {
+  const label = page.labelKey ? t(page.labelKey) : page.id;
+  const desc = page.descKey ? t(page.descKey) : '';
+  return `${label} ${desc} ${groupText(page)} ${page.id}`.toLowerCase();
+}
+
+/** Rows and fields within a scope. */
+function entriesIn(scope) {
+  return toArray(scope.querySelectorAll('.sst-row, .sst-field'));
+}
+
+/** Cards within a scope. */
+function sectionsIn(scope) {
+  return toArray(scope.querySelectorAll('.sst-section'));
+}
+
+/**
+ * Whether the query names the page itself. A page match shows every row in
+ * that page: searching "Screenshot" should hand over the whole tab, not the
+ * few rows that happen to contain the word.
+ *
+ * @param {object} current
+ * @param {HTMLElement} group a result group, or the panel body in page mode
+ * @param {string} query
+ * @returns {boolean}
+ */
+function matchesPage(current, group, query) {
+  if (!query) return false;
+  if (current.searching) return (group.dataset.searchText || '').includes(query);
+  const page = current.activePageId ? pages.get(current.activePageId) : null;
+  return page ? pageSearchText(page).includes(query) : false;
+}
+
+/**
+ * The text of a card's own header, ignoring its rows and nested cards.
+ *
+ * @param {HTMLElement} section
+ * @returns {string}
+ */
+function sectionHeaderText(section) {
+  const parts = [];
+  for (const child of toArray(section.children)) {
+    if (child.classList.contains('sst-section__title')
+      || child.classList.contains('sst-section__hint')) {
+      parts.push(child.textContent || '');
+    }
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+/**
+ * Whether an entry lives inside a card whose header matched the query.
+ *
+ * @param {HTMLElement} entry
+ * @param {Set<HTMLElement>} sections
+ * @returns {boolean}
+ */
+function withinMatchedSection(entry, sections) {
+  let node = entry.parentElement;
+  while (node) {
+    if (sections.has(node)) return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+/**
+ * Render the active view. With a query in the field the body becomes a
+ * cross-tab result list: every page is rendered in registration order under
+ * its tab header, so matches stay editable in place. With an empty field only
+ * the active page is rendered.
  *
  * @param {object} current
  */
@@ -601,7 +728,28 @@ function renderActivePage(current) {
   cancelReorder();
   current.body.replaceChildren();
   current.emptyEl = null;
+  current.summaryEl = null;
+  current.searching = Boolean(searchQuery(current));
+  current.panel.classList.toggle('sst-panel--search', current.searching);
 
+  // Page renderers may call `refreshSettingsSearch` (the colour row does);
+  // the filter must not run against a half-built body.
+  current.rendering = true;
+  try {
+    if (current.searching) renderSearchResults(current);
+    else renderActivePageOnly(current);
+  } finally {
+    current.rendering = false;
+  }
+  applySearch(current);
+}
+
+/**
+ * Render one page with its head into the body.
+ *
+ * @param {object} current
+ */
+function renderActivePageOnly(current) {
   const page = current.activePageId ? pages.get(current.activePageId) : null;
   if (!page) {
     showEmpty(current);
@@ -618,71 +766,279 @@ function renderActivePage(current) {
   } catch (error) {
     log.error(Codes.PANEL_SAVE, 'settings page render failed', { page: page.id, error });
   }
-  applySearch(current);
 }
 
 /**
- * Filter rows, fields and sections by the search query.
+ * Render every page as a result group, in registration order. Each group
+ * carries its tab header (icon, label and a live match count); the filter
+ * hides groups that have no matches.
+ *
+ * @param {object} current
+ */
+function renderSearchResults(current) {
+  const summary = el('p', 'sst-panel__search-summary');
+  summary.setAttribute('role', 'status');
+  summary.setAttribute('aria-live', 'polite');
+  summary.hidden = true;
+  current.body.appendChild(summary);
+  current.summaryEl = summary;
+
+  for (const page of pages.values()) {
+    const group = el('section', 'sst-panel__result-group');
+    group.dataset.pageId = page.id;
+    group.dataset.searchText = pageSearchText(page);
+
+    const head = el('header', 'sst-panel__result-head');
+    const icon = createIcon(page.icon);
+    if (icon) {
+      const box = el('span', 'sst-panel__result-icon');
+      box.setAttribute('aria-hidden', 'true');
+      box.appendChild(icon);
+      head.appendChild(box);
+    }
+    head.appendChild(el('h3', 'sst-panel__result-title', page.labelKey ? t(page.labelKey) : page.id));
+    const count = el('span', 'sst-panel__result-count');
+    count.hidden = true;
+    head.appendChild(count);
+    group.appendChild(head);
+
+    try {
+      page.render(group, current.draft);
+    } catch (error) {
+      log.error(Codes.PANEL_SAVE, 'settings page render failed', { page: page.id, error });
+    }
+
+    current.body.appendChild(group);
+  }
+}
+
+/**
+ * Filter every row, field and card by the query. In search mode the scope is
+ * each page group; otherwise it is the active page. A matching card header
+ * keeps that whole card, and a matching page keeps every row in the page.
  *
  * @param {object} current
  */
 function applySearch(current) {
-  const page = current.activePageId ? pages.get(current.activePageId) : null;
-  if (!page) {
+  if (state !== current || current.rendering) return;
+
+  const query = searchQuery(current);
+  clearHighlights(current.body);
+
+  if (!current.searching && !current.activePageId) {
+    hideSummary(current);
     showEmpty(current);
     return;
   }
 
-  const query = current.search.value.trim().toLowerCase();
-  const entries = toArray(
-    current.body.querySelectorAll('.sst-row, .sst-field'),
-  );
+  const groups = current.searching
+    ? toArray(current.body.querySelectorAll('.sst-panel__result-group'))
+    : [current.body];
 
-  const sections = toArray(current.body.querySelectorAll('.sst-section'));
+  let total = 0;
+  for (const group of groups) {
+    const pageMatch = matchesPage(current, group, query);
+    const sections = sectionsIn(group);
 
-  if (!query) {
-    for (const entry of entries) {
-      entry.hidden = entry.hasAttribute('data-sst-conditional-hidden');
+    // A header match keeps its card: searching "Actions" reveals the action
+    // rows instead of only the heading that contains the word.
+    const headerMatches = new Set();
+    if (query) {
+      for (const section of sections) {
+        if (sectionHeaderText(section).includes(query)) headerMatches.add(section);
+      }
     }
-    for (const section of sections) section.hidden = false;
+
+    let visibleEntries = 0;
+    for (const entry of entriesIn(group)) {
+      // A conditionally hidden row (the colour row before "Custom" is picked)
+      // is not a search result either, so it stays out of the count.
+      const conditional = entry.hasAttribute(CONDITIONAL_ROW_ATTR);
+      const match = !query
+        || pageMatch
+        || (entry.textContent || '').toLowerCase().includes(query)
+        || withinMatchedSection(entry, headerMatches);
+      entry.hidden = conditional || !match;
+      if (match && !conditional) {
+        visibleEntries += 1;
+        if (query) highlightMatches(entry, query);
+      }
+    }
+
+    let standaloneMatches = 0;
+    for (const section of sections) {
+      const own = entriesIn(section);
+      if (own.length > 0) {
+        section.hidden = !own.some((entry) => !entry.hidden);
+        if (query && headerMatches.has(section)) highlightSectionHeader(section, query);
+        continue;
+      }
+      // A card with no rows of its own (a heading plus prose) is matched on
+      // its own text instead.
+      const match = !query
+        || pageMatch
+        || (section.textContent || '').toLowerCase().includes(query);
+      section.hidden = !match;
+      if (match && query) {
+        standaloneMatches += 1;
+        highlightMatches(section, query);
+      }
+    }
+
+    const groupTotal = visibleEntries + standaloneMatches;
+    total += groupTotal;
+
+    if (current.searching) {
+      group.hidden = Boolean(query) && groupTotal === 0;
+      updateGroupCount(group, groupTotal);
+      if (pageMatch && query) {
+        highlightMatches(group.querySelector('.sst-panel__result-title'), query);
+      }
+    }
+  }
+
+  if (total > 0) {
     hideEmpty(current);
+    updateSummary(current, total);
+  } else if (query) {
+    hideSummary(current);
+    showEmpty(current);
+  } else {
+    // A page that renders no rows is still a page, not a failed search.
+    hideEmpty(current);
+    hideSummary(current);
+  }
+}
+
+/**
+ * Highlight the query inside a card's own header only.
+ *
+ * @param {HTMLElement} section
+ * @param {string} query
+ */
+function highlightSectionHeader(section, query) {
+  for (const child of toArray(section.children)) {
+    if (child.classList.contains('sst-section__title')
+      || child.classList.contains('sst-section__hint')) {
+      highlightMatches(child, query);
+    }
+  }
+}
+
+/**
+ * Show the number of matches on one page group, or hide the badge at zero.
+ *
+ * @param {HTMLElement} group
+ * @param {number} count
+ */
+function updateGroupCount(group, count) {
+  const badge = group.querySelector('.sst-panel__result-count');
+  if (!badge) return;
+  badge.hidden = count === 0;
+  badge.textContent = String(count);
+  const label = t('settings.searchMatches', { count: String(count) });
+  badge.setAttribute('aria-label', label);
+  badge.setAttribute('title', label);
+}
+
+/**
+ * @param {object} current
+ * @param {number} total
+ */
+function updateSummary(current, total) {
+  if (!current.summaryEl) return;
+  current.summaryEl.hidden = false;
+  current.summaryEl.textContent = t('settings.searchMatches', { count: String(total) });
+}
+
+/** @param {object} current */
+function hideSummary(current) {
+  if (!current.summaryEl) return;
+  current.summaryEl.hidden = true;
+}
+
+/**
+ * Wrap every occurrence of the query in the visible text containers with a
+ * `<mark>`. Controls, options and the live chat bubble are never walked, so
+ * highlighting cannot damage a control.
+ *
+ * @param {Element|null} root
+ * @param {string} query lower-cased, non-empty
+ */
+function highlightMatches(root, query) {
+  if (!root || !query) return;
+  if (typeof root.matches === 'function' && root.matches(HIGHLIGHT_SELECTOR)) {
+    markText(root, query);
+  }
+  for (const node of toArray(root.querySelectorAll(HIGHLIGHT_SELECTOR))) {
+    markText(node, query);
+  }
+}
+
+/**
+ * Replace the matching slices of a text subtree with `<mark>` nodes.
+ *
+ * @param {Node} node
+ * @param {string} query
+ */
+function markText(node, query) {
+  if (!node) return;
+  if (node.nodeType === 3) {
+    const text = node.nodeValue || '';
+    const lower = text.toLowerCase();
+    let at = lower.indexOf(query);
+    if (at < 0) return;
+    const fragment = document.createDocumentFragment();
+    let from = 0;
+    while (at >= 0) {
+      if (at > from) fragment.appendChild(document.createTextNode(text.slice(from, at)));
+      const hit = el('mark', 'sst-search-hit');
+      hit.textContent = text.slice(at, at + query.length);
+      fragment.appendChild(hit);
+      from = at + query.length;
+      at = lower.indexOf(query, from);
+    }
+    if (from < text.length) fragment.appendChild(document.createTextNode(text.slice(from)));
+    node.parentNode.replaceChild(fragment, node);
     return;
   }
+  if (node.nodeType !== 1) return;
+  const tag = node.tagName;
+  if (tag === 'MARK' || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') return;
+  for (const child of Array.from(node.childNodes)) markText(child, query);
+}
 
-  let matches = 0;
-  for (const entry of entries) {
-    // A conditionally hidden row (the colour row before "Custom" is picked)
-    // is not a search result either, so it stays out of the count. When the
-    // tab shows it, it is filtered like any other row.
-    const conditional = entry.hasAttribute('data-sst-conditional-hidden');
-    const match = (entry.textContent || '').toLowerCase().includes(query);
-    entry.hidden = conditional || !match;
-    if (match && !conditional) matches += 1;
+/**
+ * Unwrap every highlight so the next query measures the plain text.
+ *
+ * @param {Element|null} root
+ */
+function clearHighlights(root) {
+  if (!root) return;
+  for (const mark of toArray(root.querySelectorAll('mark.sst-search-hit'))) {
+    const parent = mark.parentNode;
+    if (!parent) continue;
+    parent.replaceChild(document.createTextNode(mark.textContent || ''), mark);
+    parent.normalize();
   }
-
-  // A card disappears with its rows; a card with no rows of its own (a
-  // heading plus prose) is matched on its own text instead.
-  for (const section of sections) {
-    const own = toArray(section.querySelectorAll('.sst-row, .sst-field'))
-      .filter((entry) => !entry.hidden);
-    const all = toArray(section.querySelectorAll('.sst-row, .sst-field'));
-    if (all.length > 0) {
-      section.hidden = own.length === 0;
-      continue;
-    }
-    const textMatches = (section.textContent || '').toLowerCase().includes(query);
-    section.hidden = !textMatches;
-    if (textMatches) matches += 1;
-  }
-
-  if (matches > 0) hideEmpty(current);
-  else showEmpty(current);
 }
 
 /** @param {object} current */
 function showEmpty(current) {
   if (!current.emptyEl) {
-    current.emptyEl = el('div', 'sst-panel__empty', t('settings.searchEmpty'));
+    const box = el('div', 'sst-panel__empty');
+    const icon = createIcon('search');
+    if (icon) {
+      const holder = el('span', 'sst-panel__empty-icon');
+      holder.setAttribute('aria-hidden', 'true');
+      holder.appendChild(icon);
+      box.appendChild(holder);
+    }
+    box.appendChild(el('p', 'sst-panel__empty-title', t('settings.searchEmpty')));
+    if (current.searching) {
+      box.appendChild(el('p', 'sst-panel__empty-hint', t('settings.searchEmptyHint')));
+    }
+    current.emptyEl = box;
   }
   if (!current.emptyEl.isConnected) current.body.appendChild(current.emptyEl);
 }
@@ -717,7 +1073,7 @@ function handleKeyDown(current, event) {
   event.preventDefault();
   if (current.search.value) {
     current.search.value = '';
-    applySearch(current);
+    renderActivePage(current);
     try {
       current.search.focus();
     } catch {

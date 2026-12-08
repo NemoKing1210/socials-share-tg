@@ -58,6 +58,8 @@ export default Object.freeze({
   'settings.widthHint': 'Arrastra el borde izquierdo del panel o introduce un valor entre {min} y {max}',
   'settings.resize': 'Cambiar el ancho del panel de ajustes',
   'settings.searchEmpty': 'No se encontró nada',
+  'settings.searchEmptyHint': 'Prueba con otra palabra.',
+  'settings.searchMatches': 'Coincidencias: {count}',
   'settings.saved': 'Guardado',
   'settings.confirmReset': '¿Restablecer todos los ajustes?',
   'settings.confirmResetDesc':

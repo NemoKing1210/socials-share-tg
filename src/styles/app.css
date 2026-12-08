@@ -1486,6 +1486,20 @@ html.sst-dock-resizing * {
   padding: 8px 10px;
 }
 
+/*
+ * Search is a cross-tab mode: results replace the single page, so the rail
+ * steps aside and the cards get the whole width. Clearing the query restores
+ * the rail and the active page.
+ */
+.sst-panel--search .sst-panel__main {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.sst-panel--search .sst-panel__nav {
+  display: none;
+}
+
 .sst-panel__header {
   display: flex;
   flex: 0 0 auto;
@@ -1537,8 +1551,24 @@ html.sst-dock-resizing * {
   height: 16px;
 }
 
-.sst-panel__search {
+.sst-panel__search-wrap {
+  position: relative;
+  display: flex;
   flex: 0 0 100%;
+  align-items: center;
+  min-width: 0;
+}
+
+.sst-panel__search-icon {
+  position: absolute;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  color: var(--sst-text-muted);
+  pointer-events: none;
+}
+
+.sst-panel__search {
   width: 100%;
   min-width: 0;
   padding: 8px 12px;
@@ -1692,6 +1722,117 @@ html.sst-dock-resizing * {
   color: var(--sst-text-muted);
   text-align: center;
 }
+
+.sst-panel__empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  color: var(--sst-text-muted);
+  background: var(--sst-surface);
+  border-radius: 50%;
+}
+
+.sst-panel__empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sst-panel__empty-title {
+  margin: 0;
+  color: var(--sst-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sst-panel__empty-hint {
+  margin: 4px 0 0;
+  color: var(--sst-text-muted);
+  font-size: 13px;
+}
+
+/*
+ * Cross-tab search results. Every page keeps its own card layout; a compact
+ * tab header with a live match count groups the rows, so a result always says
+ * which section it belongs to.
+ */
+.sst-panel__search-summary {
+  margin: 0 0 14px;
+  padding: 0 4px;
+  color: var(--sst-text-muted);
+  font-size: 12.5px;
+}
+
+.sst-panel__result-group {
+  margin: 0 0 24px;
+}
+
+.sst-panel__result-group:last-child {
+  margin-bottom: 0;
+}
+
+.sst-panel__result-group[hidden] {
+  display: none;
+}
+
+.sst-panel__result-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 0 4px;
+}
+
+.sst-panel__result-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  color: var(--sst-brand);
+  background: var(--sst-brand-soft);
+  border-radius: 8px;
+}
+
+.sst-panel__result-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sst-panel__result-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.005em;
+}
+
+.sst-panel__result-count {
+  min-width: 24px;
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  color: var(--sst-brand);
+  background: var(--sst-brand-soft);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sst-panel__result-count[hidden] {
+  display: none;
+}
+
+.sst-search-hit {
+  padding: 0 1px;
+  color: inherit;
+  background: var(--sst-brand-soft);
+  border-radius: 3px;
+}
+
 
 @keyframes sst-dock-in {
   from {
@@ -1941,7 +2082,7 @@ html.sst-dock-resizing * {
 }
 
 .sst-panel__search {
-  padding-left: 10px;
+  padding-left: 34px;
 }
 
 .sst-select {

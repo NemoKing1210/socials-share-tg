@@ -58,6 +58,8 @@ export default Object.freeze({
   'settings.widthHint': 'パネルの左端をドラッグするか、{min}〜{max} の値を入力してください',
   'settings.resize': '設定パネルの幅を変更',
   'settings.searchEmpty': '見つかりませんでした',
+  'settings.searchEmptyHint': '別の言葉で試してください。',
+  'settings.searchMatches': '一致: {count}',
   'settings.saved': '保存しました',
   'settings.confirmReset': 'すべての設定をリセットしますか？',
   'settings.confirmResetDesc':

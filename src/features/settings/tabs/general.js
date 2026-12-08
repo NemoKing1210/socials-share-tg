@@ -22,7 +22,7 @@ import {
   createSelect,
   createSwitchRow,
 } from '../controls.js';
-import { applyDockWidth, getDraft, refreshSettingsSearch } from '../panel.js';
+import { applyDockWidth, CONDITIONAL_ROW_ATTR, getDraft, refreshSettingsSearch } from '../panel.js';
 import { normalizeHexColor } from '../../../utils/color.js';
 import { el } from '../../../utils/dom.js';
 import { PREVIEW_CLASS, paintButtonPreview } from '../../shareButton/inject.js';
@@ -46,13 +46,6 @@ const STYLE_LABEL_KEYS = {
   mono: 'general.buttonStyleMono',
   custom: 'general.buttonStyleCustom',
 };
-
-/**
- * Marks a row a tab hides conditionally. The settings search writes `hidden`
- * on every row it visits, so conditional visibility must not rely on that
- * property (and must clear it when the tab makes a row visible again).
- */
-const CONDITIONAL_ROW_ATTR = 'data-sst-conditional-hidden';
 
 /**
  * @returns {Array<{ value: string, label: string }>}

@@ -59,6 +59,8 @@ export default Object.freeze({
   'settings.widthHint': '拖动面板左边缘，或输入 {min} 到 {max} 之间的值',
   'settings.resize': '调整设置面板宽度',
   'settings.searchEmpty': '未找到任何内容',
+  'settings.searchEmptyHint': '换个词试试。',
+  'settings.searchMatches': '匹配: {count}',
   'settings.saved': '已保存',
   'settings.confirmReset': '重置所有设置？',
   'settings.confirmResetDesc': '所有选项将恢复默认值。此操作无法撤销。',

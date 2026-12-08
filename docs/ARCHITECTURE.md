@@ -53,7 +53,7 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/features/screenshot/shadowStyles.js` | Collect open shadow-root and adopted stylesheets for capture |
 | `src/features/screenshot/capture.js` | `modern-screenshot` wrapper: scale/width clamp, filter, background, shadow CSS, height clamp |
 | `src/features/screenshot/index.js` | Orchestration: pending `ClipboardItem`, toasts, preview-modal fallback, page restore |
-| `src/features/settings/panel.js` | Docked right-side rail: page head, resizer and live width, page shift, theme, draft editing, search, page registration, import/reset |
+| `src/features/settings/panel.js` | Docked right-side rail: page head, resizer and live width, page shift, theme, draft editing, cross-tab search, page registration, import/reset |
 | `src/features/settings/dock.js` | DOM-free geometry for the chosen width, the rendered (capped) width, page offset and full-rail breakpoint |
 | `src/features/settings/controls.js` | Section cards and row/field/switch/select/input/textarea/button factories |
 | `src/features/settings/reorderState.js` | Small shared flag for an in-flight menu-item drag, plus the cancel hook the panel calls on teardown |
