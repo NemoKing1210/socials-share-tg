@@ -222,6 +222,7 @@ function normalizeShare(raw, fallback) {
     target: normalizeShareTarget(source.target, fallback.target),
     textTemplate: normalizeTemplate(source.textTemplate, fallback.textTemplate),
     textTrim: normalizeInteger(source.textTrim, fallback.textTrim, 0, SHARE_TEXT_TRIM_MAX),
+    showHints: normalizeBoolean(source.showHints, fallback.showHints),
     actions: normalizeActions(source.actions, fallback.actions),
     actionOrder: normalizeActionOrder(source.actionOrder, SHARE_ACTION_IDS),
   };

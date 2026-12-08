@@ -92,6 +92,23 @@ function menuItem(id, icon, onSelect, hint) {
 }
 
 /**
+ * Drop every item hint when the user turned descriptions off. Both paths —
+ * building the items and rendering them — stay independent of the setting.
+ *
+ * @param {Array<object|null>} items
+ * @param {object} share
+ * @returns {Array<object|null>}
+ */
+function applyHintSetting(items, share) {
+  if (share.showHints !== false) return items;
+  return items.map((item) => {
+    if (!item || typeof item !== 'object') return item;
+    const { hint, ...rest } = item;
+    return rest;
+  });
+}
+
+/**
  * The "Open Telegram" toast action used by the clipboard paths.
  *
  * @param {string} target
@@ -325,7 +342,7 @@ export function buildMenuItems(ctx = {}) {
     items.push(item);
   }
 
-  return items;
+  return applyHintSetting(items, share);
 }
 
 /**

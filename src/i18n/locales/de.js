@@ -111,6 +111,8 @@ export default Object.freeze({
   'share.trimDesc': 'Längerer Text wird auf diese Länge gekürzt',
   'share.actions': 'Menüeinträge',
   'share.actionsDesc': 'Welche Einträge im Teilen-Menü erscheinen und in welcher Reihenfolge',
+  'share.showHints': 'Beschreibungen anzeigen',
+  'share.showHintsDesc': 'Unter jedem Menüeintrag erklären, was er tut',
   'share.action.linkText': 'Link und Text',
   'share.action.linkOnly': 'Nur Link',
   'share.action.screenshot': 'Screenshot',

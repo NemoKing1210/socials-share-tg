@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.2-blue)](CHANGELOG.md)
 
 Un userscript que añade un botón para compartir en Telegram a las publicaciones de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr y Medium. Un clic envía un enlace con texto de vista previa, copia el texto de la publicación o pone en el portapapeles una captura PNG —o la propia imagen de la publicación— lista para pegar en cualquier chat de Telegram.
 
@@ -103,6 +103,7 @@ El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localSt
 | `share.actions.copyText` | `true` | Mostrar «Copiar texto» en el menú |
 | `share.actions.settings` | `true` | Mostrar «Ajustes» en el menú |
 | `share.actions.about` | `true` | Mostrar «Acerca del script» en el menú |
+| `share.showHints` | `true` | Mostrar descripciones breves bajo los elementos del menú |
 | `share.actionOrder` | los ocho ids | Orden de los elementos del menú; los ids desconocidos se descartan y los que faltan se añaden al final |
 | `screenshot.scale` | `2` | Densidad de píxeles: `1` o `2`; el ancho de salida se limita a 2160 px |
 | `screenshot.maxHeight` | `4000` | Altura máxima capturada en píxeles (500–8000); las publicaciones más altas se reducen para ajustarse |

@@ -123,6 +123,7 @@ export const DEFAULT_SETTINGS = deepFreeze({
     target: 'web',
     textTemplate: '{text}',
     textTrim: SHARE_TEXT_TRIM_DEFAULT,
+    showHints: true,
     actions: {
       linkText: true,
       linkOnly: true,

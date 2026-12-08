@@ -326,6 +326,31 @@ test('a fully hidden menu returns an empty list', () => {
   }
 });
 
+test('menu hints are shown by default and dropped when showHints is off', () => {
+  stubSettings();
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    const image = items.find((item) => item && item.id === 'image');
+    assert.ok(image, 'image needs a registered handler from an earlier test');
+    assert.equal(image.hint, t('menu.imageHint'), 'hints are on by default');
+  } finally {
+    restoreSettings();
+  }
+
+  stubSettings({ showHints: false });
+  try {
+    const items = buildMenuItems({ adapter: makeAdapter(), post: POST });
+    for (const item of items) {
+      if (!item) continue;
+      assert.equal('hint' in item, false, `${item.id} carries no hint`);
+      assert.ok(item.label, 'the label survives');
+      assert.equal(typeof item.onSelect, 'function', 'the handler survives');
+    }
+  } finally {
+    restoreSettings();
+  }
+});
+
 test('content gating still applies regardless of order', () => {
   stubOrder(['copyLink', 'linkText']);
   try {

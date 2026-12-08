@@ -434,6 +434,24 @@ test('a drag whose card was removed cleans itself up without throwing', () => {
   }
 });
 
+test('menu items card can hide the item descriptions', () => {
+  setup();
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+
+    assert.equal(draft.share.showHints, true, 'descriptions are on by default');
+    const toggle = switchFor(container, t('share.showHints'));
+    assert.equal(toggle.getAttribute('aria-checked'), 'true');
+    toggle.click();
+    assert.equal(draft.share.showHints, false);
+    assert.equal(getSettings().share.showHints, true, 'the draft must not persist');
+  } finally {
+    teardown();
+  }
+});
+
 test('menu item rows expose accessible names for the switch and the arrows', () => {
   setup();
   try {

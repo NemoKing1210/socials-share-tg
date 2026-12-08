@@ -26,6 +26,7 @@ import {
   createRow,
   createSection,
   createSelect,
+  createSwitchRow,
   createTextArea,
 } from '../controls.js';
 import { getDraft } from '../panel.js';
@@ -479,5 +480,13 @@ export function renderSharing(container, draft = getDraft()) {
     nested: true,
   });
   section.appendChild(actions);
+  actions.appendChild(createSwitchRow({
+    checked: draft.share.showHints !== false,
+    label: t('share.showHints'),
+    hint: t('share.showHintsDesc'),
+    onChange: (value) => {
+      draft.share.showHints = value;
+    },
+  }));
   actions.appendChild(createMenuItemsCard(draft));
 }

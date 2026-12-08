@@ -100,6 +100,15 @@ test('panel width defaults to 720 and normalises into its bounds', async () => {
   assert.deepEqual(normalizeImportedSettings({ panel: null }).panel, { width: 720 });
 });
 
+test('menu hints default to on and only a boolean turns them off', async () => {
+  freshStorage();
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+  assert.equal(normalizeImportedSettings({}).share.showHints, true);
+  assert.equal(normalizeImportedSettings({ share: { showHints: false } }).share.showHints, false);
+  assert.equal(normalizeImportedSettings({ share: { showHints: 'no' } }).share.showHints, true);
+  assert.equal(normalizeImportedSettings({ share: { showHints: 0 } }).share.showHints, true);
+});
+
 test('menu order defaults to all eight items and normalizes unknown input', async () => {
   const { SHARE_ACTION_IDS, getDefaults } = await import('../src/core/constants.js');
   const { normalizeImportedSettings } = await import('../src/core/settings.js');

@@ -139,6 +139,14 @@ test('the share menu shares the settings rail palette', () => {
     'the separator uses the settings hairline token');
 });
 
+test('a menu item without a description stays vertically centred', () => {
+  const item = appCss.match(/\.sst-menu__item\s*\{([^}]*)\}/);
+  assert.ok(item, 'the item rule exists');
+  assert.match(item[1], /align-items:\s*center/,
+    'a one-line row centres its label and icon instead of riding high');
+  assert.doesNotMatch(item[1], /align-items:\s*start/);
+});
+
 test('every scoped settings token is defined in both modes', () => {
   const names = (text) => new Set(
     Array.from(text.matchAll(/(--sst-[\w-]+)\s*:/g)).map((match) => match[1]),

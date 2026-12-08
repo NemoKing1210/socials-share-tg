@@ -111,6 +111,8 @@ export default Object.freeze({
   'share.trimDesc': 'Dłuższy tekst zostanie skrócony do tej długości',
   'share.actions': 'Akcje menu',
   'share.actionsDesc': 'Które pozycje pojawiają się w menu udostępniania i w jakiej kolejności',
+  'share.showHints': 'Pokaż opisy',
+  'share.showHintsDesc': 'Wyjaśniaj pod nazwą, co robi dana pozycja menu',
   'share.action.linkText': 'Link i tekst',
   'share.action.linkOnly': 'Tylko link',
   'share.action.screenshot': 'Zrzut ekranu',

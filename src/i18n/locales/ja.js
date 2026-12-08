@@ -111,6 +111,8 @@ export default Object.freeze({
   'share.trimDesc': 'これより長いテキストはこの長さに切り詰められます',
   'share.actions': 'メニューの操作',
   'share.actionsDesc': '共有メニューに表示する項目とその順序',
+  'share.showHints': '説明を表示',
+  'share.showHintsDesc': 'メニュー項目の名前の下に、その項目の動作を説明します',
   'share.action.linkText': 'リンクとテキスト',
   'share.action.linkOnly': 'リンクのみ',
   'share.action.screenshot': 'スクリーンショット',

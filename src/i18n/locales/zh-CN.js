@@ -111,6 +111,8 @@ export default Object.freeze({
   'share.trimDesc': '更长的文字会被裁剪到此长度',
   'share.actions': '菜单操作',
   'share.actionsDesc': '分享菜单中显示哪些项目以及它们的顺序',
+  'share.showHints': '显示说明',
+  'share.showHintsDesc': '在菜单项名称下方说明其作用',
   'share.action.linkText': '链接和文字',
   'share.action.linkOnly': '仅链接',
   'share.action.screenshot': '截图',

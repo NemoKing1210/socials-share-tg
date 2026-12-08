@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.2-blue)](CHANGELOG.md)
 
 一个用户脚本，为 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr 和 Medium 的帖子添加 Telegram 分享按钮。一键即可发送带预览文字的链接、复制帖子文字，或把 PNG 截图——或帖子自带的图片——放入剪贴板，随时粘贴到任意 Telegram 聊天。
 
@@ -103,6 +103,7 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `share.actions.copyText` | `true` | 在菜单中显示“复制文字” |
 | `share.actions.settings` | `true` | 在菜单中显示“设置” |
 | `share.actions.about` | `true` | 在菜单中显示“关于脚本” |
+| `share.showHints` | `true` | 在菜单项下方显示简短说明 |
 | `share.actionOrder` | 全部八个 id | 菜单项顺序；未知 id 会被丢弃，缺失的会追加到末尾 |
 | `screenshot.scale` | `2` | 像素密度：`1` 或 `2`；输出宽度上限为 2160 px |
 | `screenshot.maxHeight` | `4000` | 最大截取高度（像素，500–8000）；更高的帖子会按比例缩小以适应 |

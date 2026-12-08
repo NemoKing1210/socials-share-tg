@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.2] — 2026-12-08
+
+### Added
+
+- **Menu descriptions can be turned off.** The Sharing tab gained a "Show descriptions" switch under the menu-actions card header; it stores `share.showHints` and, when off, the share menu renders its items as single-line rows with no hint text. The setting is normalised like every other one.
+
+### Fixed
+
+- **Single-line share-menu items are vertically centred.** A row without a description was top-aligned, leaving its label and icon riding high in the 40 px pill; those rows are now centred, while a row with a description still stacks the label over the hint.
+
 ## [0.2.1] — 2026-12-08
 
 ### Changed
@@ -83,6 +93,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.2.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.2
 [0.2.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.1
 [0.2.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.2.0
 [0.1.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.1.2

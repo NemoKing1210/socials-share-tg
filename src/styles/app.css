@@ -302,7 +302,9 @@
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
   column-gap: 10px;
-  align-items: start;
+  /* Center, so a row without a hint keeps its label and icon on the same
+     middle line; a row with a hint still stacks label over hint. */
+  align-items: center;
   box-sizing: border-box;
   width: 100%;
   min-height: 40px;
@@ -342,6 +344,7 @@
 .sst-menu__icon {
   display: flex;
   grid-row: 1 / span 2;
+  align-self: center;
   align-items: center;
   justify-content: center;
   width: 18px;

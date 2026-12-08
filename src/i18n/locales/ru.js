@@ -111,6 +111,8 @@ export default Object.freeze({
   'share.trimDesc': 'Более длинный текст обрезается до этой длины',
   'share.actions': 'Пункты меню',
   'share.actionsDesc': 'Какие пункты показывать в меню отправки и в каком порядке',
+  'share.showHints': 'Показывать описания',
+  'share.showHintsDesc': 'Пояснять под названием пункта, что он делает',
   'share.action.linkText': 'Ссылка и текст',
   'share.action.linkOnly': 'Только ссылка',
   'share.action.screenshot': 'Скриншот',
