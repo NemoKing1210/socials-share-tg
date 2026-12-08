@@ -4,6 +4,8 @@
  * shell owns persistence.
  */
 import {
+  BUTTON_CUSTOM_COLOR_DEFAULT,
+  BUTTON_STYLES,
   PANEL_WIDTH_MAX,
   PANEL_WIDTH_MIN,
   SUPPORTED_LANGUAGES,
@@ -11,6 +13,7 @@ import {
 } from '../../../core/constants.js';
 import { t } from '../../../i18n/index.js';
 import { LOCALE_NATIVE_NAMES } from '../../../i18n/meta.js';
+import { telegramIcon } from '../../../ui/icons.js';
 import {
   createColorInput,
   createNumberInput,
@@ -19,9 +22,10 @@ import {
   createSelect,
   createSwitchRow,
 } from '../controls.js';
-import { applyDockWidth, getDraft } from '../panel.js';
-import { BUTTON_CUSTOM_COLOR_DEFAULT, BUTTON_STYLES } from '../../../core/constants.js';
+import { applyDockWidth, getDraft, refreshSettingsSearch } from '../panel.js';
 import { normalizeHexColor } from '../../../utils/color.js';
+import { el } from '../../../utils/dom.js';
+import { PREVIEW_CLASS, paintButtonPreview } from '../../shareButton/inject.js';
 
 /**
  * @param {Record<string, string>} draft
@@ -44,9 +48,9 @@ const STYLE_LABEL_KEYS = {
 };
 
 /**
- * Marks a row a tab hides conditionally. The settings search owns `hidden` on
- * every row it visits, so conditional visibility must not use that property:
- * clearing the query would otherwise reveal a control that does nothing.
+ * Marks a row a tab hides conditionally. The settings search writes `hidden`
+ * on every row it visits, so conditional visibility must not rely on that
+ * property (and must clear it when the tab makes a row visible again).
  */
 const CONDITIONAL_ROW_ATTR = 'data-sst-conditional-hidden';
 
@@ -140,25 +144,41 @@ export function renderGeneral(container, draft = getDraft()) {
     }),
   }));
 
+  // A live sample of the button sits beside the style picker, so the effect of
+  // a style or colour is visible without saving and closing the panel.
+  const preview = el('span', `sst-share-btn ${PREVIEW_CLASS}`);
+  preview.setAttribute('aria-hidden', 'true');
+  preview.appendChild(telegramIcon());
+
+  const styleSelect = createSelect({
+    options: buttonStyleOptions(),
+    value: draft.button.style,
+    label: t('general.buttonStyle'),
+    onChange: (value) => {
+      draft.button.style = value;
+      syncColorRow();
+      syncPreview();
+    },
+  });
+
+  const styleControl = el('div', 'sst-button-style');
+  styleControl.append(preview, styleSelect);
+
+  function syncPreview() {
+    paintButtonPreview(preview, draft.button);
+  }
+
   interfaceSection.appendChild(createRow({
     label: t('general.buttonStyle'),
     hint: t('general.buttonStyleDesc'),
-    control: createSelect({
-      options: buttonStyleOptions(),
-      value: draft.button.style,
-      label: t('general.buttonStyle'),
-      onChange: (value) => {
-        draft.button.style = value;
-        syncColorRow();
-      },
-    }),
+    control: styleControl,
   }));
 
   // The colour only matters for the custom style, so its row appears and
   // disappears with the choice instead of sitting there as a dead control.
-  // It hides through an attribute rather than the `hidden` property: the
-  // settings search owns `hidden` on every row, and clearing the query would
-  // otherwise bring this dead control back.
+  // Visibility is expressed with an attribute, not `hidden`: the search filter
+  // owns `hidden` on every row, and the toggle asks it to run again so a query
+  // that hides the row (or a stale `hidden` from an earlier query) is honoured.
   const colorRow = createRow({
     label: t('general.buttonColor'),
     hint: t('general.buttonColorDesc'),
@@ -167,18 +187,27 @@ export function renderGeneral(container, draft = getDraft()) {
       label: t('general.buttonColor'),
       onChange: (value) => {
         draft.button.customColor = value;
+        syncPreview();
       },
     }),
   });
   colorRow.setAttribute(CONDITIONAL_ROW_ATTR, '');
 
   function syncColorRow() {
-    if (draft.button.style === 'custom') colorRow.removeAttribute(CONDITIONAL_ROW_ATTR);
-    else colorRow.setAttribute(CONDITIONAL_ROW_ATTR, '');
+    if (draft.button.style === 'custom') {
+      colorRow.removeAttribute(CONDITIONAL_ROW_ATTR);
+      // Drop a `hidden` an earlier search may have left behind, then let the
+      // search re-evaluate the row against the current query.
+      colorRow.hidden = false;
+    } else {
+      colorRow.setAttribute(CONDITIONAL_ROW_ATTR, '');
+    }
+    refreshSettingsSearch();
   }
 
   interfaceSection.appendChild(colorRow);
   syncColorRow();
+  syncPreview();
 
   const widthInput = createNumberInput({
     value: draft.panel.width,

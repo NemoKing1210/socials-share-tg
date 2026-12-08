@@ -99,6 +99,15 @@ export function isSettingsPanelOpen() {
   return state !== null;
 }
 
+/**
+ * Re-run the active page's search filter. A page calls this when it changes
+ * which of its own rows are conditionally visible, so a query already in the
+ * search box is applied to the new state immediately.
+ */
+export function refreshSettingsSearch() {
+  if (state) applySearch(state);
+}
+
 /** Close the panel without saving. Safe to call when it is already closed. */
 export function closeSettingsPanel() {
   const current = state;
@@ -590,6 +599,9 @@ function selectPage(current, id) {
 function renderActivePage(current) {
   // Re-rendering drops the rows a drag was holding; cancel it first.
   cancelReorder();
+  // A save re-renders in place; keep the user where they were reading instead
+  // of jumping back to the top of the page.
+  const scrollTop = current.body.scrollTop;
   current.body.replaceChildren();
   current.emptyEl = null;
 
@@ -610,6 +622,13 @@ function renderActivePage(current) {
     log.error(Codes.PANEL_SAVE, 'settings page render failed', { page: page.id, error });
   }
   applySearch(current);
+  if (scrollTop > 0) {
+    try {
+      current.body.scrollTop = scrollTop;
+    } catch {
+      /* scrolling is cosmetic */
+    }
+  }
 }
 
 /**
@@ -643,14 +662,12 @@ function applySearch(current) {
   let matches = 0;
   for (const entry of entries) {
     // A conditionally hidden row (the colour row before "Custom" is picked)
-    // is not a search result either, so it stays out of the count.
-    if (entry.hasAttribute('data-sst-conditional-hidden')) {
-      entry.hidden = true;
-      continue;
-    }
+    // is not a search result either, so it stays out of the count. When the
+    // tab shows it, it is filtered like any other row.
+    const conditional = entry.hasAttribute('data-sst-conditional-hidden');
     const match = (entry.textContent || '').toLowerCase().includes(query);
-    entry.hidden = !match;
-    if (match) matches += 1;
+    entry.hidden = conditional || !match;
+    if (match && !conditional) matches += 1;
   }
 
   // A card disappears with its rows; a card with no rows of its own (a
@@ -721,7 +738,12 @@ function handleKeyDown(current, event) {
   closeSettingsPanel();
 }
 
-/** Save the draft, broadcast the change and close. */
+/**
+ * Save the draft and broadcast the change. The dock stays open: settings are
+ * often adjusted by looking at the page beside the panel, and closing on every
+ * save forced the user to reopen the dock to compare or tweak another value.
+ * Cancel, the close button and Escape still discard and close.
+ */
 function savePanel() {
   const current = state;
   if (!current) return;
@@ -732,8 +754,11 @@ function savePanel() {
     log.error(Codes.PANEL_SAVE, 'saving settings failed', error);
     return;
   }
+  // Keep the draft in sync with what the store returned, so a normalised
+  // value (e.g. a clamped width) is what the next save starts from.
+  current.draft = clone(saved);
   emitSettingsEvents(saved);
-  closeSettingsPanel();
+  renderActivePage(current);
   showToast({ type: 'success', title: t('toast.saved') });
 }
 

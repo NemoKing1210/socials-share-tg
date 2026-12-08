@@ -1386,6 +1386,25 @@ html.sst-dock-resizing * {
 }
 
 /*
+ * The button-style row pairs a live sample of the share button with the style
+ * picker, so the chosen style (and its colour) is visible before saving. The
+ * sample is the real button markup and classes; it is inert, hence the pointer
+ * events opt-out.
+ */
+.sst-button-style {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.sst-share-btn--preview {
+  margin-inline-start: 0;
+  cursor: default;
+  pointer-events: none;
+}
+
+/*
  * Colour picker: the native swatch sits beside a hex field, both on one line.
  * The swatch is drawn by the browser, so it is left unstyled apart from its
  * size and rounding; the hex field keeps the shared field tokens.

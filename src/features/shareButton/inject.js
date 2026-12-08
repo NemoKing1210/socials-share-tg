@@ -43,6 +43,15 @@ const BUTTON_SELECTOR = '.sst-share-btn';
 const BUTTON_CLASS = 'sst-share-btn';
 const MONO_CLASS = 'sst-share-btn--mono';
 const CUSTOM_CLASS = 'sst-share-btn--custom';
+/**
+ * The sample shown in the settings panel uses the real button classes so it is
+ * styled by the same rules, but it is not mounted on a post: leave it out of
+ * the removal and restyle sweeps, or saving a style while the dock is open
+ * would strip it (or repaint it with the saved values instead of the draft).
+ */
+export const PREVIEW_CLASS = 'sst-share-btn--preview';
+/** Buttons the feature owns, excluding the inert settings sample. */
+const MOUNTED_BUTTON_SELECTOR = `${BUTTON_SELECTOR}:not(.${PREVIEW_CLASS})`;
 
 /**
  * Styles for a button mounted inside an open shadow root (Reddit). Document
@@ -184,6 +193,23 @@ function applyButtonStyle(button, settings) {
 }
 
 /**
+ * Paint an arbitrary element as a preview of the current button style. Only
+ * the style classes and inline colours are touched, never the markup, so the
+ * caller can build its own glyph.
+ *
+ * @param {HTMLElement} node
+ * @param {Record<string, unknown>} settings
+ */
+export function paintButtonPreview(node, settings) {
+  try {
+    if (!node || !node.classList) return;
+    applyButtonStyle(node, settings && typeof settings === 'object' ? settings : {});
+  } catch {
+    /* a preview is decorative; never let it break the settings page */
+  }
+}
+
+/**
  * Create the button element for a post. Does not attach it to the DOM.
  *
  * @param {object|null} adapter
@@ -226,7 +252,7 @@ export function createShareButton(adapter, post, onActivate) {
 export function restyleShareButtons(root) {
   try {
     const settings = buttonSettings();
-    const buttons = shadowQueryAll(root, BUTTON_SELECTOR);
+    const buttons = shadowQueryAll(root, MOUNTED_BUTTON_SELECTOR);
     for (const button of buttons) {
       try {
         applyButtonStyle(button, settings);
@@ -396,7 +422,7 @@ function detach(node) {
  * @param {Document|Element|ShadowRoot|null|undefined} root
  */
 export function removeShareButtons(root) {
-  const buttons = shadowQueryAll(root, BUTTON_SELECTOR);
+  const buttons = shadowQueryAll(root, MOUNTED_BUTTON_SELECTOR);
   for (const button of buttons) {
     const marked = shadowClosest(button, `[${MARK_ATTR}]`);
     if (marked) {

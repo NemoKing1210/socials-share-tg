@@ -170,18 +170,37 @@ test('General tab edits language, notifications and button options in the draft 
     const CONDITIONAL = 'data-sst-conditional-hidden';
     const colorRow = () => findTitled(container, t('general.buttonColor'));
     assert.ok(colorRow().hasAttribute(CONDITIONAL), 'the colour row is hidden for the brand style');
+    assert.equal(colorRow().hidden, false, 'the shared hidden property is left to the search');
 
     change(window, style, 'custom');
     assert.equal(draft.button.style, 'custom');
     assert.equal(colorRow().hasAttribute(CONDITIONAL), false, 'the colour row appears for the custom style');
+    assert.equal(colorRow().hidden, false, 'the row is really visible, not only unmarked');
 
     change(window, style, 'mono');
     assert.ok(colorRow().hasAttribute(CONDITIONAL), 'the colour row hides again');
     change(window, style, 'custom');
 
+    // A search that ran while the row was hidden leaves `hidden` set on it;
+    // the style switch must clear that too or the row stays collapsed.
+    colorRow().hidden = true;
+    change(window, style, 'mono');
+    change(window, style, 'custom');
+    assert.equal(colorRow().hidden, false, 'a stale search hidden flag is cleared');
+
     const picker = controlFor(container, t('general.buttonColor'), 'input[type="color"]');
     input(window, picker, '#ff8800');
     assert.equal(draft.button.customColor, '#ff8800');
+
+    // The live preview beside the picker follows the style and the colour.
+    const preview = container.querySelector('.sst-share-btn--preview');
+    assert.ok(preview, 'the style row shows a sample button');
+    assert.ok(preview.classList.contains('sst-share-btn--custom'));
+    assert.equal(preview.style.backgroundColor, 'rgb(255, 136, 0)');
+    change(window, style, 'mono');
+    assert.ok(preview.classList.contains('sst-share-btn--mono'));
+    assert.equal(preview.style.backgroundColor, '');
+    change(window, style, 'custom');
 
     const hex = colorRow().querySelector('.sst-color__text');
     input(window, hex, '#0a0');
