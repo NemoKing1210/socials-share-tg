@@ -9,6 +9,7 @@ import { TRANSLATIONS } from '../src/i18n/locales/index.js';
 import { listSites, registerSite } from '../src/sites/index.js';
 import { initSettingsFeature, openSettings } from '../src/features/settings/index.js';
 import { closeSettingsPanel } from '../src/features/settings/panel.js';
+import { applyShareButtonSettings } from '../src/features/shareButton/index.js';
 import { closePreviewModal, openPreviewModal } from '../src/ui/previewModal.js';
 import { closeShareMenu, openShareMenu } from '../src/ui/shareMenu.js';
 import {
@@ -321,4 +322,85 @@ test('the exported init is idempotent on the default instance', () => {
   closeShareMenu();
   closePreviewModal();
   closeSettingsPanel();
+});
+
+test('an all-hidden menu shows menu.allHidden and opens nothing', async () => {
+  freshStorage();
+  clearManagerGlobals();
+  resetPage(
+    `${KNOWN_PATH_PREFIX}/hidden`,
+    '<main><article><p>Post text</p><div class="actions"></div></article></main>',
+  );
+  registerSite(fakeTwitter);
+  globalThis.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+    share: {
+      actions: {
+        linkText: false, linkOnly: false, screenshot: false, image: false,
+        copyLink: false, copyText: false, settings: false, about: false,
+      },
+    },
+  }));
+
+  try {
+    const { init: freshInit } = await import('../src/app.js?case=all-hidden');
+    freshInit();
+    applyShareButtonSettings();
+
+    const button = document.querySelector('.sst-share-btn');
+    assert.ok(button, 'the share button mounts even with an empty menu');
+    button.click();
+
+    assert.equal(document.querySelector('.sst-menu'), null);
+    const toast = document.querySelector('.sst-toast');
+    assert.ok(toast, 'the user is told why nothing opened');
+    assert.equal(
+      toast.querySelector('.sst-toast__title').textContent,
+      t('menu.allHidden'),
+    );
+  } finally {
+    for (const close of document.querySelectorAll('.sst-toast__close')) close.click();
+    closeShareMenu();
+  }
+});
+
+test('enabled but content-gated items show menu.nothingAvailable', async () => {
+  freshStorage();
+  clearManagerGlobals();
+  resetPage(
+    `${KNOWN_PATH_PREFIX}/nothing`,
+    '<main><article><p>Post text</p><div class="actions"></div></article></main>',
+  );
+  registerSite(fakeTwitter);
+  globalThis.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+    share: {
+      actions: {
+        linkText: false, linkOnly: false, copyLink: false,
+        screenshot: false, settings: false, about: false,
+      },
+    },
+  }));
+
+  const originalText = fakeTwitter.getText;
+  fakeTwitter.getText = () => '   ';
+  fakeTwitter.getMedia = () => [];
+  try {
+    const { init: freshInit } = await import('../src/app.js?case=nothing-available');
+    freshInit();
+    applyShareButtonSettings();
+
+    const button = document.querySelector('.sst-share-btn');
+    assert.ok(button);
+    button.click();
+
+    assert.equal(document.querySelector('.sst-menu'), null);
+    assert.equal(
+      document.querySelector('.sst-toast__title').textContent,
+      t('menu.nothingAvailable'),
+    );
+  } finally {
+    fakeTwitter.getText = originalText;
+    fakeTwitter.getMedia = () => [];
+    for (const close of document.querySelectorAll('.sst-toast__close')) close.click();
+    closeShareMenu();
+  }
 });

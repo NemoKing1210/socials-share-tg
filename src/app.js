@@ -189,12 +189,30 @@ export function init() {
   setDiagnose(diagnosePage);
 
   initShareButtonFeature();
-  setMenuOpener((adapter, post, anchor) => openShareMenu({
-    anchor,
-    items: buildMenuItems({ adapter, post }),
-    theme: adapter.getTheme(post),
-    onClose: () => anchor.setAttribute('aria-expanded', 'false'),
-  }));
+  setMenuOpener((adapter, post, anchor) => {
+    const items = buildMenuItems({ adapter, post });
+    if (items.length === 0) {
+      // Nothing to show: explain instead of opening an empty popover.
+      let allHidden = false;
+      try {
+        const actions = getSettings().share.actions;
+        allHidden = Object.values(actions).every((value) => value === false);
+      } catch {
+        /* an unreadable store reads as "nothing applies to this post" */
+      }
+      showToast({
+        type: 'info',
+        title: t(allHidden ? 'menu.allHidden' : 'menu.nothingAvailable'),
+      });
+      return;
+    }
+    openShareMenu({
+      anchor,
+      items,
+      theme: adapter.getTheme(post),
+      onClose: () => anchor.setAttribute('aria-expanded', 'false'),
+    });
+  });
   setPanelOpener((tab) => openSettings(tab));
   initScreenshotFeature();
 
