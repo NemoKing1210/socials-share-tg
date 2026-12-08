@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.2] — 2026-12-08
+
+### Fixed
+
+- **Dragging a menu item no longer gets stuck or jumps.** A lost `pointerup` (released outside the window) left the row glued to the cursor; a move event with no button pressed now ends the drag. Closing the dock or switching pages mid-drag released the pointer listeners and the shared flag, so Escape kept working; teardown now cancels the active drag explicitly. The order the card shows and the draft it saves can no longer drift apart: every move, removal and add rebuilds `share.actionOrder` from the rows on screen. A sub-four-pixel tremor no longer reorders the list, and Escape now restores the order the drag started from instead of just dropping the row.
+- **Accessibility and focus in the menu-actions card.** Focus stays inside the card after moving a row or removing a divider (an arrow that becomes disabled hands focus to the opposite arrow, then to the grip); the card is a proper `list` containing only `listitem` rows with the add control outside it; completed moves are announced through a polite live region. The add-separator control disables at the 64-entry limit.
+- **Clearer control names.** The remove-separator button is now named "Remove separator" instead of "Remove. Separator" in all ten locales, and completed moves are announced as "item moved to position N of M" so a dragged or arrowed row reports where it landed.
+- **Edge auto-scroll now keeps scrolling.** Scrolling runs on an animation frame while the pointer rests at an edge and accelerates the deeper it pushes, instead of stepping once per pointer event at a fixed speed.
+
 ## [0.4.1] — 2026-12-08
 
 ### Fixed
@@ -111,6 +120,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.4.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.2
 [0.4.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.1
 [0.4.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.4.0
 [0.3.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.3.0

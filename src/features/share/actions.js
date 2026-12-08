@@ -257,9 +257,6 @@ export async function copyText(ctx = {}) {
   }
 }
 
-/** Items that belong to the menu's system block, separated from actions. */
-const SYSTEM_MENU_IDS = Object.freeze(['settings', 'about']);
-
 /**
  * Build one menu item by id, or `null` when it cannot apply to this post (no
  * text, no media) or its handler is not registered yet.

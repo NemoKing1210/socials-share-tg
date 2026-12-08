@@ -1382,6 +1382,11 @@ html.sst-dock-resizing * {
   flex-direction: column;
 }
 
+.sst-reorder__rows {
+  display: flex;
+  flex-direction: column;
+}
+
 .sst-reorder--dragging {
   user-select: none;
 }
@@ -1428,10 +1433,6 @@ html.sst-dock-resizing * {
 
 .sst-reorder__row + .sst-reorder__row {
   border-top: 1px solid var(--sst-separator);
-}
-
-.sst-reorder--dragging .sst-reorder__row {
-  cursor: grabbing;
 }
 
 .sst-reorder__handle {
@@ -1538,6 +1539,22 @@ html.sst-dock-resizing * {
 
 .sst-reorder--dragging .sst-reorder__row {
   cursor: grabbing;
+}
+
+/*
+ * Completed moves are announced politely: the region is off-screen, so it
+ * carries the state to screen readers without adding a visible row.
+ */
+.sst-reorder__announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

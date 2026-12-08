@@ -11,9 +11,13 @@
  *
  * The card edits `draft.share.actions` (visibility) and
  * `draft.share.actionOrder` (order). Rows move with the arrow buttons or by
- * dragging the handle; both paths mutate the draft and move the row node in
- * place, so focus survives. A drag sets the shared flag in `reorderState.js`
- * so the panel's Escape handler cancels the drag instead of closing the dock.
+ * dragging the handle; both paths move the row node and then rebuild the
+ * draft order from the DOM, so the two cannot diverge. A drag sets the shared
+ * flag in `reorderState.js` so the panel's Escape handler cancels the drag
+ * instead of closing the dock, and registers a cancel handler so closing the
+ * dock mid-drag releases the pointer listeners instead of leaving the flag
+ * stuck. Escape restores the order the drag started from and announces every
+ * completed move through a polite live region.
  */
 import {
   SHARE_ACTION_ORDER_MAX,
@@ -34,7 +38,11 @@ import {
   createTextArea,
 } from '../controls.js';
 import { getDraft } from '../panel.js';
-import { isReorderDragging, setReorderDragging } from '../reorderState.js';
+import {
+  isReorderDragging,
+  setCancelReorder,
+  setReorderDragging,
+} from '../reorderState.js';
 
 export { isReorderDragging };
 
@@ -55,6 +63,13 @@ const SYSTEM_LABELS = Object.freeze({
 
 /** The one active drag, or null. */
 let drag = null;
+
+/**
+ * `reorderState.js` cannot import this tab (the tab imports the panel, and the
+ * panel imports the state), so the state module asks this one to cancel on
+ * teardown through this setter.
+ */
+setCancelReorder(closeActiveDrag);
 
 /**
  * Build the Telegram-styled preview card.
@@ -114,17 +129,50 @@ function itemIcon(id) {
   return typeof builder === 'function' ? builder() : null;
 }
 
+/** The list element that holds the rows (the card itself before the wrapper existed). */
+function rowContainer(card) {
+  return card.querySelector('.sst-reorder__rows') || card;
+}
+
 /** The draggable rows of a card, in DOM order. */
 function rowNodes(card) {
   return Array.from(card.querySelectorAll('.sst-reorder__row'));
+}
+
+/**
+ * The order the card currently shows, one entry per row. Actions are unique;
+ * only separators can repeat. Read from the DOM so the draft can never drift
+ * from what the user sees, even when the draft arrived without an order.
+ *
+ * @param {HTMLElement} card
+ * @returns {string[]}
+ */
+function rowOrder(card) {
+  return rowNodes(card).map((row) => row.dataset.actionId);
+}
+
+/**
+ * Make the draft show exactly what the card shows.
+ *
+ * @param {object} draft
+ * @param {HTMLElement} card
+ */
+function syncDraftOrder(draft, card) {
+  try {
+    draft.share.actionOrder = rowOrder(card);
+  } catch {
+    /* a frozen or malformed draft must not throw out of a control */
+  }
 }
 
 /** Duration of the row slide/settle animations, in milliseconds. */
 const MOVE_DURATION = 200;
 /** Distance from a scroll container's edge that starts auto-scrolling. */
 const EDGE_SCROLL_PX = 36;
-/** Pixels scrolled per pointer event while near an edge. */
+/** Pixels scrolled per auto-scroll frame, scaled by how deep the pointer is. */
 const EDGE_SCROLL_STEP = 16;
+/** How close the pointer must get before a reorder counts as a real drag. */
+const DRAG_THRESHOLD_PX = 4;
 
 /** Whether the OS asks for reduced motion, tolerating a missing matchMedia. */
 function motionReduced() {
@@ -237,33 +285,30 @@ function slideRows(before, skip) {
  * Move a row to a new index, in both the draft order and the DOM. Rows that
  * shift animate into place; the lifted row (while dragging) is skipped.
  *
- * @param {object} draft
  * @param {HTMLElement} card
  * @param {number} from
  * @param {number} to
  * @param {HTMLElement|null} [skip] the row following the pointer
+ * @returns {boolean} whether the rows moved
  */
 function moveRow(draft, card, from, to, skip = null) {
   const rows = rowNodes(card);
   const count = rows.length;
-  if (!count) return;
-  if (from < 0 || from >= count || to < 0 || to >= count || from === to) return;
+  if (!count) return false;
+  if (from < 0 || from >= count || to < 0 || to >= count || from === to) return false;
 
   const moving = rows[from];
   const anchor = rows[to];
-  if (!moving || !anchor) return;
+  if (!moving || !anchor) return false;
 
   const before = measureRows(card);
   if (from < to) anchor.after(moving);
   else anchor.before(moving);
 
-  const order = draft.share.actionOrder;
-  if (Array.isArray(order) && order.length === count) {
-    const [id] = order.splice(from, 1);
-    order.splice(to, 0, id);
-  }
+  syncDraftOrder(draft, card);
   refreshRowStates(card);
   slideRows(before, skip);
+  return true;
 }
 
 /** Enable the first row's up arrow and the last row's down arrow only. */
@@ -275,6 +320,8 @@ function refreshRowStates(card) {
     if (up) up.disabled = index === 0;
     if (down) down.disabled = index === rows.length - 1;
   });
+  const addButton = card.querySelector('.sst-reorder__add-btn');
+  if (addButton) addButton.disabled = rows.length >= SHARE_ACTION_ORDER_MAX;
 }
 
 /** Mark a row with its current visibility. */
@@ -282,22 +329,110 @@ function refreshRowVisibility(row, checked) {
   row.classList.toggle('sst-reorder__row--hidden', !checked);
 }
 
-/** End the active drag, releasing capture and listeners. Safe when idle. */
-function endDrag() {
+/** A polite, off-screen announcer for completed moves. */
+function announce(card, message) {
+  if (!card) return;
+  let region = card.querySelector('.sst-reorder__announcer');
+  if (!region) {
+    try {
+      region = el('div', 'sst-reorder__announcer');
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-atomic', 'true');
+      card.appendChild(region);
+    } catch {
+      return;
+    }
+  }
+  try {
+    region.textContent = '';
+    if (typeof message === 'string' && message !== '') region.textContent = message;
+  } catch {
+    /* the announcer is best-effort */
+  }
+}
+
+/** Cancel a running auto-scroll loop. */
+function stopAutoScroll(current) {
+  if (!current) return;
+  const view = typeof window !== 'undefined' ? window : null;
+  if (current.scrollFrame !== null && view && typeof view.cancelAnimationFrame === 'function') {
+    try {
+      view.cancelAnimationFrame(current.scrollFrame);
+    } catch {
+      /* ignore */
+    }
+  }
+  current.scrollFrame = null;
+}
+
+/**
+ * Run the edge auto-scroll on every animation frame while the drag lives.
+ * A pointer event only refreshes the target speed; once the pointer rests at
+ * an edge the list keeps scrolling, and the speed grows with how far past the
+ * edge zone it sits. Without `requestAnimationFrame` the next pointer event
+ * still scrolls once, so the feature degrades instead of breaking.
+ *
+ * @param {object} current
+ */
+function startAutoScroll(current) {
+  const view = typeof window !== 'undefined' ? window : null;
+  current.scrollRaf = Boolean(view && typeof view.requestAnimationFrame === 'function');
+  if (!current.scrollRaf) return;
+  if (current.scrollFrame !== null) return;
+  const tick = () => {
+    current.scrollFrame = null;
+    if (drag !== current) return;
+    try {
+      if (current.scroller && current.clientY !== null) {
+        stepAutoScroll(current.scroller, current.clientY);
+      }
+    } catch {
+      /* a detached scroller is ignored */
+    }
+    if (drag === current) {
+      try {
+        current.scrollFrame = view.requestAnimationFrame(tick);
+      } catch {
+        current.scrollFrame = null;
+      }
+    }
+  };
+  try {
+    current.scrollFrame = view.requestAnimationFrame(tick);
+  } catch {
+    current.scrollFrame = null;
+  }
+}
+
+/**
+ * End the active drag, releasing capture and listeners. Safe when idle.
+ * `restore` puts the list back in the order the drag started from (Escape).
+ *
+ * @param {boolean} [restore]
+ */
+function endDrag(restore = false) {
   const current = drag;
   if (!current) return;
   drag = null;
   setReorderDragging(false);
+  stopAutoScroll(current);
 
   try {
     document.removeEventListener('pointermove', current.onMove, true);
     document.removeEventListener('pointerup', current.onUp, true);
     document.removeEventListener('pointercancel', current.onUp, true);
+    document.removeEventListener('lostpointercapture', current.onUp, true);
     document.removeEventListener('keydown', current.onKey, true);
+    document.removeEventListener('selectstart', current.onSelectStart, true);
   } catch {
     /* the document may already be gone */
   }
 
+  try {
+    if (restore) restoreRows(current);
+  } catch {
+    /* a detached card is fine */
+  }
   try {
     current.card.classList.remove('sst-reorder--dragging');
     if (current.handle && typeof current.handle.setAttribute === 'function') {
@@ -318,6 +453,44 @@ function endDrag() {
   } catch {
     /* capture was never acquired */
   }
+}
+
+/** Cancel an active drag; called when the dock closes or a page re-renders. */
+function closeActiveDrag() {
+  if (drag) endDrag();
+}
+
+/**
+ * Put the card's rows back into `order` (an id list), then resync the draft.
+ * Used by Escape: a cancelled drag must not leave the menu reordered.
+ *
+ * @param {object} current
+ */
+function restoreRows(current) {
+  const { card } = current;
+  if (!card || !Array.isArray(current.startOrder)) return;
+  const rows = rowNodes(card);
+  // Match positionally, not by a map of ids: only actions are unique, and a
+  // map would collapse several separators onto the last one.
+  const wanted = [];
+  const used = new Set();
+  for (const id of current.startOrder) {
+    const row = rows.find((candidate) => !used.has(candidate)
+      && candidate.dataset.actionId === id);
+    if (!row) continue;
+    used.add(row);
+    wanted.push(row);
+  }
+  // A row added or removed since the drag started keeps its place at the end.
+  for (const row of rows) {
+    if (!used.has(row)) wanted.push(row);
+  }
+  const before = measureRows(card);
+  const list = rowContainer(card);
+  for (const row of wanted) list.appendChild(row);
+  syncDraftOrder(current.draft, card);
+  refreshRowStates(card);
+  slideRows(before, current.row);
 }
 
 /**
@@ -432,31 +605,42 @@ function followPointer(current, clientY) {
 }
 
 /**
- * Scroll the nearest scrolling ancestor when the pointer nears an edge, so a
- * long list can be reordered without letting go.
+ * Scroll a scroller by one step when the pointer is inside its edge zone. The
+ * step grows as the pointer pushes past the zone, so the list accelerates
+ * instead of crawling at one fixed speed.
  *
- * @param {object} current
+ * @param {HTMLElement} scroller
  * @param {number} clientY
- * @param {Event} event the pointer event, cancelled? no — only position is used
+ * @returns {boolean} whether the scroller moved
  */
-function autoScroll(current, clientY) {
-  if (!Number.isFinite(clientY)) return;
-  let scroller = current.scroller;
-  if (scroller === undefined) {
-    scroller = scrollableAncestor(current.card);
-    current.scroller = scroller;
-  }
-  if (!scroller) return;
+function stepAutoScroll(scroller, clientY) {
+  if (!scroller || !Number.isFinite(clientY)) return false;
+  let rect = null;
   try {
-    const rect = scroller.getBoundingClientRect();
-    if (clientY - rect.top < EDGE_SCROLL_PX) {
-      scroller.scrollTop -= EDGE_SCROLL_STEP;
-    } else if (rect.bottom - clientY < EDGE_SCROLL_PX) {
-      scroller.scrollTop += EDGE_SCROLL_STEP;
-    }
+    rect = scroller.getBoundingClientRect();
   } catch {
-    /* a detached scroller is ignored */
+    return false;
   }
+  const top = Number.isFinite(rect.top) ? rect.top : 0;
+  const bottom = Number.isFinite(rect.bottom) ? rect.bottom : top;
+  const edge = Math.min(EDGE_SCROLL_PX, Math.max(0, (bottom - top) / 3));
+  const before = Number(scroller.scrollTop) || 0;
+
+  let depth = 0;
+  if (edge > 0) {
+    if (clientY < top + edge) depth = (top + edge - clientY) / edge;
+    else if (clientY > bottom - edge) depth = (clientY - (bottom - edge)) / edge;
+  }
+  if (!(depth > 0)) return false;
+
+  const step = Math.ceil(EDGE_SCROLL_STEP * Math.min(2, depth));
+  try {
+    if (clientY < top + edge) scroller.scrollTop = before - step;
+    else scroller.scrollTop = before + step;
+  } catch {
+    return false;
+  }
+  return scroller.scrollTop !== before;
 }
 
 /**
@@ -466,11 +650,12 @@ function autoScroll(current, clientY) {
  * painted box sits under the cursor and would always win the hit test, which
  * is what made a downward drag do nothing. Ignoring it means the answer is
  * always "which other row am I over", symmetric in both directions and free
- * of any offset maths. When the pointer is past every row the nearest one
- * wins; when it is over the dragged row's own slot the nearest *other* row
- * wins, which is where the row is about to land anyway.
+ * of any offset maths.
  *
- * Rects may be zero or missing (jsdom, a detached card); nothing throws.
+ * When the pointer is past every row the nearest one wins; when it is over the
+ * dragged row's own slot the nearest *other* row wins, which is where the row
+ * is about to land anyway. Rectangles may be zero or missing (jsdom, a
+ * detached card); nothing throws.
  *
  * @param {HTMLElement} card
  * @param {number} clientY
@@ -491,7 +676,15 @@ function rowIndexAt(card, clientY, excluded = null) {
     }
     if (!rect) continue;
     const top = Number.isFinite(rect.top) ? rect.top : 0;
-    const bottom = Number.isFinite(rect.bottom) ? rect.bottom : top;
+    let height = Number.isFinite(rect.height) ? rect.height : 0;
+    if (height <= 0) {
+      try {
+        height = Number(rows[index].offsetHeight) || 0;
+      } catch {
+        height = 0;
+      }
+    }
+    const bottom = top + height;
     if (clientY >= top && clientY <= bottom) return index;
     const distance = Math.min(Math.abs(clientY - top), Math.abs(clientY - bottom));
     if (Number.isFinite(distance) && distance < nearestDistance) {
@@ -506,37 +699,48 @@ function rowIndexAt(card, clientY, excluded = null) {
  * Start dragging the row that owns `handle`.
  *
  * @param {PointerEvent} event
- * @param {{ draft: object, card: HTMLElement, row: HTMLElement, handle: HTMLElement, id: string }} source
+ * @param {{ draft: object, card: HTMLElement, row: HTMLElement, handle: HTMLElement }} source
  */
-function startDrag(event, { draft, card, row, handle, id }) {
+function startDrag(event, { draft, card, row, handle }) {
   if (drag) endDrag();
   if (event && typeof event.button === 'number' && event.button !== 0) return;
   if (event && typeof event.preventDefault === 'function') event.preventDefault();
 
+  const startY = Number(event && event.clientY);
   const current = {
     draft,
     card,
     row,
     handle,
-    id,
     pointerId: event && event.pointerId !== undefined ? event.pointerId : undefined,
-    pointerOffset: 0,
+    pointerOffset: Number.isFinite(startY) ? grabOffset(row, startY) : 0,
+    startY: Number.isFinite(startY) ? startY : null,
+    startOrder: rowOrder(card),
+    clientY: Number.isFinite(startY) ? startY : null,
     delta: 0,
     scroller: undefined,
+    scrollFrame: null,
+    scrollRaf: false,
     onMove: null,
     onUp: null,
     onKey: null,
+    onSelectStart: null,
   };
-
-  // Measured now, while the row is still in its slot: the grab point must not
-  // depend on where the first pointermove lands.
-  current.pointerOffset = grabOffset(row, event && Number(event.clientY));
 
   current.onMove = (moveEvent) => {
     if (drag !== current) return;
     // The dock may have closed (Save, Cancel, navigation): clean up rather
     // than mutating a draft whose row is no longer in the document.
     if (!current.card || !current.card.isConnected) {
+      endDrag();
+      return;
+    }
+    // A lost pointerup (released outside the window, capture dropped) leaves
+    // `buttons` at 0; a row must never keep following a pointer that is up.
+    // Synthetic events may omit the field, and a real move is never assumed
+    // to be a release.
+    const buttons = moveEvent ? moveEvent.buttons : undefined;
+    if (buttons === 0) {
       endDrag();
       return;
     }
@@ -548,18 +752,32 @@ function startDrag(event, { draft, card, row, handle, id }) {
     }
     if (!Number.isFinite(clientY)) return;
 
+    // A one-pixel tremor must not reorder the menu. The lift only starts once
+    // the pointer has genuinely travelled from the press point.
     if (!current.row.classList.contains('sst-reorder__row--lifted')) {
+      if (current.startY !== null && Math.abs(clientY - current.startY) < DRAG_THRESHOLD_PX) {
+        current.clientY = clientY;
+        return;
+      }
       liftRow(current);
+      if (current.scroller === undefined) current.scroller = scrollableAncestor(current.card);
+      startAutoScroll(current);
     }
+
+    current.clientY = clientY;
     followPointer(current, clientY);
-    autoScroll(current, clientY);
+    // Without requestAnimationFrame, a pointer event is the only opportunity
+    // to scroll; with it, the frame loop keeps scrolling while the pointer
+    // simply rests at an edge.
+    if (!current.scrollRaf) stepAutoScroll(current.scroller, clientY);
 
     // Ask which other row the pointer is over, never the dragged one.
     const target = rowIndexAt(current.card, clientY, current.row);
     const rows = rowNodes(current.card);
     const from = rows.indexOf(current.row);
     if (target >= 0 && from >= 0 && target !== from) {
-      moveRow(current.draft, current.card, from, target, current.row);
+      const moved = moveRow(current.draft, current.card, from, target, current.row);
+      if (moved) announceMove(current.card, current.row);
       // The row's layout slot just changed while its transform did not; the
       // lift is recomputed so it stays under the pointer instead of jumping by
       // the height of one slot.
@@ -581,7 +799,13 @@ function startDrag(event, { draft, card, row, handle, id }) {
     } catch {
       /* ignore */
     }
-    endDrag();
+    endDrag(true);
+  };
+  current.onSelectStart = (selectEvent) => {
+    if (drag !== current) return;
+    if (selectEvent && typeof selectEvent.preventDefault === 'function') {
+      selectEvent.preventDefault();
+    }
   };
 
   drag = current;
@@ -607,6 +831,8 @@ function startDrag(event, { draft, card, row, handle, id }) {
     document.addEventListener('pointermove', current.onMove, true);
     document.addEventListener('pointerup', current.onUp, true);
     document.addEventListener('pointercancel', current.onUp, true);
+    document.addEventListener('lostpointercapture', current.onUp, true);
+    document.addEventListener('selectstart', current.onSelectStart, true);
     document.addEventListener('keydown', current.onKey, true);
   } catch {
     /* the document may already be gone */
@@ -686,22 +912,14 @@ function createItemRow({ draft, card, id }) {
   up.type = 'button';
   up.setAttribute('aria-label', t('share.moveUp', { item: label }));
   up.textContent = '↑';
-  up.addEventListener('click', () => {
-    const rows = rowNodes(card);
-    moveRow(draft, card, rows.indexOf(row), rows.indexOf(row) - 1);
-    up.focus();
-  });
+  up.addEventListener('click', () => stepRow({ draft, card, row, button: up, delta: -1 }));
   row.appendChild(up);
 
   const down = el('button', 'sst-reorder__move-down');
   down.type = 'button';
   down.setAttribute('aria-label', t('share.moveDown', { item: label }));
   down.textContent = '↓';
-  down.addEventListener('click', () => {
-    const rows = rowNodes(card);
-    moveRow(draft, card, rows.indexOf(row), rows.indexOf(row) + 1);
-    down.focus();
-  });
+  down.addEventListener('click', () => stepRow({ draft, card, row, button: down, delta: 1 }));
   row.appendChild(down);
 
   if (isSeparator) {
@@ -709,43 +927,124 @@ function createItemRow({ draft, card, id }) {
     remove.type = 'button';
     remove.setAttribute('aria-label', t('share.removeSeparator'));
     remove.textContent = '×';
-    remove.addEventListener('click', () => {
-      const rows = rowNodes(card);
-      const index = rows.indexOf(row);
-      if (index >= 0) {
-        rows.splice(index, 1);
-        draft.share.actionOrder.splice(index, 1);
-      }
-      row.remove();
-      refreshRowStates(card);
-    });
+    remove.addEventListener('click', () => removeSeparatorRow({ draft, card, row }));
     row.appendChild(remove);
   }
 
   handle.addEventListener('pointerdown', (event) => {
-    startDrag(event, { draft, card, row, handle, id });
+    startDrag(event, { draft, card, row, handle });
   });
 
   return row;
+}
+
+/** The visible label of a row, for announcements. */
+function rowLabel(row) {
+  const label = row ? row.querySelector('.sst-reorder__label') : null;
+  return label && typeof label.textContent === 'string'
+    ? label.textContent
+    : '';
+}
+
+/**
+ * Announce a row's new 1-based position after a move. Separator rows are told
+ * apart (they share one label), so the message is unambiguous.
+ *
+ * @param {HTMLElement} card
+ * @param {HTMLElement} row
+ */
+function announceMove(card, row) {
+  const rows = rowNodes(card);
+  const position = rows.indexOf(row) + 1;
+  if (position < 1) return;
+  announce(card, t('share.moved', {
+    item: rowLabel(row),
+    position: String(position),
+    count: String(rows.length),
+  }));
+}
+
+/**
+ * Move a row one slot with an arrow button and keep focus on a control that
+ * can still act: the same arrow if it is still enabled, otherwise the opposite
+ * arrow (a row that reached an edge keeps a usable neighbour), and finally the
+ * grip if the list has a single row.
+ *
+ * @param {{ draft: object, card: HTMLElement, row: HTMLElement, button: HTMLElement, delta: number }} source
+ */
+function stepRow({ draft, card, row, button, delta }) {
+  const rows = rowNodes(card);
+  const from = rows.indexOf(row);
+  const moved = moveRow(draft, card, from, from + delta);
+  if (!moved) return;
+  announceMove(card, row);
+  let target = button;
+  if (!target || target.disabled) {
+    target = row.querySelector('.sst-reorder__move-up');
+    if (target && target.disabled) target = row.querySelector('.sst-reorder__move-down');
+  }
+  if (!target || target.disabled) target = row.querySelector('.sst-reorder__handle');
+  try {
+    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+  } catch {
+    /* focus is best-effort */
+  }
+}
+
+/**
+ * Delete a separator row and its draft entry, then keep focus inside the card
+ * on the row that took its place (or on the add control when none is left).
+ *
+ * @param {{ draft: object, card: HTMLElement, row: HTMLElement }} source
+ */
+function removeSeparatorRow({ draft, card, row }) {
+  const rows = rowNodes(card);
+  const index = rows.indexOf(row);
+  if (index < 0) return;
+  row.remove();
+  syncDraftOrder(draft, card);
+  refreshRowStates(card);
+  announce(card, t('share.separatorRemoved'));
+
+  const remaining = rowNodes(card);
+  const next = remaining[Math.min(index, remaining.length - 1)] || null;
+  let target = next ? next.querySelector('.sst-reorder__handle') : null;
+  if (!target) target = card.querySelector('.sst-reorder__add-btn');
+  try {
+    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+  } catch {
+    /* focus is best-effort */
+  }
 }
 
 /**
  * Build the reorderable card for every menu entry: actions, separators, and
  * the trailing "Add separator" control.
  *
+ * Only the rows are a `list`; the add control is a plain sibling, so the list
+ * never contains an element that is not a listitem. Each row is a listitem and
+ * its position is announced through a polite live region while it moves.
+ *
  * @param {object} draft
  * @returns {HTMLElement}
  */
 function createMenuItemsCard(draft) {
   const card = el('div', 'sst-reorder');
-  card.setAttribute('role', 'list');
+  const list = el('div', 'sst-reorder__rows');
+  list.setAttribute('role', 'list');
+  card.appendChild(list);
+
+  // Created before any content arrives: a region added at the same moment as
+  // the text it carries is often not announced.
+  const announcer = el('div', 'sst-reorder__announcer');
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.setAttribute('aria-atomic', 'true');
+  card.appendChild(announcer);
 
   const order = Array.isArray(draft.share.actionOrder)
     ? draft.share.actionOrder
-    : Object.keys(draft.share.actions);
-  for (const id of order) {
-    card.appendChild(createItemRow({ draft, card, id }));
-  }
+    : Object.keys(draft.share.actions || {});
+  for (const id of order) list.appendChild(createItemRow({ draft, card, id }));
   refreshRowStates(card);
 
   const addRow = el('div', 'sst-reorder__add');
@@ -753,9 +1052,11 @@ function createMenuItemsCard(draft) {
   const addButton = el('button', 'sst-btn sst-btn--ghost sst-reorder__add-btn');
   addButton.type = 'button';
   addButton.textContent = t('share.addSeparator');
+  addButton.setAttribute('aria-label', t('share.addSeparator'));
   addButton.addEventListener('click', () => addSeparator({ draft, card }));
   addRow.appendChild(addButton);
   card.appendChild(addRow);
+  addButton.disabled = rowOrder(card).length >= SHARE_ACTION_ORDER_MAX;
 
   return card;
 }
@@ -768,27 +1069,32 @@ function createMenuItemsCard(draft) {
  * @param {{ draft: object, card: HTMLElement }} source
  */
 function addSeparator({ draft, card }) {
-  const order = draft.share.actionOrder;
-  if (!Array.isArray(order)) return;
-  if (order.length >= SHARE_ACTION_ORDER_MAX) return;
-
   const rows = rowNodes(card);
-  let anchorIndex = rows.length;
-  while (anchorIndex > 0 && rows[anchorIndex - 1].dataset.actionId === SHARE_SEPARATOR_ID) {
-    anchorIndex -= 1;
+  if (rows.length >= SHARE_ACTION_ORDER_MAX) return;
+
+  // The insert point is the last non-separator row: find it by scanning from
+  // the end instead of trimming a copy of the list first.
+  let anchor = null;
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    if (rows[index].dataset.actionId !== SHARE_SEPARATOR_ID) {
+      anchor = rows[index];
+      break;
+    }
   }
-  anchorIndex = Math.max(0, anchorIndex - 1);
 
   const row = createItemRow({ draft, card, id: SHARE_SEPARATOR_ID });
-  const anchorRow = rows[anchorIndex];
-  if (anchorRow && anchorRow.dataset.actionId !== SHARE_SEPARATOR_ID) {
-    anchorRow.before(row);
-  } else {
-    card.insertBefore(row, card.firstChild);
-    anchorIndex = 0;
-  }
-  order.splice(anchorIndex, 0, SHARE_SEPARATOR_ID);
+  const list = rowContainer(card);
+  // Insert *above* the last action, not after it: a divider between the last
+  // two entries is visible, while one below the last entry is collapsed away
+  // by the menu.
+  if (anchor) anchor.before(row);
+  else list.insertBefore(row, list.firstChild);
+
+  syncDraftOrder(draft, card);
   refreshRowStates(card);
+  announce(card, t('share.separatorAdded'));
+  const addButton = card.querySelector('.sst-reorder__add-btn');
+  if (addButton) addButton.focus({ preventScroll: true });
 }
 
 /**

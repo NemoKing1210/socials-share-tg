@@ -20,7 +20,7 @@ import { el, toArray } from '../../utils/dom.js';
 import { pageThemeClass } from '../../utils/theme.js';
 import { confirmDialog } from './confirm.js';
 import { createButton, shieldFieldControl } from './controls.js';
-import { isReorderDragging } from './reorderState.js';
+import { cancelReorder, isReorderDragging } from './reorderState.js';
 import { DOCK_DEFAULT, DOCK_MAX, DOCK_MIN, DOCK_STEP, DOCK_STEP_LARGE, clampChosenWidth, clampDockWidth, dockOffset, isFullDock } from './dock.js';
 
 const log = createLogger('settings-panel');
@@ -104,6 +104,9 @@ export function closeSettingsPanel() {
   const current = state;
   if (!current) return;
   state = null;
+  // A drag owns the pointer listeners; release them before the dock (and its
+  // rows) leave the DOM so the shared flag never stays stuck on.
+  cancelReorder();
   try {
     endResizeDrag(current);
     document.removeEventListener('keydown', current.onKeyDown, true);
@@ -585,6 +588,8 @@ function selectPage(current, id) {
  * @param {object} current
  */
 function renderActivePage(current) {
+  // Re-rendering drops the rows a drag was holding; cancel it first.
+  cancelReorder();
   current.body.replaceChildren();
   current.emptyEl = null;
 

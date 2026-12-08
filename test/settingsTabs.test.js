@@ -376,7 +376,7 @@ test('a pointer drag on the handle reorders the draft', () => {
       bubbles: true, button: 0, clientX: 10, clientY: 20,
     }));
     document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-      bubbles: true, clientX: 10, clientY: 90,
+      bubbles: true, buttons: 1, clientX: 10, clientY: 90,
     }));
     document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
 
@@ -424,7 +424,7 @@ test('a drag whose card was removed cleans itself up without throwing', () => {
     container.remove();
     assert.doesNotThrow(() => {
       document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-        bubbles: true, clientX: 10, clientY: 90,
+        bubbles: true, buttons: 1, clientX: 10, clientY: 90,
       }));
     });
     assert.equal(isReorderDragging(), false);

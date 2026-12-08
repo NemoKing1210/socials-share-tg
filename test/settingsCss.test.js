@@ -190,6 +190,15 @@ test('a dragged row floats above the list instead of jumping', () => {
     'the held grip shows it is active');
 });
 
+test('the reorder card is one list and one hidden announcer', () => {
+  assert.match(appCss, /\.sst-reorder__rows\s*\{[^}]*flex-direction:\s*column/,
+    'the list wrapper stacks its rows');
+  assert.match(appCss, /\.sst-reorder__announcer\s*\{[^}]*position:\s*absolute[^}]*clip:\s*rect/,
+    'the live region is visually hidden');
+  const draggingRules = appCss.match(/\.sst-reorder--dragging \.sst-reorder__row\s*\{/g) || [];
+  assert.equal(draggingRules.length, 1, 'the grabbing cursor is declared once');
+});
+
 test('the resizer sits on the left edge and disables the page transition while dragging', () => {
   assert.match(appCss, /\.sst-panel__resizer\s*\{[^}]*cursor:\s*col-resize/);
   assert.match(appCss, /html\.sst-dock-resizing\s+body\s*\{[^}]*transition:\s*none/);

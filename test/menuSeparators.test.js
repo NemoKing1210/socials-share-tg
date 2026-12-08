@@ -5,6 +5,7 @@ import { SHARE_SEPARATOR_ID } from '../src/core/constants.js';
 import { getSettings } from '../src/core/settings.js';
 import { t } from '../src/i18n/index.js';
 import { getDraft } from '../src/features/settings/panel.js';
+import { isReorderDragging } from '../src/features/settings/reorderState.js';
 import { renderSharing } from '../src/features/settings/tabs/sharing.js';
 
 let env = null;
@@ -187,7 +188,7 @@ test('a pointer drag moves a separator between actions', () => {
       }),
     );
     env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-      bubbles: true, clientX: 10, clientY: 135,
+      bubbles: true, buttons: 1, clientX: 10, clientY: 135,
     }));
     env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
 
@@ -253,7 +254,7 @@ test('a drag lifts the row, follows the pointer and settles it on drop', () => {
     assert.equal(handle.getAttribute('aria-grabbed'), 'true');
 
     env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-      bubbles: true, clientX: 10, clientY: 60,
+      bubbles: true, buttons: 1, clientX: 10, clientY: 60,
     }));
     assert.ok(rows[0].classList.contains('sst-reorder__row--lifted'),
       'the row floats above the list while dragged');
@@ -261,7 +262,7 @@ test('a drag lifts the row, follows the pointer and settles it on drop', () => {
     assert.equal(draft.share.actionOrder[0], 'separator', 'the move was applied');
 
     env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-      bubbles: true, clientX: 10, clientY: 140,
+      bubbles: true, buttons: 1, clientX: 10, clientY: 140,
     }));
     env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
 
@@ -333,7 +334,7 @@ function dragTo(row, points) {
   );
   for (const y of points.slice(1)) {
     env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-      bubbles: true, clientX: 10, clientY: y,
+      bubbles: true, buttons: 1, clientX: 10, clientY: y,
     }));
   }
   env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
@@ -406,7 +407,7 @@ test('the dragged row stays under the pointer while slots swap beneath it', () =
     }));
     for (const y of [80, 140]) {
       env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
-        bubbles: true, clientX: 10, clientY: y,
+        bubbles: true, buttons: 1, clientX: 10, clientY: y,
       }));
       // Painted top must track the pointer's grabbed point (20px into the row).
       const painted = first.getBoundingClientRect().top;
@@ -416,6 +417,300 @@ test('the dragged row stays under the pointer while slots swap beneath it', () =
       );
     }
     env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+  } finally {
+    teardown();
+  }
+});
+
+test('a missing draft order is rebuilt from the DOM, never left stale', () => {
+  // A record whose `actionOrder` is not an array still normalises to a full
+  // order, but the card must not depend on that: moving and removing resync
+  // the draft from the rows the user actually sees.
+  setup();
+  try {
+    const draft = getDraft();
+    delete draft.share.actionOrder;
+    const container = makeContainer();
+    renderSharing(container, draft);
+
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    rows[1].querySelector('.sst-reorder__move-up').click();
+    assert.deepEqual(
+      draft.share.actionOrder.slice(0, 2),
+      ['linkOnly', 'linkText'],
+      'the draft now mirrors the DOM',
+    );
+
+    const separator = container.querySelector('.sst-reorder__row--separator');
+    if (separator) separator.querySelector('.sst-reorder__remove').click();
+    assert.ok(Array.isArray(draft.share.actionOrder));
+  } finally {
+    teardown();
+  }
+});
+
+test('a lost pointerup stops the row following the pointer', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const first = container.querySelector('.sst-reorder__row');
+    modelLayout(container, 56);
+
+    const handle = first.querySelector('.sst-reorder__handle');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+      bubbles: true, buttons: 1, clientX: 10, clientY: 120,
+    }));
+    assert.ok(isReorderDragging(), 'the drag is live');
+    const orderAfterFirstMove = draft.share.actionOrder.slice();
+
+    // The pointer was released outside the window: no pointerup ever arrives.
+    // A later move event with no buttons pressed must end the drag instead of
+    // dragging the row around by a ghost pointer.
+    env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+      bubbles: true, buttons: 0, clientX: 10, clientY: 20,
+    }));
+
+    assert.equal(isReorderDragging(), false, 'the drag released itself');
+    assert.equal(first.classList.contains('sst-reorder__row--lifted'), false);
+    assert.deepEqual(draft.share.actionOrder.slice(), orderAfterFirstMove,
+      'the late event did not reorder anything');
+  } finally {
+    teardown();
+  }
+});
+
+test('Escape cancels a drag and restores the starting order', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot', 'image'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const startOrder = draft.share.actionOrder.slice();
+    const first = container.querySelector('.sst-reorder__row');
+    modelLayout(container, 56);
+
+    first.querySelector('.sst-reorder__handle').dispatchEvent(
+      new env.window.PointerEvent('pointerdown', {
+        bubbles: true, button: 0, clientX: 10, clientY: 20,
+      }),
+    );
+    for (const y of [80, 140]) {
+      env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+        bubbles: true, buttons: 1, clientX: 10, clientY: y,
+      }));
+    }
+    assert.notDeepEqual(draft.share.actionOrder.slice(0, 4), startOrder.slice(0, 4),
+      'the row really moved before Escape');
+
+    env.document.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    }));
+
+    assert.equal(isReorderDragging(), false);
+    assert.deepEqual(draft.share.actionOrder.slice(0, 4), startOrder.slice(0, 4),
+      'a cancelled drag undoes its moves');
+    assert.deepEqual(rowIds(container).slice(0, 4), startOrder.slice(0, 4),
+      'the rows are back in their original order');
+  } finally {
+    teardown();
+  }
+});
+
+test('a drag with no real movement does not reorder the list', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot'] } });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const first = rows[0];
+    modelLayout(container, 56);
+    const startOrder = draft.share.actionOrder.slice();
+
+    first.querySelector('.sst-reorder__handle').dispatchEvent(
+      new env.window.PointerEvent('pointerdown', {
+        bubbles: true, button: 0, clientX: 10, clientY: 20,
+      }),
+    );
+    // Sub-threshold tremor around the press point.
+    for (const y of [21, 20, 19, 20]) {
+      env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+        bubbles: true, buttons: 1, clientX: 10, clientY: y,
+      }));
+    }
+    env.document.dispatchEvent(new env.window.PointerEvent('pointerup', { bubbles: true }));
+
+    assert.deepEqual(draft.share.actionOrder.slice(0, 3), startOrder.slice(0, 3),
+      'a tremor is not a drag');
+    assert.equal(first.classList.contains('sst-reorder__row--lifted'), false);
+  } finally {
+    teardown();
+  }
+});
+
+test('closing the panel mid-drag releases the drag state', async () => {
+  const { openSettingsPanel, closeSettingsPanel, isSettingsPanelOpen } = await import(
+    '../src/features/settings/panel.js'
+  );
+  const { initSettingsFeature } = await import('../src/features/settings/index.js');
+  setup();
+  try {
+    initSettingsFeature();
+    openSettingsPanel('sharing');
+    assert.equal(isSettingsPanelOpen(), true);
+    const handle = env.document.querySelector('.sst-reorder__handle');
+    handle.dispatchEvent(new env.window.PointerEvent('pointerdown', {
+      bubbles: true, button: 0, clientX: 10, clientY: 20,
+    }));
+    assert.equal(isReorderDragging(), true);
+
+    closeSettingsPanel();
+
+    assert.equal(isReorderDragging(), false, 'the drag flag is not stuck on');
+    assert.doesNotThrow(() => {
+      env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+        bubbles: true, buttons: 1, clientX: 10, clientY: 90,
+      }));
+    });
+  } finally {
+    teardown();
+  }
+});
+
+test('arrows keep focus on a control that can still act', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const first = container.querySelector('.sst-reorder__row');
+    const down = first.querySelector('.sst-reorder__move-down');
+
+    down.click();
+    assert.equal(env.document.activeElement, down,
+      'moving down keeps focus on the still-enabled arrow');
+
+    // The same row is now in the middle; its down arrow is still enabled, so
+    // focus never lands on a disabled control.
+    const moved = container.querySelectorAll('.sst-reorder__row')[1];
+    assert.equal(env.document.activeElement, moved.querySelector('.sst-reorder__move-down'));
+    assert.equal(env.document.activeElement.disabled, false);
+  } finally {
+    teardown();
+  }
+});
+
+test('removing a separator keeps focus inside the card', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const row = container.querySelector('.sst-reorder__row--separator');
+    const remove = row.querySelector('.sst-reorder__remove');
+    remove.focus();
+    remove.click();
+    assert.ok(container.contains(env.document.activeElement),
+      'focus never falls back to the page body');
+    assert.notEqual(env.document.activeElement, env.document.body);
+  } finally {
+    teardown();
+  }
+});
+
+test('only rows are list items; the add control stays outside the list', () => {
+  setup({ share: { actionOrder: ['linkText', 'separator', 'settings'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const card = container.querySelector('.sst-reorder');
+    const list = card.querySelector('[role="list"]');
+    assert.ok(list, 'the card contains a list');
+    assert.equal(card.getAttribute('role'), null, 'the card itself is not the list');
+    for (const child of list.children) {
+      assert.equal(child.getAttribute('role'), 'listitem', 'every list child is a listitem');
+    }
+    assert.equal(list.contains(card.querySelector('.sst-reorder__add')), false,
+      'the add row is not inside the list');
+    assert.ok(card.querySelector('.sst-reorder__announcer'), 'a live region exists');
+  } finally {
+    teardown();
+  }
+});
+
+test('a completed move is announced politely', () => {
+  setup({ share: { actionOrder: ['linkText', 'linkOnly', 'screenshot'] } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const row = container.querySelectorAll('.sst-reorder__row')[1];
+    row.querySelector('.sst-reorder__move-up').click();
+    const announcer = container.querySelector('.sst-reorder__announcer');
+    assert.equal(announcer.getAttribute('aria-live'), 'polite');
+    // Normalisation appends the actions the seed omitted, so the card lists
+    // every known item.
+    const count = String(container.querySelectorAll('.sst-reorder__row').length);
+    assert.equal(
+      announcer.textContent,
+      t('share.moved', { item: t('share.action.linkOnly'), position: '1', count }),
+    );
+  } finally {
+    teardown();
+  }
+});
+
+test('the add-separator control disables at the order limit', async () => {
+  const { SHARE_ACTION_ORDER_MAX } = await import('../src/core/constants.js');
+  const order = [];
+  while (order.length < SHARE_ACTION_ORDER_MAX) order.push(SHARE_SEPARATOR_ID);
+  setup({ share: { actionOrder: order } });
+  try {
+    const container = makeContainer();
+    renderSharing(container, getDraft());
+    const addButton = container.querySelector('.sst-reorder__add-btn');
+    assert.equal(addButton.disabled, true, 'no more entries can be added');
+  } finally {
+    teardown();
+  }
+});
+
+test('Escape restores several separators to their own positions', () => {
+  setup({
+    share: {
+      actionOrder: [
+        'linkText', 'separator', 'linkOnly', 'separator', 'screenshot', 'separator', 'settings',
+      ],
+    },
+  });
+  try {
+    const draft = getDraft();
+    const container = makeContainer();
+    renderSharing(container, draft);
+    const startOrder = draft.share.actionOrder.slice();
+    const rows = container.querySelectorAll('.sst-reorder__row');
+    const dragged = rows[1];
+    modelLayout(container, 56);
+
+    dragged.querySelector('.sst-reorder__handle').dispatchEvent(
+      new env.window.PointerEvent('pointerdown', {
+        bubbles: true, button: 0, clientX: 10, clientY: 76,
+      }),
+    );
+    for (const y of [140, 200]) {
+      env.document.dispatchEvent(new env.window.PointerEvent('pointermove', {
+        bubbles: true, buttons: 1, clientX: 10, clientY: y,
+      }));
+    }
+    env.document.dispatchEvent(new env.window.KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    }));
+
+    assert.deepEqual(rowIds(container), startOrder,
+      'each separator returns to its own slot, not all to the last one');
+    assert.deepEqual(draft.share.actionOrder, startOrder);
   } finally {
     teardown();
   }
