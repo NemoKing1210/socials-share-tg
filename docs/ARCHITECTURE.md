@@ -108,7 +108,7 @@ Rules:
 
 - `findPosts` receives the observed container (or a shadow root) and returns post roots only. No document-wide `querySelectorAll`.
 - Posts must be deduplicated outermost-first. A nested quoted, boosted or reply element must not be returned as a second post.
-- `getCaptureNode` is the tightest element that represents the post without sticky headers, navigation, pressed states or the injected button.
+- `getCaptureNode` is the tightest element that represents the post without sticky headers, navigation, pressed states or the injected button. On a YouTube watch page that is `ytd-watch-metadata` (falling back to `#primary`, then `#player`), never the whole `ytd-watch-flexy`: the player is dropped by the capture filter anyway, and the sidebar and comments make the capture large enough to time out.
 - `getMedia` returns absolute URLs in display order and must not fetch anything. A video poster is an ordinary image entry.
 - `getMountPoint` returns the element next to which the button is inserted; if missing, the lifecycle falls back to the post footer.
 - `getTheme` reports the site's current theme so the menu and capture background match it.
@@ -142,7 +142,7 @@ Resolution order in `sites/index.js`: host-suffix match, then `match(loc)` predi
 
 1. The user clicks **Send screenshot**. That click supplies the user activation.
 2. Synchronously, before any `await`: add `html.sst-busy` (its CSS hides only our share button, menu and toasts with `visibility`, keeping layout stable) and start a clipboard write with a pending PNG `ClipboardItem`.
-3. `beginCapture(post)` waits for `document.fonts.ready` (capped), forces lazy media (`loading="eager"`, resolves `srcset`/`data-src`), and waits up to `screenshot.waitForImagesMs`.
+3. The capture runs on `adapter.getCaptureNode(post)` — the tightest element that represents the post, as defined above. Every path (copy, preview, retry) asks the adapter; a missing, throwing or detached result falls back to the post itself. Capturing the raw post instead is what made a YouTube watch page carry its player, "Up next" sidebar and comments into an 8 s timeout. `beginCapture(node)` waits for `document.fonts.ready` (capped), forces lazy media (`loading="eager"`, resolves `srcset`/`data-src`), and waits up to `screenshot.waitForImagesMs`.
 4. Every image URL is loaded through `proxy.js` (`GM_xmlhttpRequest`, blob → data URL, 10 s timeout, 60-entry LRU, http(s) only), so the canvas is not tainted.
 5. `capture.js` calls `modern-screenshot`'s `domToPng`. The library documents the signature `domToPng(node, { scale, backgroundColor, filter, fetchFn, style, onCloneNode })`; the app passes only `scale`, `backgroundColor`, `filter` and `fetchFn` — `style` and `onCloneNode` are library options the app does not use.
    - `filter(el)` returning `false` skips that node and its subtree. Our filter skips an element that carries a non-mechanism `.sst-*` class on itself or an ancestor; the ancestor walk stops at the capture root, so the root and everything above it never count as our UI (otherwise `html.sst-busy` would erase the post). The mechanism classes `sst-busy`, `sst-capture-hide` and `sst-capture-caption` are exempt. The filter also skips adapter `hideDuringCapture` selectors and **all** `VIDEO`, `IFRAME` and `CANVAS` elements.

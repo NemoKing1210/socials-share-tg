@@ -306,8 +306,20 @@ function getMountPoint(post) {
 }
 
 /**
- * The watch page's primary column (without the recommendations sidebar), else
- * its player container, else the post. Feed cards capture themselves.
+ * What a YouTube screenshot means. The watch page is a whole application, so
+ * the raw post (`ytd-watch-flexy`) would drag in the player, the "Up next"
+ * sidebar and the comments; each of those is far taller than a post and each
+ * carries many lazy images, so the capture used to run past its 8 s timeout
+ * and fail. The video's own card — title, channel, action row and description —
+ * is the part that reads as a post. The player is never preferred: the capture
+ * filter drops `<video>`, so it would only be a blank rectangle; it stays as a
+ * last fallback for a page with neither the card nor the primary column. And
+ * `#primary` alone is not enough on a current watch page either, since it wraps
+ * the player and the infinitely scrolling comments below the card.
+ *
+ * `ytd-watch-metadata` is the current card; older markup kept everything
+ * directly under `#primary`, which is the next fallback. Feed cards capture
+ * themselves.
  *
  * @param {Element|null|undefined} post
  * @returns {Element|null}
@@ -316,6 +328,8 @@ function getCaptureNode(post) {
   if (!post) return null;
 
   if (isWatch(post)) {
+    const metadata = queryFirst(post, ['ytd-watch-metadata']);
+    if (metadata) return metadata;
     const primary = queryFirst(post, ['#primary']);
     if (primary) return primary;
     return queryFirst(post, ['#player']) ?? post;

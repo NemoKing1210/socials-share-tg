@@ -105,6 +105,41 @@ test('watch: getMedia falls back to the maxres thumbnail without a poster', () =
   });
 });
 
+test('watch: the capture node is the video card, not the whole page', () => {
+  const post = watchPage.document.querySelector('ytd-watch-flexy');
+  const metadata = watchPage.document.querySelector('ytd-watch-metadata');
+  const capture = youtube.getCaptureNode(post);
+
+  assert.equal(capture, metadata);
+  assert.equal(
+    capture.contains(watchPage.document.querySelector('#secondary')),
+    false,
+    'the recommendations sidebar is not captured',
+  );
+  assert.equal(
+    capture.contains(watchPage.document.querySelector('#comments')),
+    false,
+    'the comment section is not captured',
+  );
+  assert.equal(
+    capture.contains(watchPage.document.querySelector('#player')),
+    false,
+    'the player is not captured: the filter drops <video>, so it adds a blank box',
+  );
+  assert.ok(capture.querySelector('#top-level-buttons-computed'), 'the action row is kept');
+  assert.ok(capture.querySelector('#description'), 'the description is kept');
+});
+
+test('watch: the capture node falls back to #primary without the metadata card', () => {
+  withFixture('youtube/watch', ({ document }) => {
+    document.querySelector('ytd-watch-metadata').remove();
+    const post = youtube.findPosts(document)[0];
+    const capture = youtube.getCaptureNode(post);
+    assert.equal(capture, document.querySelector('#primary'));
+    assert.equal(capture.contains(document.querySelector('#secondary')), false);
+  });
+});
+
 test('watch: the capture node falls back to #player without #primary', () => {
   withFixture('youtube/watch', ({ document }) => {
     document.querySelector('#primary').remove();
@@ -127,10 +162,10 @@ test('watch: mount point is the last button of the action button row', () => {
     'the button goes beside the last button of the row so it joins that row',
   );
   assert.ok(actions.contains(mount), 'the mount point must live inside #actions');
-  const capture = youtube.getCaptureNode(post);
-  assert.equal(capture, watchPage.document.querySelector('#primary'));
-  assert.equal(capture.contains(watchPage.document.querySelector('#secondary')), false);
   assert.equal(youtube.getTheme(post), 'light');
+  const capture = youtube.getCaptureNode(post);
+  assert.equal(capture, watchPage.document.querySelector('ytd-watch-metadata'));
+  assert.ok(capture.contains(mount), 'the injected button lives inside the capture');
 });
 
 test('watch: mount point degrades to the menu renderer, then reports none', () => {

@@ -17,38 +17,47 @@
         </div>
       </div>
       <div id="primary">
-        <h1><yt-formatted-string>Never Gonna Give You Up</yt-formatted-string></h1>
-        <div id="owner">
-          <ytd-channel-name id="channel-name">
-            <div id="text"><a href="/@RickAstley">Rick Astley</a></div>
-          </ytd-channel-name>
-        </div>
-        <div id="top-row">
-          <div id="actions">
-            <div id="actions-inner">
-              <div id="menu">
-                <ytd-menu-renderer>
-                  <div id="top-level-buttons-computed">
-                    <segmented-like-dislike-button-view-model>
-                      <button type="button" aria-label="Like">Like</button>
-                    </segmented-like-dislike-button-view-model>
-                    <yt-button-view-model>
-                      <button type="button" aria-label="Share">Share</button>
-                    </yt-button-view-model>
-                  </div>
-                  <div id="flexible-item-buttons"></div>
-                  <yt-button-shape>
-                    <button type="button" aria-label="More actions">More</button>
-                  </yt-button-shape>
-                </ytd-menu-renderer>
+        <ytd-watch-metadata>
+          <h1><yt-formatted-string>Never Gonna Give You Up</yt-formatted-string></h1>
+          <div id="owner">
+            <ytd-channel-name id="channel-name">
+              <div id="text"><a href="/@RickAstley">Rick Astley</a></div>
+            </ytd-channel-name>
+          </div>
+          <div id="top-row">
+            <div id="actions">
+              <div id="actions-inner">
+                <div id="menu">
+                  <ytd-menu-renderer>
+                    <div id="top-level-buttons-computed">
+                      <segmented-like-dislike-button-view-model>
+                        <button type="button" aria-label="Like">Like</button>
+                      </segmented-like-dislike-button-view-model>
+                      <yt-button-view-model>
+                        <button type="button" aria-label="Share">Share</button>
+                      </yt-button-view-model>
+                    </div>
+                    <div id="flexible-item-buttons"></div>
+                    <yt-button-shape>
+                      <button type="button" aria-label="More actions">More</button>
+                    </yt-button-shape>
+                  </ytd-menu-renderer>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <div id="description">
-          <ytd-text-inline-expander>Official music video.</ytd-text-inline-expander>
-          <a id="share-url" href="/watch?v=dQw4w9WgXcQ">Copy link</a>
-        </div>
+          <div id="description">
+            <ytd-text-inline-expander>Official music video.</ytd-text-inline-expander>
+            <a id="share-url" href="/watch?v=dQw4w9WgXcQ">Copy link</a>
+          </div>
+        </ytd-watch-metadata>
+        <ytd-comments id="comments">
+          <div id="sections">
+            <ytd-comment-thread-renderer>
+              <div id="comment">Great song.</div>
+            </ytd-comment-thread-renderer>
+          </div>
+        </ytd-comments>
       </div>
       <div id="secondary">
         <div id="related">

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.2] — 2026-12-09
+
+### Fixed
+
+- **Screenshots capture the post, not the whole page.** The pipeline defined `getCaptureNode` as part of the adapter contract but never called it, so every capture rasterised the raw post element. On a YouTube watch page that is the entire `ytd-watch-flexy` — player, "Up next" sidebar and comments — with dozens of thumbnails to fetch, which ran past the 8 s capture timeout and showed "Could not prepare the image" for both **Send screenshot** and its preview. Copy, preview and retry now all rasterise `getCaptureNode(post)`, and the YouTube adapter points it at the video card (`ytd-watch-metadata`) instead of the primary column, so the sidebar and comments never enter the picture. Missing, throwing or detached results still fall back to the post, so every other site behaves exactly as before.
+
 ## [0.9.1] — 2026-12-08
 
 ### Changed
@@ -172,6 +178,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.9.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.2
 [0.9.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.1
 [0.9.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.0
 [0.8.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.8.0

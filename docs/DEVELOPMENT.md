@@ -145,6 +145,7 @@ domToPng(node, { scale, backgroundColor, filter, fetchFn, style, onCloneNode })
 - Remote images are loaded through `fetchFn(url) => Promise<string | false>`. The option named `fetch` is request-init configuration, **not** an image loader.
 - Shadow-DOM CSS is gathered with `collectShadowStyles(root)` and injected as a `<style data-sst-shadow>` node into the capture root during capture.
 - All image URLs must go through `features/screenshot/proxy.js`; a direct browser fetch would taint the canvas.
+- The capture node is `adapter.getCaptureNode(post)`, asked on every path (copy, preview, retry) and never bypassed. A missing, throwing or detached result falls back to the post. On a YouTube watch page the adapter returns `ytd-watch-metadata`: capturing `#primary` there would carry the player and the infinitely scrolling comments, and the raw `ytd-watch-flexy` adds the "Up next" sidebar — all of it times out.
 - The capture is clamped to `SCREENSHOT_MAX_WIDTH` (2160 px) and `screenshot.maxHeight` (default 4000 px). The 8 s capture timeout surfaces as an error toast with copy-text and copy-link actions.
 
 ## Documentation screenshots

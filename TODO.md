@@ -90,6 +90,7 @@ Confirm each item against the real signed-in page, not against a fixture. A butt
 - [ ] **TikTok:** blocked by the login wall in this pass. Verify `[data-e2e="browse-video"]` and feed card discovery, the description/alt fallback, author, poster media and the share-bar mount.
 - [ ] **Pinterest:** blocked by HTTP 403 in this pass. Verify `[data-testid="pin"]`, `/pin/` links, `/564x/` image URLs and the mount point.
 - [ ] **YouTube:** feed cards and the `ytd-menu-renderer` fallback still need the live pass (watch page placement and 40 px size are verified).
+- [ ] **YouTube:** confirm the watch-page capture node live. `getCaptureNode` now returns `ytd-watch-metadata` (falling back to `#primary`, then `#player`), and the fixture reproduces the "Up next" sidebar and comments so the pipeline tests can prove they are excluded. A live pass should capture one watch page in both themes and check that the picture shows the title, channel, action row and description — and no player, sidebar or comments.
 - [ ] **Generic:** verify the 200 collapsed-character minimum, 120 px image minimum, five-post and eight-image caps and mount fallbacks on unusual page shapes.
 
 ## Feature follow-ups

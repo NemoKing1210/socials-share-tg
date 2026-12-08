@@ -190,6 +190,34 @@ function openTelegramAction(url) {
 }
 
 /**
+ * The element to rasterise: the adapter's `getCaptureNode`, which is the
+ * tightest node that represents the post (for YouTube that is `#primary`, not
+ * the whole watch page with its recommendations sidebar). Every adapter entry
+ * point is defensive; a missing, throwing or detached result falls back to the
+ * post itself.
+ *
+ * Capturing the post root instead of this node is how a YouTube screenshot
+ * used to include the entire "Up next" sidebar, fetch dozens of thumbnails
+ * through the proxy and time out.
+ *
+ * @param {unknown} adapter
+ * @param {Element|null} post
+ * @returns {Element|null}
+ */
+function captureTarget(adapter, post) {
+  try {
+    const fn = adapter && typeof adapter === 'object' ? adapter.getCaptureNode : null;
+    const node = typeof fn === 'function' ? fn.call(adapter, post) : null;
+    const connected = node && typeof node === 'object' && node.nodeType === 1
+      && node.isConnected;
+    if (connected) return node;
+  } catch {
+    /* fall through to the post */
+  }
+  return post;
+}
+
+/**
  * Rasterise the post without touching the clipboard, restoring the page in
  * every path. Used by the menu's preview eye; the copy path below wraps the
  * same steps around a pending clipboard write.
@@ -206,6 +234,7 @@ async function renderPostScreenshot(adapter, post) {
       throw Object.assign(new Error('capture-failed'), { code: 'capture-failed' });
     }
 
+    const node = captureTarget(adapter, post);
     const screenshot = readScreenshotSettings();
     const { url } = shareUrl(adapter, post);
     const hideSelectors = screenshot.hideSiteChrome && adapter
@@ -216,23 +245,23 @@ async function renderPostScreenshot(adapter, post) {
       ? { site: adapter && typeof adapter.name === 'string' ? adapter.name : '', url }
       : null;
 
-    const restore = await deps.beginCapture(post, {
+    const restore = await deps.beginCapture(node, {
       waitForImagesMs: screenshot.waitForImagesMs,
       hideSelectors,
       caption,
     });
     try {
-      if (!post.isConnected) {
+      if (!post.isConnected || !node.isConnected) {
         throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
       }
-      const shot = await deps.capture(post, {
+      const shot = await deps.capture(node, {
         scale: screenshot.scale,
         maxWidth: SCREENSHOT_MAX_WIDTH,
         maxHeight: screenshot.maxHeight,
         background: '#fff',
         hideSelectors,
       });
-      if (!post.isConnected) {
+      if (!post.isConnected || !node.isConnected) {
         throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
       }
       return shot && shot.blob ? shot.blob : shot;
@@ -310,6 +339,9 @@ export async function copyPostScreenshot(ctx = {}) {
       throw Object.assign(new Error('capture-failed'), { code: 'capture-failed' });
     }
 
+    // The adapter decides how much page a screenshot means: YouTube's watch
+    // page would otherwise carry its whole recommendations sidebar.
+    const node = captureTarget(adapter, post);
     const screenshot = readScreenshotSettings();
     const { url } = shareUrl(adapter, post);
 
@@ -322,7 +354,7 @@ export async function copyPostScreenshot(ctx = {}) {
       : null;
 
     blobPromise = (async () => {
-      const restore = await deps.beginCapture(post, {
+      const restore = await deps.beginCapture(node, {
         waitForImagesMs: screenshot.waitForImagesMs,
         hideSelectors,
         caption,
@@ -331,10 +363,10 @@ export async function copyPostScreenshot(ctx = {}) {
         // `beginCapture` can await for seconds; the post may have been
         // unmounted while preparing. Rendering it now would copy a stale
         // snapshot and announce it as copied.
-        if (!post.isConnected) {
+        if (!post.isConnected || !node.isConnected) {
           throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
         }
-        const shot = await deps.capture(post, {
+        const shot = await deps.capture(node, {
           scale: screenshot.scale,
           maxWidth: SCREENSHOT_MAX_WIDTH,
           maxHeight: screenshot.maxHeight,
@@ -342,7 +374,7 @@ export async function copyPostScreenshot(ctx = {}) {
           hideSelectors,
         });
         // It can also be removed while rasterising; never return that blob.
-        if (!post.isConnected) {
+        if (!post.isConnected || !node.isConnected) {
           throw Object.assign(new Error('post-gone'), { code: 'capture-failed' });
         }
         return shot && shot.blob ? shot.blob : shot;
