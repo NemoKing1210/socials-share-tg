@@ -130,7 +130,7 @@ Button presence, placement and size were checked live on 2026-12-07 for X, Reddi
 | Medium | ☐ L/D ☐ link ☐ shot ☐ image ☐ cb-fail | ☐ L/D ☐ link ☐ shot ☐ image ☐ cb-fail | ☐ L/D ☐ link ☐ shot ☐ image ☐ cb-fail |
 | Generic (opt-in) | ☐ L/D ☐ link ☐ shot ☐ image ☐ cb-fail | ☐ L/D ☐ link ☐ shot ☐ image ☐ cb-fail | ☐ L/D ☐ link ☐ shot ☐ image ☐ cb-fail |
 
-Also check on every run: the button does not shift the site layout; no observers or UI appear on an unmatched host; shared links use the site's canonical URL; the capture excludes the injected button, navigation and video controls.
+Also check on every run: the button does not shift the site layout; no observers or UI appear on an unmatched host; shared links use the site's canonical URL; the capture excludes the injected button, navigation and video controls. Navigate inside the app without a reload (feed → post → feed, and YouTube home → watch → home) and confirm the button appears on the new page and is not duplicated.
 
 ## Screenshot pipeline notes
 

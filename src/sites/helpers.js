@@ -43,9 +43,14 @@ function matches(element, selector) {
 }
 
 /**
- * Collect every element matching `selector` in `root`, including elements
- * inside open shadow roots (recursively, at most {@link MAX_SHADOW_DEPTH}
- * levels deep).
+ * Collect every element matching `selector` in `root`.
+ *
+ * With `options.deep` left on (the default) the walk also enters open shadow
+ * roots, recursively up to {@link MAX_SHADOW_DEPTH} levels deep. That traversal
+ * needs a `querySelectorAll('*')` per scope, so callers that know the site
+ * renders in the light DOM should pass `{ deep: false }` (or use
+ * {@link lightQueryAll}) and skip the cost. Reddit is the only adapter whose
+ * posts live behind shadow boundaries.
  *
  * The root itself is included when it is an element matching the selector.
  * Matches are deduplicated and kept in discovery order (light DOM first, then
@@ -53,11 +58,13 @@ function matches(element, selector) {
  *
  * @param {Document|Element|ShadowRoot|null|undefined} root
  * @param {string} selector
+ * @param {{ deep?: boolean }} [options]
  * @returns {Element[]}
  */
-export function shadowQueryAll(root, selector) {
+export function shadowQueryAll(root, selector, options) {
   const results = [];
   if (!root || typeof selector !== 'string' || selector === '') return results;
+  const deep = options?.deep !== false;
 
   const seen = new Set();
   const visitedRoots = new WeakSet();
@@ -79,6 +86,8 @@ export function shadowQueryAll(root, selector) {
         addUnique(results, seen, element);
       }
 
+      if (!deep) return;
+
       const ownShadow = scope.nodeType === 1 ? scope.shadowRoot : null;
       if (ownShadow && !visitedRoots.has(ownShadow)) {
         visitedRoots.add(ownShadow);
@@ -99,6 +108,35 @@ export function shadowQueryAll(root, selector) {
 
   visit(root, 0);
   return results;
+}
+
+/**
+ * `shadowQueryAll` for a page whose content lives in the light DOM: the same
+ * selectors without the per-query shadow-root walk.
+ *
+ * @param {Document|Element|ShadowRoot|null|undefined} root
+ * @param {string} selector
+ * @returns {Element[]}
+ */
+export function lightQueryAll(root, selector) {
+  return shadowQueryAll(root, selector, { deep: false });
+}
+
+/**
+ * Find an adapter's containers. The shadow walk only runs for adapters that
+ * declare `shadow: true`; every other site renders in the light DOM, where the
+ * document-wide `*` sweep would be wasted work on every sync.
+ *
+ * @param {object|null|undefined} adapter
+ * @param {Document|Element|ShadowRoot|null|undefined} root
+ * @returns {Element[]}
+ */
+export function containerQueryAll(adapter, root) {
+  const selector = adapter && adapter.containerSelector;
+  if (typeof selector !== 'string' || selector === '') return [];
+  return adapter.shadow === true
+    ? shadowQueryAll(root, selector)
+    : lightQueryAll(root, selector);
 }
 
 /**

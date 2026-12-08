@@ -161,6 +161,33 @@ test('init mounts a share button on a supported page within the settle window', 
   assert.ok(button.closest('article'), 'the button should live inside the post');
 });
 
+test('a framework navigation event re-syncs after the host swaps the content', async () => {
+  // YouTube reports a finished in-app navigation with `yt-navigate-finish`
+  // after the new page is rendered, and the History patch is not always
+  // visible inside a userscript sandbox.
+  freshStorage();
+  clearManagerGlobals();
+  resetPage(
+    `${KNOWN_PATH_PREFIX}/spa`,
+    '<main><article><div class="actions"></div></article></main>',
+  );
+  registerSite(fakeTwitter);
+
+  const { init: freshInit } = await import('../src/app.js?case=spa');
+  freshInit();
+  assert.ok(document.querySelector('.sst-share-btn'), 'the first page is mounted');
+
+  // The SPA replaces the page content, then announces the navigation.
+  document.querySelector('main').innerHTML = '<article><div class="actions"></div></article>';
+  document.dispatchEvent(new window.CustomEvent('yt-navigate-finish', { bubbles: true }));
+
+  assert.equal(
+    document.querySelectorAll('.sst-share-btn').length,
+    1,
+    'the new content is mounted without a duplicate',
+  );
+});
+
 test('registerMenuCommands wires both entries and the settings callback opens the panel', async () => {
   freshStorage();
   const registrations = [];

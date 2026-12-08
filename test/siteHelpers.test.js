@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { installDom } from './helpers/dom.js';
 import {
   shadowQueryAll,
+  lightQueryAll,
+  containerQueryAll,
   shadowClosest,
   textOf,
   imageSources,
@@ -38,6 +40,59 @@ test('shadowQueryAll includes a matching root element', () => {
 test('shadowQueryAll never throws on a bad selector', () => {
   const { document, cleanup } = installDom('<p>x</p>');
   assert.deepEqual(shadowQueryAll(document, '[[['), []);
+  cleanup();
+});
+
+test('lightQueryAll finds light matches without entering shadow roots', () => {
+  const { document, cleanup } = installDom('<div id="host"></div>');
+  const host = document.getElementById('host');
+  host.attachShadow({ mode: 'open' }).innerHTML = '<span class="target" id="shadow"></span>';
+  const light = document.createElement('span');
+  light.className = 'target';
+  light.id = 'light';
+  document.body.appendChild(light);
+
+  assert.deepEqual(
+    lightQueryAll(document, '.target').map((node) => node.id),
+    ['light'],
+    'the shadow-root match is skipped',
+  );
+
+  // The expensive part of the deep walk is the `*` sweep; the light query
+  // must never run it.
+  const original = document.querySelectorAll;
+  let starScans = 0;
+  document.querySelectorAll = function patched(selector) {
+    if (selector === '*') starScans += 1;
+    return original.call(this, selector);
+  };
+  try {
+    assert.equal(lightQueryAll(document, '.target').length, 1);
+    assert.equal(starScans, 0);
+  } finally {
+    document.querySelectorAll = original;
+  }
+  cleanup();
+});
+
+test('containerQueryAll walks shadows only for an adapter that declares them', () => {
+  const { document, cleanup } = installDom('<div id="host"></div>');
+  const host = document.getElementById('host');
+  host.attachShadow({ mode: 'open' }).innerHTML = '<main id="shadow-main"></main>';
+
+  assert.deepEqual(
+    containerQueryAll({ containerSelector: 'main' }, document),
+    [],
+    'a light-DOM adapter does not enter the shadow root',
+  );
+  assert.equal(
+    containerQueryAll({ containerSelector: 'main', shadow: true }, document)[0]?.id,
+    'shadow-main',
+    'Reddit still reads through shadow boundaries',
+  );
+
+  assert.deepEqual(containerQueryAll(null, document), []);
+  assert.deepEqual(containerQueryAll({}, document), []);
   cleanup();
 });
 

@@ -40,7 +40,7 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/i18n/index.js` | `configureLocale()`, `t(key, vars)` with `{name}` interpolation, English fallback |
 | `src/i18n/locales/*.js` | One translation table per locale, identical key order |
 | `src/sites/index.js` | Adapter registry (`registerSite`), resolution order (`resolveSite`), `SiteAdapter` typedef |
-| `src/sites/helpers.js` | Total, shadow-aware helpers: `shadowQueryAll`, `shadowClosest`, `textOf`, media/theme/url helpers |
+| `src/sites/helpers.js` | Total, shadow-aware helpers: `shadowQueryAll`, `lightQueryAll`, `containerQueryAll`, `shadowClosest`, `textOf`, media/theme/url helpers |
 | `src/sites/<id>.js` | One adapter per site, pure DOM extraction and selectors, registered on import |
 | `src/sites/generic.js` | Opt-in heuristic fallback; resolved only when `sites.generic` is enabled |
 | `src/features/shareButton/index.js` | Lifecycle: resolve adapter, observe containers, mount buttons, navigation handling |
@@ -69,7 +69,7 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/utils/clipboard.js` | `isSecure`, `canWriteImages`, `writePng`, `writeText` with `execCommand` fallback |
 | `src/utils/http.js` | Header normalisation and `GM_xmlhttpRequest`/`fetch` transport |
 | `src/utils/image.js` | Blob/data-URL conversion, image loading, canvas fitting, PNG encoding |
-| `src/utils/navigation.js` | `watchNavigation()` for pushState/popstate/turbo/pjax |
+| `src/utils/navigation.js` | `watchNavigation()` for History API, framework SPA events, Navigation API and an opt-in address poll |
 | `src/utils/scrollLock.js` | Body scroll lock used by modal UI |
 | `src/utils/theme.js` | Host page theme detection and the matching `sst-theme-*` class |
 | `src/utils/text.js` | `trimShareText()` and `applyTemplate()` |
@@ -107,6 +107,7 @@ An adapter is a plain object. It is pure extraction: no network, storage, clipbo
 Rules:
 
 - `findPosts` receives the observed container (or a shadow root) and returns post roots only. No document-wide `querySelectorAll`.
+- Only Reddit declares `shadow: true`. Every other adapter must import `lightQueryAll as shadowQueryAll`: the deep helper runs a `querySelectorAll('*')` sweep per call, which is wasted work when the site renders in the light DOM. The lifecycle's `containerQueryAll` applies the same rule to `containerSelector`.
 - Posts must be deduplicated outermost-first. A nested quoted, boosted or reply element must not be returned as a second post.
 - `getCaptureNode` is the tightest element that represents the post without sticky headers, navigation, pressed states or the injected button. On a YouTube watch page that is `ytd-watch-metadata` (falling back to `#primary`, then `#player`), never the whole `ytd-watch-flexy`: the player is dropped by the capture filter anyway, and the sidebar and comments make the capture large enough to time out.
 - `getMedia` returns absolute URLs in display order and must not fetch anything. A video poster is an ordinary image entry.
@@ -130,13 +131,14 @@ Resolution order in `sites/index.js`: host-suffix match, then `match(loc)` predi
 1. `main.js` calls `init()` after DOM ready.
 2. The composition root registers every adapter.
 3. `initShareButtonFeature()` calls `resolveSite(location)`. If no adapter resolves, or the resolved site is disabled, it tears down and returns before touching the DOM.
-4. It finds containers matching `adapter.containerSelector` (shadow-aware when `adapter.shadow` is set).
-5. One `MutationObserver` is attached per container, debounced at 120 ms. There is no document-wide observer and no scan loop.
-6. On each batch, `syncPosts()` rescans posts and mounts missing buttons. Mounting is idempotent: a `data-sst-mounted` marker plus a `WeakSet` guarantee one button per post.
-7. A bounded settle window (20 × 250 ms) retries the container query after navigation, because SPA shells mount posts late.
-8. `watchNavigation()` re-resolves the adapter and rebuilds observers on pushState/popstate/turbo/pjax events; it also watches `<body>` replacement and direct `<html>` children.
-9. A single capture-phase delegated `click` listener on `document` handles `.sst-share-btn`, so re-rendered posts can never leave dead listeners.
-10. Navigation closes the share menu, the share preview, the screenshot fallback modal and the settings panel.
+4. It finds containers matching `adapter.containerSelector`. The query is a plain light-DOM query unless the adapter declares `shadow: true` (only Reddit does), so the expensive `querySelectorAll('*')` shadow-root sweep never runs on the hot path of a normal site.
+5. One `MutationObserver` is attached per container (`childList` + `subtree`) and kept across passes. A single shared 100 ms timer coalesces every batch into one `syncPosts()`, so a busy feed costs one pass, not one per container.
+6. One child-list-only observer is kept on every ancestor of every container. Its job is to notice the feed root itself being replaced — a host that swaps the container leaves the container's own observer watching a detached tree, which was the YouTube "button never appears after in-app navigation" failure. These observers never use `subtree`.
+7. On each pass, `syncPosts()` rescans posts and mounts missing buttons. Mounting is idempotent: a `data-sst-mounted` marker plus a `post → button` map guarantee one button per post. Mounted buttons are tracked in a `Set`, so restyle and removal are O(mounted) and never walk the document; the marker plus a one-off sweep only covers buttons left by another script instance.
+8. A bounded settle window retries the pass whenever there are no containers, containers without posts, or posts without a button (YouTube's action bar renders after the shell). It starts at 200 ms, grows to 1.5 s, caps at 24 attempts, and resets whenever a pass mounts more buttons than the previous one.
+9. `watchNavigation()` re-resolves the adapter on `pushState`/`replaceState`, `popstate`, `hashchange` and `pageshow`, on framework navigation events (`yt-navigate-finish`, Turbo, pjax, Inertia, Livewire, Astro) and on the Navigation API. While an adapter is active it also polls the address (700 ms, one string comparison) for hosts that expose no event; the poll stops when the feature is disabled. It also watches `<body>` replacement and direct `<html>` children.
+10. A single capture-phase delegated `click` listener on `document` handles `.sst-share-btn`, so re-rendered posts can never leave dead listeners.
+11. Navigation closes the share menu, the share preview, the screenshot fallback modal and the settings panel.
 
 ## Screenshot pipeline
 

@@ -10,18 +10,34 @@
  * the resolved site's own toggle decide whether anything is mounted at all.
  * Reacting to the bus events and to in-page navigation keeps the buttons
  * correct without a reload.
+ *
+ * Navigation is the hard part on single-page apps: the URL can change while
+ * the old content is still on screen, and the new page may replace any node on
+ * the way down — including the container we were observing. Four independent
+ * signals keep the mount correct:
+ *
+ * - `watchNavigation` reports History API changes, framework navigation events
+ *   (including YouTube's `yt-navigate-finish`) and, while an adapter is active,
+ *   an address poll for hosts that expose none of them.
+ * - One MutationObserver per container catches new posts.
+ * - One child-list observer on every ancestor of a container catches the
+ *   container itself being replaced, which would otherwise silently kill its
+ *   observer.
+ * - A bounded settle window retries while a page still has no containers, no
+ *   posts or unmounted posts (the YouTube action bar renders after the shell).
  */
 import { on } from '../../core/bus.js';
 import { getSettings, isSiteEnabled } from '../../core/settings.js';
 import { Codes, createLogger } from '../../core/logger/index.js';
 import { resolveSite } from '../../sites/index.js';
-import { shadowQueryAll } from '../../sites/helpers.js';
+import { containerQueryAll } from '../../sites/helpers.js';
 import { toArray } from '../../utils/dom.js';
-import { watchNavigation } from '../../utils/navigation.js';
+import { setNavigationPolling, watchNavigation } from '../../utils/navigation.js';
 import {
   installClickDelegate,
   mountShareButton,
   pageHasMountedButtons,
+  pruneShareButtons,
   removeShareButtons,
   restyleShareButtons,
 } from './inject.js';
@@ -32,24 +48,31 @@ const log = createLogger('shareButton');
 const SETTINGS_EVENTS = ['settings:general', 'settings:sites', 'settings:button'];
 
 /** Debounce for DOM mutations, matching the observer strategy in the plan. */
-const OBSERVE_DEBOUNCE_MS = 120;
-/** How long a sync takes between settle attempts. */
-const SETTLE_INTERVAL_MS = 250;
+const OBSERVE_DEBOUNCE_MS = 100;
+/** First delay of the settle window, and the factor it grows by. */
+const SETTLE_INITIAL_DELAY_MS = 200;
+const SETTLE_GROWTH = 1.5;
+const SETTLE_MAX_DELAY_MS = 1500;
 /** Upper bound on the "content is not rendered yet" retry loop. */
-const SETTLE_MAX_ATTEMPTS = 20;
+const SETTLE_MAX_ATTEMPTS = 24;
 
-/** @type {Map<Element, { observer: MutationObserver, timer: any, disposed: boolean }>} */
-const observers = new Map();
+/** @type {Map<Element, { observer: MutationObserver, disposed: boolean }>} */
+const containerObservers = new Map();
+/** @type {Map<Element, MutationObserver>} */
+const ancestorObservers = new Map();
+
+let syncTimer = null;
+let settleTimer = null;
+let settleAttempts = 0;
+let settleDelay = SETTLE_INITIAL_DELAY_MS;
+let lastSettleMounted = -1;
 
 let bodyObserver = null;
 let observedBody = null;
 let htmlObserver = null;
-let shellTimer = null;
-
-let settleTimer = null;
-let settleAttempts = 0;
 
 let currentAdapter = null;
+let lastHref = '';
 let stats = { containers: 0, posts: 0, mounted: 0 };
 let menuOpener = () => {};
 let initialised = false;
@@ -72,9 +95,23 @@ function currentLocation() {
   }
 }
 
+/** The MutationObserver constructor, or null when the host has none. */
+function observerClass() {
+  return typeof globalThis.MutationObserver === 'function'
+    ? globalThis.MutationObserver
+    : null;
+}
+
 /** A fresh zeroed stats record. */
 function zeroStats() {
   return { containers: 0, posts: 0, mounted: 0 };
+}
+
+/** A timer that never keeps a Node test process alive. */
+function safeTimeout(fn, delay) {
+  const timer = setTimeout(fn, delay);
+  timer?.unref?.();
+  return timer;
 }
 
 /**
@@ -127,19 +164,26 @@ function activate(adapter, post, anchor) {
 // --- Observer / timer teardown -----------------------------------------
 
 function disconnectContainerObservers() {
-  for (const entry of observers.values()) {
+  for (const entry of containerObservers.values()) {
     entry.disposed = true;
     try {
       entry.observer.disconnect();
     } catch {
       /* already disconnected */
     }
-    if (entry.timer !== null) {
-      clearTimeout(entry.timer);
-      entry.timer = null;
+  }
+  containerObservers.clear();
+}
+
+function disconnectAncestorObservers() {
+  for (const observer of ancestorObservers.values()) {
+    try {
+      observer.disconnect();
+    } catch {
+      /* already disconnected */
     }
   }
-  observers.clear();
+  ancestorObservers.clear();
 }
 
 function disconnectShellWatchers() {
@@ -161,10 +205,12 @@ function disconnectShellWatchers() {
     }
     htmlObserver = null;
   }
+}
 
-  if (shellTimer !== null) {
-    clearTimeout(shellTimer);
-    shellTimer = null;
+function clearSyncTimer() {
+  if (syncTimer !== null) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
   }
 }
 
@@ -175,71 +221,127 @@ function clearSettleTimer() {
   }
 }
 
-/** Stop retrying and reset the attempt counter (a container appeared). */
+/** Stop retrying and give the next page a fresh attempt budget. */
 function resetSettle() {
   clearSettleTimer();
   settleAttempts = 0;
+  settleDelay = SETTLE_INITIAL_DELAY_MS;
+  lastSettleMounted = -1;
 }
 
 /** Tear down every observer and timer, leaving mounted buttons alone. */
 function teardownAll() {
   disconnectContainerObservers();
+  disconnectAncestorObservers();
   disconnectShellWatchers();
+  clearSyncTimer();
   clearSettleTimer();
+}
+
+// --- Debounced sync ------------------------------------------------------
+
+/**
+ * Coalesce every mutation batch, ancestor replacement and shell swap into one
+ * sync. A single shared timer replaces the old per-container timers, so a busy
+ * feed costs one pass instead of one per container.
+ */
+function scheduleSync() {
+  if (syncTimer !== null) return;
+  syncTimer = safeTimeout(() => {
+    syncTimer = null;
+    syncPosts();
+  }, OBSERVE_DEBOUNCE_MS);
 }
 
 // --- Container observers -------------------------------------------------
 
-function scheduleContainerSync(entry) {
-  if (entry.disposed) return;
-  if (entry.timer !== null) clearTimeout(entry.timer);
-  entry.timer = setTimeout(() => {
-    entry.timer = null;
-    if (!entry.disposed) syncPosts();
-  }, OBSERVE_DEBOUNCE_MS);
-}
+function ensureContainerObservers(containers) {
+  const wanted = new Set();
+  for (const container of containers) {
+    if (container && container.nodeType === 1 && container.isConnected !== false) {
+      wanted.add(container);
+    }
+  }
 
-/**
- * One debounced observer per container. Recreated on every sync, so observers
- * on containers that left the document simply disappear.
- *
- * @param {Element[]} containers
- */
-function rebuildContainerObservers(containers) {
-  disconnectContainerObservers();
-  const Observer = typeof globalThis.MutationObserver === 'function'
-    ? globalThis.MutationObserver
-    : null;
+  for (const [container, entry] of containerObservers) {
+    if (!wanted.has(container) || container.isConnected === false) {
+      entry.disposed = true;
+      try {
+        entry.observer.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+      containerObservers.delete(container);
+    }
+  }
+
+  const Observer = observerClass();
   if (!Observer) return;
 
-  for (const container of containers) {
-    if (!container || container.isConnected === false) continue;
-    const entry = { observer: null, timer: null, disposed: false };
+  for (const container of wanted) {
+    if (containerObservers.has(container)) continue;
+    const entry = { observer: null, disposed: false };
     try {
-      entry.observer = new Observer(() => scheduleContainerSync(entry));
+      entry.observer = new Observer(() => scheduleSync());
       entry.observer.observe(container, { childList: true, subtree: true });
-      observers.set(container, entry);
+      containerObservers.set(container, entry);
     } catch (error) {
       log.warn(Codes.BUTTON_MOUNT, 'observing a container failed', error);
     }
   }
 }
 
-// --- Shell watchers ------------------------------------------------------
+/**
+ * Observe the child list of every ancestor of every container. Child-list
+ * only (never `subtree`), so this is a handful of cheap observers: their job
+ * is to notice the container being replaced or removed, not to watch posts.
+ * Without them a host that swaps its feed root leaves us observing a detached
+ * tree, and no further mutation ever arrives.
+ *
+ * @param {Element[]} containers
+ */
+function ensureAncestorObservers(containers) {
+  const Observer = observerClass();
+  const doc = currentDocument();
+  if (!Observer || !doc) return;
 
-function scheduleShellApply() {
-  if (shellTimer !== null) clearTimeout(shellTimer);
-  shellTimer = setTimeout(() => {
-    shellTimer = null;
-    applyShareButtonSettings();
-  }, OBSERVE_DEBOUNCE_MS);
+  const skip = new Set(containers);
+  const wanted = new Set();
+  for (const container of containers) {
+    let node = container && container.parentElement ? container.parentElement : null;
+    while (node && node !== doc.body && node !== doc.documentElement) {
+      if (!skip.has(node)) wanted.add(node);
+      node = node.parentElement;
+    }
+  }
+
+  for (const node of ancestorObservers.keys()) {
+    if (wanted.has(node)) continue;
+    try {
+      ancestorObservers.get(node).disconnect();
+    } catch {
+      /* already disconnected */
+    }
+    ancestorObservers.delete(node);
+  }
+
+  for (const node of wanted) {
+    if (ancestorObservers.has(node)) continue;
+    try {
+      const observer = new Observer(() => scheduleSync());
+      observer.observe(node, { childList: true });
+      ancestorObservers.set(node, observer);
+    } catch (error) {
+      log.warn(Codes.BUTTON_MOUNT, 'observing a container shell failed', error);
+    }
+  }
 }
+
+// --- Shell watchers ------------------------------------------------------
 
 function installBodyObserver() {
   const doc = currentDocument();
-  const Observer = typeof globalThis.MutationObserver === 'function'
-    ? globalThis.MutationObserver
-    : null;
+  const Observer = observerClass();
   if (!doc || !Observer || !doc.body) return;
   if (bodyObserver && observedBody === doc.body) return;
 
@@ -254,7 +356,7 @@ function installBodyObserver() {
 
   observedBody = doc.body;
   try {
-    bodyObserver = new Observer(() => scheduleShellApply());
+    bodyObserver = new Observer(() => scheduleSync());
     bodyObserver.observe(doc.body, { childList: true });
   } catch (error) {
     bodyObserver = null;
@@ -264,23 +366,23 @@ function installBodyObserver() {
 }
 
 /**
- * Watch `<html>` for a body swap and `<body>` for shell changes, re-running
- * the whole apply pass when the host replaces its shell.
+ * Watch the document for a `<html>`/`<body>` swap and `<body>` for shell
+ * changes, re-running the sync when the host replaces its shell. Observing the
+ * document (rather than `documentElement`) keeps the watcher alive when the
+ * host replaces `<html>` itself.
  */
 function installShellWatchers() {
   const doc = currentDocument();
-  const Observer = typeof globalThis.MutationObserver === 'function'
-    ? globalThis.MutationObserver
-    : null;
+  const Observer = observerClass();
   if (!doc || !Observer) return;
 
-  if (!htmlObserver && doc.documentElement) {
+  if (!htmlObserver) {
     try {
       htmlObserver = new Observer(() => {
         if (observedBody !== doc.body) installBodyObserver();
-        scheduleShellApply();
+        scheduleSync();
       });
-      htmlObserver.observe(doc.documentElement, { childList: true });
+      htmlObserver.observe(doc, { childList: true });
     } catch (error) {
       htmlObserver = null;
       log.warn(Codes.BUTTON_MOUNT, 'observing the document shell failed', error);
@@ -293,18 +395,43 @@ function installShellWatchers() {
 // --- Settle loop ---------------------------------------------------------
 
 /**
- * Retry the apply pass when the initial sync found no container: single-page
- * apps often render the timeline after the userscript runs.
+ * Whether this pass still has work a later render could satisfy: no
+ * containers yet, containers without posts (the SPA shell), or posts whose
+ * mount point has not rendered (a YouTube action bar, for example).
+ */
+function needsSettle() {
+  return stats.containers === 0 || stats.posts === 0 || stats.mounted < stats.posts;
+}
+
+/** Reset the retry budget whenever a pass mounts more buttons than before. */
+function recordProgress(mounted) {
+  if (mounted > lastSettleMounted) {
+    settleAttempts = 0;
+    settleDelay = SETTLE_INITIAL_DELAY_MS;
+  }
+  lastSettleMounted = mounted;
+}
+
+/**
+ * Retry the apply pass after a delay: single-page apps render containers,
+ * action bars and posts after the userscript runs and after the URL changes.
+ * The delay grows so a slow page is still retried without spinning, and the
+ * attempt cap bounds a page that will never match.
  */
 function scheduleSettle() {
   if (settleTimer !== null) return;
   if (settleAttempts >= SETTLE_MAX_ATTEMPTS) return;
 
-  settleTimer = setTimeout(() => {
+  const delay = settleDelay;
+  settleTimer = safeTimeout(() => {
     settleTimer = null;
     settleAttempts += 1;
+    settleDelay = Math.min(
+      SETTLE_MAX_DELAY_MS,
+      Math.round(settleDelay * SETTLE_GROWTH),
+    );
     applyShareButtonSettings();
-  }, SETTLE_INTERVAL_MS);
+  }, delay);
 }
 
 // --- Public lifecycle ----------------------------------------------------
@@ -321,17 +448,9 @@ export function syncPosts() {
     const enabled = settings.enabled === true;
     const adapter = enabled ? resolveSite(currentLocation()) : null;
 
-    if (!enabled) {
-      teardownAll();
-      resetSettle();
-      removeMountedButtons();
-      stats = zeroStats();
-      return getMountStats();
-    }
-
-    if (!adapter) {
-      // No supported site here (e.g. the SPA navigated away): clear anything
-      // mounted while another adapter was active and stop observing.
+    if (!enabled || !adapter || !isSiteEnabled(adapter.id)) {
+      // Disabled, or the SPA navigated away from a supported site: clear
+      // anything mounted while an adapter was active and stop observing.
       currentAdapter = null;
       teardownAll();
       resetSettle();
@@ -340,26 +459,16 @@ export function syncPosts() {
       return getMountStats();
     }
 
-    if (!isSiteEnabled(adapter.id)) {
-      teardownAll();
-      resetSettle();
-      removeMountedButtons();
-      stats = zeroStats();
-      return getMountStats();
-    }
-
     currentAdapter = adapter;
-    disconnectContainerObservers();
 
     let containers = [];
     try {
-      containers = shadowQueryAll(currentDocument(), adapter.containerSelector);
+      containers = toArray(containerQueryAll(adapter, currentDocument()))
+        .filter((container) => container && container.nodeType === 1);
     } catch (error) {
       log.warn(Codes.BUTTON_MOUNT, 'querying containers failed', error);
       containers = [];
     }
-
-    if (containers.length > 0) resetSettle();
 
     const posts = new Set();
     for (const container of containers) {
@@ -371,21 +480,26 @@ export function syncPosts() {
         found = [];
       }
       for (const post of toArray(found)) {
-        if (post && post.nodeType === 1) posts.add(post);
+        if (post && post.nodeType === 1 && post.isConnected !== false) posts.add(post);
       }
     }
+
+    // Virtualized feeds drop posts (and our buttons with them); keep the
+    // tracked set proportional to what is actually on the page.
+    pruneShareButtons();
 
     let mounted = 0;
     for (const post of posts) {
       try {
-        const ok = mountShareButton(adapter, post, activate);
-        if (ok && shadowQueryAll(post, '.sst-share-btn').length > 0) mounted += 1;
+        if (mountShareButton(adapter, post, activate)) mounted += 1;
       } catch (error) {
         log.warn(Codes.BUTTON_MOUNT, 'mounting a post failed', error);
       }
     }
 
-    rebuildContainerObservers(containers);
+    ensureContainerObservers(containers);
+    ensureAncestorObservers(containers);
+    recordProgress(mounted);
     stats = { containers: containers.length, posts: posts.size, mounted };
     return getMountStats();
   } catch (error) {
@@ -406,25 +520,34 @@ export function getMountStats() {
 }
 
 /**
- * Re-read settings, tear down stale observers, then sync (or remove every
- * button when the feature or the site is disabled). This is the handler for
- * settings changes and in-page navigation.
+ * Re-read settings, ensure the watchers, then sync (or remove every button
+ * when the feature or the site is disabled). This is the handler for settings
+ * changes and in-page navigation, and the body of every settle retry.
+ *
+ * Observers are kept across passes: tearing them down and rebuilding them on
+ * every settings save or navigation was itself a source of dead observers on
+ * single-page apps.
  */
 export function applyShareButtonSettings() {
   try {
-    teardownAll();
-
     const settings = getSettings();
     const enabled = settings.enabled === true;
     const adapter = enabled ? resolveSite(currentLocation()) : null;
 
     if (!enabled || !adapter || !isSiteEnabled(adapter.id)) {
       currentAdapter = null;
+      teardownAll();
+      setNavigationPolling(false);
       resetSettle();
       removeMountedButtons();
       stats = zeroStats();
       return;
     }
+
+    currentAdapter = adapter;
+    // The URL poll only exists while a supported site is active, so an
+    // unmatched or disabled host never carries an idle timer.
+    setNavigationPolling(true);
 
     syncPosts();
     installShellWatchers();
@@ -433,8 +556,8 @@ export function applyShareButtonSettings() {
     // sync above keeps whatever was new on the page in step with it.
     restyleMountedButtons();
 
-    if (stats.containers > 0) resetSettle();
-    else scheduleSettle();
+    if (needsSettle()) scheduleSettle();
+    else resetSettle();
   } catch (error) {
     log.warn(Codes.BUTTON_MOUNT, 'applying share button settings failed', error);
     try {
@@ -443,6 +566,16 @@ export function applyShareButtonSettings() {
       /* a teardown failure must not escape a settings change */
     }
   }
+}
+
+/** Re-sync after a page navigation; a changed URL gets a fresh settle budget. */
+function handleNavigation(href) {
+  const next = typeof href === 'string' ? href : '';
+  if (next !== lastHref) {
+    lastHref = next;
+    resetSettle();
+  }
+  applyShareButtonSettings();
 }
 
 /**
@@ -466,7 +599,7 @@ export function initShareButtonFeature() {
   }
 
   try {
-    watchNavigation(() => applyShareButtonSettings());
+    watchNavigation(handleNavigation);
   } catch (error) {
     log.warn(Codes.BUTTON_MOUNT, 'watching navigation failed', error);
   }

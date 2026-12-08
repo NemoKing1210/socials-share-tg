@@ -92,6 +92,23 @@ const SHADOW_BUTTON_CSS = [
  */
 const entries = new WeakMap();
 
+/**
+ * Every button this feature currently owns, so restyling and removal are
+ * O(mounted) instead of a document-wide walk. Detached entries are pruned on
+ * the next sweep.
+ *
+ * @type {Set<Element>}
+ */
+const mountedButtons = new Set();
+
+/**
+ * Post -> its tracked button. The mount fast path is a map lookup and a
+ * containment check instead of a `querySelectorAll('*')` scan of the post.
+ *
+ * @type {WeakMap<Element, Element>}
+ */
+const mountedByPost = new WeakMap();
+
 /** Whether the document-level click delegate is active. */
 let delegateInstalled = false;
 /** The document the delegate was registered on (for a clean removal). */
@@ -138,6 +155,45 @@ function markPageMounted(doc) {
     }
   } catch {
     /* the marker only gates an optimisation */
+  }
+}
+
+/**
+ * Clear the page marker once no tracked button remains. Best-effort.
+ *
+ * @param {Document|null|undefined} doc
+ */
+function clearPageMounted(doc) {
+  try {
+    if (doc && doc.documentElement && typeof doc.documentElement.removeAttribute === 'function') {
+      doc.documentElement.removeAttribute(PAGE_MARK_ATTR);
+    }
+  } catch {
+    /* the marker only gates an optimisation */
+  }
+}
+
+/**
+ * The document a node belongs to, falling back to the global document.
+ *
+ * @param {Node|null|undefined} node
+ * @returns {Document|null}
+ */
+function documentOf(node) {
+  try {
+    if (node && node.nodeType === 9) return node;
+    return node?.ownerDocument ?? currentDocument();
+  } catch {
+    return currentDocument();
+  }
+}
+
+/** Remove a post's mounted marker without throwing on a hostile node. */
+function clearPostMarker(node) {
+  try {
+    if (node && typeof node.removeAttribute === 'function') node.removeAttribute(MARK_ATTR);
+  } catch {
+    /* a hostile element must not stop the sweep */
   }
 }
 
@@ -242,9 +298,28 @@ export function createShareButton(adapter, post, onActivate) {
 }
 
 /**
+ * Drop detached buttons from the tracked set. Called once per sync so a host
+ * that removes a post (a virtualized feed) does not accumulate dead nodes for
+ * the lifetime of the tab.
+ *
+ * @returns {number} the number of pruned buttons
+ */
+export function pruneShareButtons() {
+  let pruned = 0;
+  for (const button of mountedButtons) {
+    if (!isConnected(button)) {
+      mountedButtons.delete(button);
+      pruned += 1;
+    }
+  }
+  return pruned;
+}
+
+/**
  * Re-apply the current button style to every mounted button, so a style or
  * colour change lands without a page reload and without remounting (which
- * would lose the host's position in the action bar).
+ * would lose the host's position in the action bar). Walks the tracked set, so
+ * no DOM scan is needed.
  *
  * @param {Document|Element|ShadowRoot|null|undefined} root
  * @returns {number} the number of restyled buttons
@@ -252,18 +327,47 @@ export function createShareButton(adapter, post, onActivate) {
 export function restyleShareButtons(root) {
   try {
     const settings = buttonSettings();
-    const buttons = shadowQueryAll(root, MOUNTED_BUTTON_SELECTOR);
-    for (const button of buttons) {
+    let count = 0;
+    for (const button of mountedButtons) {
+      if (!isConnected(button)) {
+        mountedButtons.delete(button);
+        continue;
+      }
+      if (root && !containsNode(root, button)) continue;
       try {
         applyButtonStyle(button, settings);
+        count += 1;
       } catch {
         /* one hostile node must not stop the rest */
       }
     }
-    return buttons.length;
+    return count;
   } catch {
     return 0;
   }
+}
+
+/**
+ * A button left in a post without a tracked entry: either the host cloned the
+ * post (and our button) or an earlier script instance mounted it. The light
+ * query is enough for every adapter but Reddit, whose action bar lives in an
+ * open shadow root.
+ *
+ * @param {Element} post
+ * @param {object|null|undefined} adapter
+ * @returns {Element|null}
+ */
+function findStaleButton(post, adapter) {
+  try {
+    const light = post.querySelector(BUTTON_SELECTOR);
+    if (light) return light;
+  } catch {
+    /* a hostile post: fall through to the adapter-aware lookup */
+  }
+  if (adapter && adapter.shadow === true) {
+    return shadowQueryAll(post, BUTTON_SELECTOR)[0] ?? null;
+  }
+  return null;
 }
 
 /**
@@ -272,24 +376,45 @@ export function restyleShareButtons(root) {
  * Order: append after `adapter.getMountPoint(post)`, else append into the
  * post's `footer` / `[data-sst-footer]`, else give up. Idempotent; a stale
  * marker (marked post whose button was removed by the host) is cleared and a
- * fresh button mounted.
+ * fresh button mounted. The tracked `mountedByPost` map makes the idempotence
+ * check a lookup instead of a post scan.
  *
  * @param {object|null} adapter
  * @param {Element|null} post
  * @param {(adapter: object|null, post: Element|null, button: Element) => void} onActivate
- * @returns {boolean} whether the post now contains a `.sst-share-btn`
+ * @returns {boolean} whether the post now contains a mounted `.sst-share-btn`
  */
 export function mountShareButton(adapter, post, onActivate) {
   if (!post || post.nodeType !== 1 || typeof post.querySelector !== 'function') return false;
 
   try {
-    if (post.hasAttribute(MARK_ATTR)) {
-      if (shadowQueryAll(post, BUTTON_SELECTOR).length > 0) {
+    const existing = mountedByPost.get(post);
+    if (existing) {
+      if (isConnected(existing) && containsNode(post, existing)) {
+        // Re-adopt a button that was pruned while the host had it detached
+        // for a re-render and then put it back.
+        mountedButtons.add(existing);
+        if (!post.hasAttribute(MARK_ATTR)) post.setAttribute(MARK_ATTR, '1');
         markPageMounted(post.ownerDocument || currentDocument());
         return true;
       }
-      // The host dropped our button but kept the post: start over.
-      post.removeAttribute(MARK_ATTR);
+      // The host dropped our button or moved it elsewhere: start over.
+      mountedByPost.delete(post);
+      mountedButtons.delete(existing);
+      entries.delete(existing);
+      detach(existing);
+    }
+
+    if (post.hasAttribute(MARK_ATTR)) {
+      const stale = findStaleButton(post, adapter);
+      if (stale) {
+        const staleEntry = entries.get(stale);
+        if (staleEntry && staleEntry.post) mountedByPost.delete(staleEntry.post);
+        mountedButtons.delete(stale);
+        entries.delete(stale);
+        detach(stale);
+      }
+      clearPostMarker(post);
     }
 
     const button = createShareButton(adapter, post, onActivate);
@@ -297,6 +422,8 @@ export function mountShareButton(adapter, post, onActivate) {
     ensureShadowStyles(button);
 
     post.setAttribute(MARK_ATTR, '1');
+    mountedButtons.add(button);
+    mountedByPost.set(post, button);
     markPageMounted(post.ownerDocument || currentDocument());
     entries.set(button, {
       adapter: adapter ?? null,
@@ -304,7 +431,7 @@ export function mountShareButton(adapter, post, onActivate) {
       onActivate: typeof onActivate === 'function' ? onActivate : () => {},
     });
 
-    return shadowQueryAll(post, BUTTON_SELECTOR).length > 0;
+    return true;
   } catch (error) {
     log.warn(Codes.BUTTON_MOUNT, 'mounting the share button failed', error);
     return false;
@@ -417,30 +544,52 @@ function detach(node) {
 
 /**
  * Remove every share button under `root` (shadow-aware) and clear the marker
- * on the posts that carried them.
+ * on the posts that carried them. The tracked set is the normal path; the DOM
+ * walk only runs once for buttons left behind by another script instance.
  *
  * @param {Document|Element|ShadowRoot|null|undefined} root
+ * @returns {number} the number of removed buttons
  */
 export function removeShareButtons(root) {
-  const buttons = shadowQueryAll(root, MOUNTED_BUTTON_SELECTOR);
-  for (const button of buttons) {
-    const marked = shadowClosest(button, `[${MARK_ATTR}]`);
-    if (marked) {
-      try {
-        marked.removeAttribute(MARK_ATTR);
-      } catch {
-        /* a hostile element must not stop the sweep */
-      }
+  const doc = documentOf(root);
+  let removed = 0;
+  const targets = [];
+
+  for (const button of mountedButtons) {
+    if (!isConnected(button)) {
+      mountedButtons.delete(button);
+      continue;
     }
+    if (!root || containsNode(root, button)) targets.push(button);
+  }
+
+  for (const button of targets) {
+    const entry = entries.get(button);
     entries.delete(button);
-    try {
-      if (typeof button.remove === 'function') button.remove();
-      else button.parentNode?.removeChild(button);
-    } catch {
-      /* already detached */
+    mountedButtons.delete(button);
+    if (entry && entry.post) {
+      mountedByPost.delete(entry.post);
+      clearPostMarker(entry.post);
+    } else {
+      clearPostMarker(shadowClosest(button, `[${MARK_ATTR}]`));
+    }
+    detach(button);
+    removed += 1;
+  }
+
+  // A page marker with no tracked button means an earlier instance (or a hot
+  // reload) mounted something this module does not know about. Sweep it once.
+  if (removed === 0 && mountedButtons.size === 0 && pageHasMountedButtons(doc)) {
+    const scope = root || doc;
+    for (const button of shadowQueryAll(scope, MOUNTED_BUTTON_SELECTOR)) {
+      clearPostMarker(shadowClosest(button, `[${MARK_ATTR}]`));
+      detach(button);
+      removed += 1;
     }
   }
-  return buttons.length;
+
+  if (mountedButtons.size === 0) clearPageMounted(doc);
+  return removed;
 }
 
 /**

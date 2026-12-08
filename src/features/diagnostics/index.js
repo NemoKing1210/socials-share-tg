@@ -11,7 +11,7 @@
  */
 import { Codes, createLogger } from '../../core/logger/index.js';
 import { resolveSite } from '../../sites/index.js';
-import { shadowQueryAll } from '../../sites/helpers.js';
+import { containerQueryAll } from '../../sites/helpers.js';
 import { toArray } from '../../utils/dom.js';
 import { getMountStats } from '../shareButton/index.js';
 
@@ -71,7 +71,7 @@ export async function diagnosePage() {
     const adapter = resolveSite(currentLocation());
     if (!adapter) return emptyReport();
 
-    const containers = shadowQueryAll(currentDocument(), adapter.containerSelector);
+    const containers = containerQueryAll(adapter, currentDocument());
     const posts = countPosts(adapter, containers);
     const mounted = getMountStats().mounted;
 

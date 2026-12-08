@@ -13,7 +13,7 @@
 import { registerSite } from './index.js';
 import {
   pageTheme,
-  shadowQueryAll,
+  lightQueryAll as shadowQueryAll,
   textOf,
 } from './helpers.js';
 import { toAbsoluteUrl } from '../utils/url.js';

@@ -4,6 +4,7 @@ import { installDom } from './helpers/dom.js';
 import {
   mountShareButton,
   removeShareButtons,
+  restyleShareButtons,
   installClickDelegate,
   uninstallClickDelegate,
   MARK_ATTR,
@@ -98,6 +99,23 @@ function teardownFeature() {
   } finally {
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
     else delete globalThis.localStorage;
+  }
+}
+
+/**
+ * Poll for a node until it appears or the timeout expires.
+ *
+ * @param {() => Element|null} find
+ * @param {number} [timeoutMs]
+ * @returns {Promise<Element|null>}
+ */
+async function waitFor(find, timeoutMs = 1500) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const found = find();
+    if (found) return found;
+    if (Date.now() >= deadline) return null;
+    await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }
 
@@ -469,6 +487,95 @@ test('a disabled feature never queries or touches the DOM', () => {
     assert.deepEqual(getMountStats(), { containers: 0, posts: 0, mounted: 0 });
   } finally {
     restore();
+    cleanup();
+  }
+});
+
+test('a light-DOM sync never runs the shadow-root star sweep', () => {
+  // The deep helper walks `querySelectorAll('*')` per scope. Every adapter
+  // except Reddit renders in the light DOM, so the hot path must not pay it.
+  const restore = installStorage();
+  const { document, cleanup } = installDom(
+    '<main><article><div class="actions"></div></article></main>',
+    { url: SITE_URL },
+  );
+  try {
+    registerSite(siteAdapter());
+
+    const original = document.querySelectorAll;
+    let starScans = 0;
+    document.querySelectorAll = function patched(selector) {
+      if (selector === '*') starScans += 1;
+      return original.call(this, selector);
+    };
+    try {
+      applyShareButtonSettings();
+      assert.equal(starScans, 0);
+    } finally {
+      document.querySelectorAll = original;
+    }
+    assert.equal(document.querySelectorAll('.sst-share-btn').length, 1);
+  } finally {
+    teardownFeature();
+    restore();
+    cleanup();
+  }
+});
+
+test('a replaced feed container is rediscovered and mounted on the new content', async () => {
+  // Starting on a feed and navigating into a post makes the host replace the
+  // container we were observing (YouTube does this between the home and watch
+  // pages). The old container observer would go dark; the ancestor watchers
+  // must notice the swap and mount on the new content without a URL change.
+  const restore = installStorage();
+  const { document, cleanup } = installDom(
+    '<div id="app"><div id="content">'
+      + '<article id="old"><div class="actions"></div></article>'
+      + '</div></div>',
+    { url: SITE_URL },
+  );
+  try {
+    registerSite(siteAdapter({ containerSelector: '#content' }));
+    applyShareButtonSettings();
+    assert.equal(
+      document.querySelector('.sst-share-btn')?.closest('article')?.id,
+      'old',
+      'the first page is mounted',
+    );
+
+    const app = document.getElementById('app');
+    const next = document.createElement('div');
+    next.id = 'content';
+    next.innerHTML = '<article id="new"><div class="actions"></div></article>';
+    app.replaceChild(next, document.getElementById('content'));
+
+    const button = await waitFor(() => next.querySelector('.sst-share-btn'));
+    assert.ok(button, 'the swapped-in container gets a button');
+    assert.equal(button.closest('article').id, 'new');
+  } finally {
+    teardownFeature();
+    restore();
+    cleanup();
+  }
+});
+
+test('restyle and removal use tracked buttons, not a document-wide scan', () => {
+  const { document, cleanup } = installDom('<article><div class="actions"></div></article>');
+  const post = document.querySelector('article');
+  mountShareButton(adapter(), post, () => {});
+
+  const original = document.querySelectorAll;
+  let starScans = 0;
+  document.querySelectorAll = function patched(selector) {
+    if (selector === '*') starScans += 1;
+    return original.call(this, selector);
+  };
+  try {
+    assert.equal(restyleShareButtons(document), 1);
+    assert.equal(removeShareButtons(document), 1);
+    assert.equal(starScans, 0, 'the tracked set replaces the shadow-root sweep');
+  } finally {
+    document.querySelectorAll = original;
     cleanup();
   }
 });

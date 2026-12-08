@@ -11,7 +11,7 @@ import { registerSite } from './index.js';
 import {
   pageTheme,
   shadowClosest,
-  shadowQueryAll,
+  lightQueryAll as shadowQueryAll,
   textOf,
   trimText,
 } from './helpers.js';

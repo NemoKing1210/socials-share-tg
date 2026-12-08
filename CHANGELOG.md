@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.4] — 2026-12-09
+
+### Fixed
+
+- **The share button appears after in-app navigation on every site.** Opening a YouTube video from the home page could leave the watch page without a button: the host replaces the feed root while the route changes, so the observer attached to the old container was left watching a detached tree, and the settle loop only retried when no container existed at all. The lifecycle now keeps a child-list observer on every ancestor of a container so a replaced feed root is noticed, retries whenever a post still has no button (including the late YouTube action bar) with a growing 200 ms → 1.5 s window, and resets that budget whenever a pass makes progress. It also listens for `yt-navigate-finish` and the other framework navigation events, the Navigation API, and — only while an adapter is active — a 700 ms address poll, so a route change that exposes none of them is still caught.
+- **Container observers survive a pass.** They are kept across settings saves and navigation instead of being torn down and rebuilt on every apply, and one shared 100 ms timer coalesces every mutation batch into a single `syncPosts()`, so a busy feed costs one pass rather than one per container.
+
+### Changed
+
+- **Less work on every page.** Container lookup and the twelve light-DOM adapters now skip the shadow-root `querySelectorAll('*')` sweep on every query (Reddit, whose action bar lives in a shadow root, keeps it). Restyling and removal walk the buttons the script tracks instead of scanning the document, and a second mount on the same post is a map lookup rather than a post scan. On a large timeline this removes the biggest per-mutation cost; no behaviour changes on an unmatched or disabled host.
+
 ## [0.9.3] — 2026-12-09
 
 ### Changed
@@ -185,6 +196,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.9.4]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.4
 [0.9.3]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.3
 [0.9.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.2
 [0.9.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.1
