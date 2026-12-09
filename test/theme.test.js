@@ -1,7 +1,66 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installDom } from './helpers/dom.js';
-import { pageTheme, pageThemeClass } from '../src/utils/theme.js';
+import {
+  pageTheme,
+  pageThemeClass,
+  resolveTheme,
+  systemTheme,
+  themeClass,
+} from '../src/utils/theme.js';
+
+/** Make the system colour scheme dark or light, returning a restore function. */
+function stubSystemTheme(dark) {
+  const original = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: dark === true });
+  return () => {
+    if (original === undefined) delete globalThis.matchMedia;
+    else globalThis.matchMedia = original;
+  };
+}
+
+test('systemTheme reads prefers-color-scheme', () => {
+  const dark = stubSystemTheme(true);
+  try {
+    assert.equal(systemTheme(), 'dark');
+  } finally {
+    dark();
+  }
+
+  const light = stubSystemTheme(false);
+  try {
+    assert.equal(systemTheme(), 'light');
+  } finally {
+    light();
+  }
+});
+
+test('systemTheme without matchMedia falls back to light', () => {
+  const original = globalThis.matchMedia;
+  try {
+    delete globalThis.matchMedia;
+    assert.equal(systemTheme(), 'light');
+  } finally {
+    if (original !== undefined) globalThis.matchMedia = original;
+  }
+});
+
+test('resolveTheme honours an explicit choice and follows the system for auto', () => {
+  const restore = stubSystemTheme(true);
+  try {
+    assert.equal(resolveTheme('light'), 'light');
+    assert.equal(resolveTheme('dark'), 'dark');
+    assert.equal(resolveTheme('auto'), 'dark');
+    assert.equal(resolveTheme('nonsense'), 'dark');
+  } finally {
+    restore();
+  }
+});
+
+test('themeClass maps a theme to its sst-theme class', () => {
+  assert.equal(themeClass('dark'), 'sst-theme-dark');
+  assert.equal(themeClass('light'), 'sst-theme-light');
+});
 
 test('pageTheme prefers the meta color-scheme', () => {
   const { cleanup } = installDom('<meta name="color-scheme" content="dark">');

@@ -33,6 +33,12 @@ export const SUPPORTED_LOCALES = Object.freeze([
 /** Values accepted by the `language` setting: automatic plus every locale. */
 export const SUPPORTED_LANGUAGES = Object.freeze(['auto', ...SUPPORTED_LOCALES]);
 
+/**
+ * Values accepted by the `theme` setting. `auto` follows the operating
+ * system's colour scheme, never the host page's own theme.
+ */
+export const THEME_MODES = Object.freeze(['auto', 'light', 'dark']);
+
 /** Site adapter ids in registration order. */
 export const SITE_IDS = Object.freeze([
   'twitter',
@@ -159,6 +165,7 @@ export { DEFAULT_HOTKEY_COMBO };
 /** Default settings, exactly as spec §11 (sites built from `SITE_IDS`). */
 export const DEFAULT_SETTINGS = deepFreeze({
   language: 'auto',
+  theme: 'auto',
   enabled: true,
   logging: { enabled: false },
   toasts: { enabled: true, position: 'bottom-right', duration: 4000 },

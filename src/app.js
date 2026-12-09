@@ -27,6 +27,7 @@ import './sites/medium.js';
 
 import { on } from './core/bus.js';
 import { getSettings } from './core/settings.js';
+import { currentTheme } from './core/theme.js';
 import { configureLogger } from './core/logger/index.js';
 import { configureLocale, t } from './i18n/index.js';
 import { resolveSite } from './sites/index.js';
@@ -196,7 +197,7 @@ function openPostMenu(adapter, post, {
     // passes its anchor explicitly.
     anchor: placement === 'post' ? (anchor ?? post) : anchor,
     items,
-    theme: adapter.getTheme(post),
+    theme: currentTheme(),
     placement,
     returnFocus,
     onClose: () => {

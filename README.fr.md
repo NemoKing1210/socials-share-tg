@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.2-blue)](CHANGELOG.md)
 
 Un userscript qui ajoute un bouton de partage Telegram aux publications de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr et Medium. Un clic envoie un lien avec un texte d’aperçu, copie le texte de la publication ou place dans le presse-papiers une capture PNG — ou l’image de la publication — prête à être collée dans n’importe quelle discussion Telegram.
 
@@ -81,11 +81,12 @@ La capture est copiée dans le presse-papiers ; Telegram n’est **pas** ouvert 
 
 ## Paramètres
 
-Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis les éléments **Paramètres** / **À propos du script** du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème clair ou sombre du site. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram et permet de masquer ou de réordonner chaque élément du menu de partage (flèches ou glisser-déposer). Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements et le ferme, tandis qu’**Annuler**, le bouton de fermeture ou Échap abandonnent le brouillon. L’onglet Sites relie chaque site à sa page d’accueil, qui s’ouvre dans un nouvel onglet sans quitter le panneau.
+Les paramètres sont stockés par le gestionnaire de userscripts sous `sst_settings_v1`, avec `localStorage` en secours. Le panneau s’ouvre depuis la commande de menu du script dans le gestionnaire, ou depuis les éléments **Paramètres** / **À propos du script** du menu de partage. Il s’ouvre à droite et décale la page, qui reste utilisable pendant que vous comparez les réglages ; faites glisser son bord gauche pour le redimensionner (720 px par défaut, 380–1200 px), et il suit le thème choisi dans les réglages d’interface : « Auto » (par défaut) suit le système de l’appareil, tandis que « Clair » et « Sombre » le fixent. Les onglets sont groupés sous Général, Publication et Système, chaque page s’ouvre sur une brève description, et l’onglet Publication montre un aperçu du message qui sera envoyé à Telegram et permet de masquer ou de réordonner chaque élément du menu de partage (flèches ou glisser-déposer). Le panneau modifie un brouillon ; seul **Enregistrer** écrit les changements et le ferme, tandis qu’**Annuler**, le bouton de fermeture ou Échap abandonnent le brouillon. L’onglet Sites relie chaque site à sa page d’accueil, qui s’ouvre dans un nouvel onglet sans quitter le panneau.
 
 | Clé | Valeur par défaut | Remarques |
 |-----|-------------------|-----------|
 | `language` | `auto` | `auto` ou l’un de `en`, `ru`, `de`, `es`, `fr`, `pt-BR`, `zh-CN`, `ja`, `ko`, `pl` |
+| `theme` | `auto` | `auto` suit le système d’exploitation ; `light` et `dark` fixent le thème de l’interface |
 | `enabled` | `true` | Interrupteur principal de tout le script |
 | `logging.enabled` | `false` | Journal de diagnostic (codes `SST-####`) ; désactivé par défaut |
 | `toasts.enabled` | `true` | Afficher de courtes notifications après une action |

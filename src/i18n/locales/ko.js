@@ -89,6 +89,8 @@ export default Object.freeze({
   'general.enabledDesc': '지원되는 사이트에 공유 버튼 표시',
   'general.language': '언어',
   'general.languageDesc': '인터페이스 언어입니다. “자동”은 브라우저를 따릅니다.',
+  'general.theme': '테마',
+  'general.themeDesc': '스크립트 패널과 메뉴의 테마입니다. “자동”은 기기 시스템을 따릅니다.',
   'general.logging': '진단 로그',
   'general.loggingDesc': '버그 보고용 진단 코드(SST-####)를 기록합니다',
   'general.toasts': '알림',
@@ -216,6 +218,11 @@ export default Object.freeze({
   'toastPos.bottom-left': '왼쪽 아래',
   'toastPos.top-right': '오른쪽 위',
   'toastPos.top-left': '왼쪽 위',
+
+  // 테마 모드
+  'themeMode.auto': '자동(시스템)',
+  'themeMode.light': '라이트',
+  'themeMode.dark': '다크',
 
   // 일반 단어
   'common.auto': '자동',

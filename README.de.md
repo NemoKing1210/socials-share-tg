@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.2-blue)](CHANGELOG.md)
 
 Ein Userscript, das eine Telegram-Schaltfläche an Beiträge in X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr und Medium anfügt. Ein Klick sendet einen Link mit Vorschautext, kopiert den Beitragstext oder legt einen PNG-Screenshot — oder das Bild des Beitrags — in die Zwischenablage, bereit zum Einfügen in einen beliebigen Telegram-Chat.
 
@@ -81,11 +81,12 @@ Der Screenshot wird in die Zwischenablage kopiert; Telegram wird **nicht** autom
 
 ## Einstellungen
 
-Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über das Skript** im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem hellen oder dunklen Thema der Seite. Die Tabs sind unter den Überschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht, und lässt Sie jeden Eintrag des Teilen-Menüs ausblenden oder umordnen (Pfeiltasten oder Ziehen). Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt die Änderungen und schließt es, während **Abbrechen**, die Schließen-Schaltfläche oder Escape den Entwurf verwerfen. Der Tab „Websites“ verlinkt jede Seite mit ihrer Startseite, sodass sie sich in einem neuen Tab öffnen lässt, ohne das Panel zu verlassen.
+Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeichert, mit `localStorage` als Ausweichlösung. Das Panel öffnen Sie über den Skript-Menübefehl im Manager oder über **Einstellungen** / **Über das Skript** im Teilen-Menü. Es öffnet sich rechts und schiebt die Seite beiseite, sodass die Seite nutzbar bleibt, während Sie Einstellungen mit ihr vergleichen; ziehen Sie die linke Kante, um es zu verbreitern (standardmäßig 720 px, 380–1200 px), und es folgt dem in den Einstellungen gewählten Interface-Thema: „Auto“ (Standard) folgt dem System des Geräts, „Hell“ und „Dunkel“ legen es fest. Die Tabs sind unter den Überschriften Allgemein, Veröffentlichen und System gruppiert, jede Seite beginnt mit einer kurzen Beschreibung, und der Tab Veröffentlichen zeigt eine Vorschau der Nachricht, die an Telegram geht, und lässt Sie jeden Eintrag des Teilen-Menüs ausblenden oder umordnen (Pfeiltasten oder Ziehen). Das Panel bearbeitet einen Entwurf; nur **Speichern** schreibt die Änderungen und schließt es, während **Abbrechen**, die Schließen-Schaltfläche oder Escape den Entwurf verwerfen. Der Tab „Websites“ verlinkt jede Seite mit ihrer Startseite, sodass sie sich in einem neuen Tab öffnen lässt, ohne das Panel zu verlassen.
 
 | Schlüssel | Standard | Hinweise |
 |-----------|----------|----------|
 | `language` | `auto` | `auto` oder eines von `en`, `ru`, `de`, `es`, `fr`, `pt-BR`, `zh-CN`, `ja`, `ko`, `pl` |
+| `theme` | `auto` | `auto` folgt dem Betriebssystem; `light` und `dark` legen das Interface-Thema fest |
 | `enabled` | `true` | Hauptschalter für das gesamte Skript |
 | `logging.enabled` | `false` | Diagnoseprotokoll (Codes `SST-####`); standardmäßig aus |
 | `toasts.enabled` | `true` | Kurze Benachrichtigungen nach einer Aktion anzeigen |

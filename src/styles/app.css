@@ -660,18 +660,21 @@
 /* --- Active post highlight ---------------------------------------------- */
 
 /*
- * The keyboard shortcut isolates the post it will act on by dimming the rest
- * of the page. The scrim is fixed to the viewport and its clip-path (set
- * inline from the post's box) leaves a padded hole, so the post stays bright
- * while everything around it recedes. The layer ignores the pointer and paints
- * under our menu, so the page and the menu both keep working.
+ * The keyboard shortcut isolates the post it will act on by dimming and softly
+ * blurring the rest of the page. The scrim is fixed to the viewport and its
+ * clip-path (set inline from the post's box) leaves a padded hole, so the post
+ * stays bright and crisp while everything around it recedes. The layer ignores
+ * the pointer and paints under our menu, so the page and the menu both keep
+ * working.
  */
 .sst-post-dim {
   position: fixed;
   inset: 0;
   z-index: calc(var(--sst-z-menu) - 1);
   pointer-events: none;
-  background: rgba(6, 10, 16, .58);
+  background: rgba(6, 10, 16, .74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   animation: sst-post-dim-in .18s var(--sst-ease, ease-out);
 }
 

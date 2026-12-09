@@ -91,6 +91,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Show the share button on supported sites',
   'general.language': 'Language',
   'general.languageDesc': 'Interface language. “Auto” follows the browser.',
+  'general.theme': 'Theme',
+  'general.themeDesc': 'Theme of the script’s panels and menus. “Auto” follows your device system.',
   'general.logging': 'Diagnostic log',
   'general.loggingDesc': 'Record diagnostic codes (SST-####) for bug reports',
   'general.toasts': 'Notifications',
@@ -218,6 +220,11 @@ export default Object.freeze({
   'toastPos.bottom-left': 'Bottom left',
   'toastPos.top-right': 'Top right',
   'toastPos.top-left': 'Top left',
+
+  // Theme modes
+  'themeMode.auto': 'Auto (system)',
+  'themeMode.light': 'Light',
+  'themeMode.dark': 'Dark',
 
   // Common words
   'common.auto': 'Auto',

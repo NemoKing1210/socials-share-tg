@@ -17,7 +17,7 @@
  */
 import { t } from '../i18n/index.js';
 import { el, toArray } from '../utils/dom.js';
-import { pageThemeClass } from '../utils/theme.js';
+import { currentThemeClass } from '../core/theme.js';
 import { lockPageScroll, unlockPageScroll } from '../utils/scrollLock.js';
 import { ACTION_ICONS } from './icons.js';
 import { showToast } from './toast.js';
@@ -303,7 +303,7 @@ export function openPreviewModal(options = {}) {
   const objectUrl = createObjectUrl(blob);
 
   const root = el('div', 'sst-preview');
-  root.classList.add(pageThemeClass());
+  root.classList.add(currentThemeClass());
 
   const dialog = el('div', 'sst-preview__dialog');
   dialog.setAttribute('role', 'dialog');

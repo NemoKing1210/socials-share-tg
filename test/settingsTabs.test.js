@@ -128,6 +128,16 @@ test('General tab edits language, notifications and button options in the draft 
     assert.equal(draft.language, 'ru');
     assert.equal(getSettings().language, 'auto', 'the draft must not persist');
 
+    const theme = controlFor(container, t('general.theme'), 'select');
+    assert.deepEqual(
+      Array.from(theme.options).map((option) => option.value),
+      ['auto', 'light', 'dark'],
+    );
+    assert.equal(theme.value, 'auto');
+    change(window, theme, 'dark');
+    assert.equal(draft.theme, 'dark');
+    assert.equal(getSettings().theme, 'auto', 'the draft must not persist');
+
     const logging = switchFor(container, t('general.logging'));
     assert.equal(logging.getAttribute('aria-checked'), 'false');
     logging.click();

@@ -90,6 +90,8 @@ export default Object.freeze({
   'general.enabledDesc': '対応サイトで共有ボタンを表示する',
   'general.language': '言語',
   'general.languageDesc': 'インターフェースの言語。「自動」はブラウザに従います。',
+  'general.theme': 'テーマ',
+  'general.themeDesc': 'スクリプトのパネルとメニューのテーマです。「自動」はデバイスのシステムに従います。',
   'general.logging': '診断ログ',
   'general.loggingDesc': 'バグ報告用に診断コード（SST-####）を記録します',
   'general.toasts': '通知',
@@ -217,6 +219,11 @@ export default Object.freeze({
   'toastPos.bottom-left': '左下',
   'toastPos.top-right': '右上',
   'toastPos.top-left': '左上',
+
+  // テーマモード
+  'themeMode.auto': '自動（システム）',
+  'themeMode.light': 'ライト',
+  'themeMode.dark': 'ダーク',
 
   // 一般的な単語
   'common.auto': '自動',

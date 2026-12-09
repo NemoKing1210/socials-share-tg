@@ -90,6 +90,8 @@ export default Object.freeze({
   'general.enabledDesc': '在支持的网站上显示分享按钮',
   'general.language': '语言',
   'general.languageDesc': '界面语言。“自动”跟随浏览器。',
+  'general.theme': '主题',
+  'general.themeDesc': '脚本面板和菜单的主题。“自动”跟随设备系统。',
   'general.logging': '诊断日志',
   'general.loggingDesc': '记录诊断代码（SST-####）以供问题反馈',
   'general.toasts': '通知',
@@ -217,6 +219,11 @@ export default Object.freeze({
   'toastPos.bottom-left': '左下',
   'toastPos.top-right': '右上',
   'toastPos.top-left': '左上',
+
+  // 主题模式
+  'themeMode.auto': '自动（系统）',
+  'themeMode.light': '浅色',
+  'themeMode.dark': '深色',
 
   // 常用词语
   'common.auto': '自动',

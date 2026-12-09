@@ -23,6 +23,7 @@ import {
   SHARE_ITEM_TITLE_MAX,
   SHARE_TEXT_TRIM_MAX,
   SUPPORTED_LANGUAGES,
+  THEME_MODES,
   TOAST_MAX_DURATION_MS,
   TOAST_POSITIONS,
   isSeparatorId,
@@ -95,6 +96,15 @@ function normalizeBoolean(value, fallback) {
  */
 function normalizeLanguage(value, fallback) {
   return typeof value === 'string' && SUPPORTED_LANGUAGES.includes(value) ? value : fallback;
+}
+
+/**
+ * @param {unknown} value
+ * @param {string} fallback
+ * @returns {string}
+ */
+function normalizeTheme(value, fallback) {
+  return typeof value === 'string' && THEME_MODES.includes(value) ? value : fallback;
 }
 
 /**
@@ -376,6 +386,7 @@ function normalizeSettings(raw) {
   const source = isPlainObject(raw) ? raw : {};
   return {
     language: normalizeLanguage(source.language, fallback.language),
+    theme: normalizeTheme(source.theme, fallback.theme),
     enabled: normalizeBoolean(source.enabled, fallback.enabled),
     logging: normalizeLogging(source.logging, fallback.logging),
     toasts: normalizeToasts(source.toasts, fallback.toasts),
@@ -520,4 +531,13 @@ export function isSiteEnabled(id) {
  */
 export function getLanguage() {
   return getSettings().language;
+}
+
+/**
+ * The active theme preference (`'auto'`, `'light'` or `'dark'`).
+ *
+ * @returns {string}
+ */
+export function getThemePreference() {
+  return getSettings().theme;
 }

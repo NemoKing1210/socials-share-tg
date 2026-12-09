@@ -7,21 +7,21 @@
  * are restored before the promise resolves.
  */
 import { t } from '../../i18n/index.js';
+import { currentThemeClass } from '../../core/theme.js';
 import { el } from '../../utils/dom.js';
-import { pageTheme } from '../../utils/theme.js';
 import { lockPageScroll, unlockPageScroll } from '../../utils/scrollLock.js';
 
 let dialogSeq = 0;
 
 /**
- * Stamp the host page's theme on an injected overlay, so it follows the site
- * rather than the operating system. The class also redefines the `--sst-*`
- * tokens for the overlay's subtree.
+ * Stamp the `theme` setting on an injected overlay. `auto` follows the
+ * operating system, not the site's theme. The class also redefines the
+ * `--sst-*` tokens for the overlay's subtree.
  *
  * @param {HTMLElement} node
  */
-function applyPageTheme(node) {
-  node.classList.add(pageTheme() === 'dark' ? 'sst-theme-dark' : 'sst-theme-light');
+function applyTheme(node) {
+  node.classList.add(currentThemeClass());
 }
 
 /**
@@ -43,7 +43,7 @@ export function confirmDialog({
     let settled = false;
 
     const overlay = el('div', 'sst-confirm');
-    applyPageTheme(overlay);
+    applyTheme(overlay);
     overlay.setAttribute('role', 'alertdialog');
     overlay.setAttribute('aria-modal', 'true');
 

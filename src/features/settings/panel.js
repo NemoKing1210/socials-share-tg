@@ -14,10 +14,11 @@ import { emit } from '../../core/bus.js';
 import { getDefaults } from '../../core/constants.js';
 import { Codes, createLogger } from '../../core/logger/index.js';
 import { getSettings, normalizeImportedSettings, saveSettings } from '../../core/settings.js';
+import { currentThemeClass } from '../../core/theme.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { el, toArray } from '../../utils/dom.js';
-import { pageThemeClass } from '../../utils/theme.js';
+import { resolveTheme, themeClass } from '../../utils/theme.js';
 import { confirmDialog } from './confirm.js';
 import { createButton, shieldFieldControl } from './controls.js';
 import { cancelReorder, isReorderDragging } from './reorderState.js';
@@ -114,6 +115,23 @@ export function getDraft() {
   return clone(getSettings());
 }
 
+/**
+ * Re-stamp the dock with the theme the draft currently selects, so changing
+ * the theme row previews the result before Save. Safe to call when the panel
+ * is closed.
+ */
+export function refreshSettingsTheme() {
+  const current = state;
+  if (!current) return;
+  try {
+    const preference = current.draft && current.draft.theme;
+    current.dock.classList.remove('sst-theme-light', 'sst-theme-dark');
+    current.dock.classList.add(themeClass(resolveTheme(preference)));
+  } catch {
+    /* a malformed draft must not break the open panel */
+  }
+}
+
 /** @returns {boolean} */
 export function isSettingsPanelOpen() {
   return state !== null;
@@ -201,7 +219,7 @@ export function openSettingsPanel(pageId) {
   // complementary landmark. A `div` is used rather than `<aside>` because some
   // host pages restyle or repurpose semantic landmarks.
   const dock = el('div', 'sst-dock');
-  dock.classList.add(pageThemeClass());
+  dock.classList.add(currentThemeClass());
 
   const panel = el('section', 'sst-panel');
   panel.setAttribute('role', 'complementary');

@@ -1,7 +1,7 @@
 import { TOAST_MAX_DURATION_MS, TOAST_POSITIONS } from '../core/constants.js';
 import { getToastsSettings } from '../core/settings.js';
+import { currentThemeClass } from '../core/theme.js';
 import { t } from '../i18n/index.js';
-import { pageTheme } from '../utils/theme.js';
 import { el, toArray } from '../utils/dom.js';
 import { TYPE_ICONS, createIcon } from './icons.js';
 
@@ -97,10 +97,10 @@ function ensureContainer(settings) {
   }
   for (const className of POSITION_CLASSES) container.classList.remove(className);
   container.classList.add(`sst-toasts--${settings.position}`);
-  // Follow the host page's theme, like the share menu and the settings dock.
-  const dark = pageTheme() === 'dark';
-  container.classList.toggle('sst-theme-dark', dark);
-  container.classList.toggle('sst-theme-light', !dark);
+  // Follow the `theme` setting; `auto` uses the operating system, not the site.
+  const themeClass = currentThemeClass();
+  container.classList.toggle('sst-theme-dark', themeClass === 'sst-theme-dark');
+  container.classList.toggle('sst-theme-light', themeClass === 'sst-theme-light');
   return container;
 }
 

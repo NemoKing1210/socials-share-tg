@@ -1,11 +1,19 @@
 /**
- * Host page theme detection shared by injected UI.
+ * Theme helpers shared by injected UI and site adapters.
  *
- * The settings dock, toasts, the confirm dialog, the preview modal and the
- * share menu all follow the site's own light/dark choice rather than the
- * operating system's: an overlay that stayed white on a dark page reads as a
- * different product. This module lives in `utils/` so both `ui/` and
- * `features/` can use it without crossing the layer rules.
+ * Two different questions live here:
+ *
+ * - `pageTheme()` answers "what theme is the host page using?". Adapters
+ *   expose it through `getTheme`, so capture and site-aware code can match the
+ *   page.
+ * - `resolveTheme()` answers "which theme should our own UI use?". It honours
+ *   the `theme` setting, whose `auto` value follows the operating system's
+ *   `prefers-color-scheme`, never the site. The settings dock, menu, dialogs
+ *   and toasts all use this path.
+ *
+ * This module lives in `utils/` so both `ui/` and `features/` can use it
+ * without crossing the layer rules; the settings value itself is read by
+ * `core/theme.js`.
  */
 
 /**
@@ -68,11 +76,56 @@ export function pageTheme() {
 }
 
 /**
+ * The operating system's colour scheme.
+ *
+ * A browser or test environment without `matchMedia` (or with a throwing
+ * implementation) counts as light, matching every other fallback here.
+ *
+ * @returns {'light'|'dark'}
+ */
+export function systemTheme() {
+  try {
+    const match = globalThis.matchMedia;
+    if (typeof match !== 'function') return 'light';
+    const query = match.call(globalThis, '(prefers-color-scheme: dark)');
+    return query && query.matches === true ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+/**
+ * Resolve the `theme` setting to a concrete theme.
+ *
+ * `auto` asks the operating system; `light` and `dark` are honoured as-is and
+ * unknown values also fall back to the system, so a corrupt record can never
+ * leave our UI unthemed.
+ *
+ * @param {unknown} preference
+ * @returns {'light'|'dark'}
+ */
+export function resolveTheme(preference) {
+  if (preference === 'light' || preference === 'dark') return preference;
+  return systemTheme();
+}
+
+/**
+ * The `sst-theme-*` class for a resolved theme.
+ *
+ * @param {'light'|'dark'} theme
+ * @returns {'sst-theme-light'|'sst-theme-dark'}
+ */
+export function themeClass(theme) {
+  return theme === 'dark' ? 'sst-theme-dark' : 'sst-theme-light';
+}
+
+/**
  * The `sst-theme-*` class for the current page, ready to add to an injected
- * root so the token block applies to its whole subtree.
+ * root so the token block applies to its whole subtree. Site-aware callers
+ * use this; our own UI uses `themeClass(resolveTheme(...))` instead.
  *
  * @returns {'sst-theme-light'|'sst-theme-dark'}
  */
 export function pageThemeClass() {
-  return pageTheme() === 'dark' ? 'sst-theme-dark' : 'sst-theme-light';
+  return themeClass(pageTheme());
 }

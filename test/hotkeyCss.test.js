@@ -50,4 +50,8 @@ test('the dim layer covers the page without catching the pointer', () => {
     'the page stays clickable through the dim layer');
   assert.match(appCss, /\.sst-post-dim\s*\{[^}]*z-index:\s*calc\(var\(--sst-z-menu\) - 1\)/,
     'the layer sits under the menu but over the page');
+  assert.match(appCss, /\.sst-post-dim\s*\{[^}]*background:\s*rgba\(6,\s*10,\s*16,\s*\.7[0-9]+\)/,
+    'the surrounding page is dimmed strongly');
+  assert.match(appCss, /\.sst-post-dim\s*\{[^}]*backdrop-filter:\s*blur\(6px\)/,
+    'the surroundings get a noticeable blur');
 });

@@ -10,6 +10,7 @@ import {
   PANEL_WIDTH_MAX,
   PANEL_WIDTH_MIN,
   SUPPORTED_LANGUAGES,
+  THEME_MODES,
   TOAST_MAX_DURATION_MS,
 } from '../../../core/constants.js';
 import { t } from '../../../i18n/index.js';
@@ -24,7 +25,7 @@ import {
   createSelect,
   createSwitchRow,
 } from '../controls.js';
-import { applyDockWidth, CONDITIONAL_ROW_ATTR, getDraft, refreshSettingsSearch } from '../panel.js';
+import { applyDockWidth, CONDITIONAL_ROW_ATTR, getDraft, refreshSettingsSearch, refreshSettingsTheme } from '../panel.js';
 import { normalizeHexColor } from '../../../utils/color.js';
 import { el } from '../../../utils/dom.js';
 import { PREVIEW_CLASS, paintButtonPreview } from '../../shareButton/inject.js';
@@ -56,6 +57,23 @@ function buttonStyleOptions() {
   return BUTTON_STYLES.map((value) => ({
     value,
     label: t(STYLE_LABEL_KEYS[value] || 'general.buttonStyleBrand'),
+  }));
+}
+
+/** i18n label key for each theme mode; the ids themselves are not translated. */
+const THEME_LABEL_KEYS = {
+  auto: 'themeMode.auto',
+  light: 'themeMode.light',
+  dark: 'themeMode.dark',
+};
+
+/**
+ * @returns {Array<{ value: string, label: string }>}
+ */
+function themeOptions() {
+  return THEME_MODES.map((value) => ({
+    value,
+    label: t(THEME_LABEL_KEYS[value] || 'themeMode.auto'),
   }));
 }
 
@@ -100,6 +118,21 @@ export function renderGeneral(container, draft = getDraft()) {
 
   const interfaceSection = createSection({});
   container.appendChild(interfaceSection);
+  interfaceSection.appendChild(createRow({
+    label: t('general.theme'),
+    hint: t('general.themeDesc'),
+    control: createSelect({
+      options: themeOptions(),
+      value: draft.theme,
+      label: t('general.theme'),
+      onChange: (value) => {
+        draft.theme = value;
+        // Preview the choice on the open dock before Save.
+        refreshSettingsTheme();
+      },
+    }),
+  }));
+
   interfaceSection.appendChild(createSwitchRow({
     checked: draft.toasts.enabled,
     label: t('general.toasts'),

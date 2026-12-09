@@ -9,7 +9,7 @@ Four screenshots are required before the first public release. No images are com
 | `menu.png` | The share menu open over a post on a supported site | Show the Telegram button, the open menu with all six actions, and enough of the post to make the context clear |
 | `settings.png` | The settings panel, General or Sharing tab | Show the tab rail and a representative set of controls |
 | `toast.png` | The toast after a copy action | Use "Screenshot copied" or "Link copied"; include the persistent **Open Telegram** action when present |
-| `dark.png` | Any of the above in the site's dark theme | Prefer the menu or the settings panel; show that the injected UI follows the site theme |
+| `dark.png` | Any of the above with the interface theme set to Dark | Prefer the menu or the settings panel; show that the injected UI follows the `theme` setting rather than the site |
 
 Suggested layout in the README: `menu.png` and `settings.png` side by side, `toast.png` and `dark.png` side by side.
 

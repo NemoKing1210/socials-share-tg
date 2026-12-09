@@ -34,6 +34,7 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/app.js` | Composition root; registers adapters and boots features. Stays free of CSS |
 | `src/core/constants.js` | `DEFAULT_SETTINGS`, `SETTINGS_KEY`, site ids, locale list, limits, Telegram endpoints |
 | `src/core/settings.js` | Persistence and normalisation: load/save/import, defaults on unknown values, clamping |
+| `src/core/theme.js` | Resolves the `theme` setting for injected UI; `auto` follows the OS colour scheme, not the page |
 | `src/core/bus.js` | Tiny pub/sub for `settings:*`, `menu:*`, `screenshot:*` events |
 | `src/core/logger/` | `SST-####` diagnostic codes, sanitisation, 300-entry ring buffer, off by default |
 | `src/i18n/meta.js` | Supported locales, browser-tag aliases, native display names |
@@ -71,7 +72,7 @@ These rules keep the page-facing, network-facing and persistence-facing code apa
 | `src/utils/image.js` | Blob/data-URL conversion, image loading, canvas fitting, PNG encoding |
 | `src/utils/navigation.js` | `watchNavigation()` for History API, framework SPA events, Navigation API and an opt-in address poll |
 | `src/utils/scrollLock.js` | Body scroll lock used by modal UI |
-| `src/utils/theme.js` | Host page theme detection and the matching `sst-theme-*` class |
+| `src/utils/theme.js` | Host page theme detection for adapters, plus the OS preference and `sst-theme-*` class helpers used by the `theme` setting |
 | `src/utils/text.js` | `trimShareText()` and `applyTemplate()` |
 | `src/utils/url.js` | `toAbsoluteUrl()`, `isHttpUrl()` |
 | `src/styles/tokens.css` | `--sst-*` design tokens; every surface lives in both the light `:root` and the dark `.sst-theme-dark` blocks |
@@ -112,7 +113,7 @@ Rules:
 - `getCaptureNode` is the tightest element that represents the post without sticky headers, navigation, pressed states or the injected button. On a YouTube watch page that is `ytd-watch-metadata` (falling back to `#primary`, then `#player`), never the whole `ytd-watch-flexy`: the player is dropped by the capture filter anyway, and the sidebar and comments make the capture large enough to time out.
 - `getMedia` returns absolute URLs in display order and must not fetch anything. A video poster is an ordinary image entry.
 - `getMountPoint` returns the element next to which the button is inserted; if missing, the lifecycle falls back to the post footer.
-- `getTheme` reports the site's current theme so the menu and capture background match it.
+- `getTheme` reports the site's current theme. It is site information; our injected UI ignores it and follows the `theme` setting instead.
 - Every method must be total: bad input, a detached node or a changed selector yields the documented safe default instead of throwing.
 
 Resolution order in `sites/index.js`: host-suffix match, then `match(loc)` predicate, then the generic adapter if `sites.generic` is enabled. A named adapter is resolved even when its site setting is off; the share-button lifecycle tears it down.
@@ -165,7 +166,7 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 3. Normalisation is total: unknown values fall back to defaults; numbers are clamped to the documented ranges; action and site keys are kept to exactly the known set.
 4. `saveSettings()` normalises and writes; it never emits events. The caller emits the `settings:*` bus events after a successful save.
 5. The settings panel edits a draft (`getDraft()`), renders registered pages through `registerPage()`, and writes only on Save. Import runs through `normalizeImportedSettings()` so a malformed or older backup cannot inject unknown values. The dock width is `panel.width`, normalised to 380–1200 px; the draft keeps the user's chosen width and the renderer caps it at 65% of the viewport, so resizing the window never rewrites the setting.
-6. Convenience getters (`getToastsSettings`, `getButtonSettings`, `getShareSettings`, `getScreenshotSettings`, `isSiteEnabled`, `getLanguage`) read through the same store.
+6. Convenience getters (`getToastsSettings`, `getButtonSettings`, `getShareSettings`, `getScreenshotSettings`, `isSiteEnabled`, `getLanguage`, `getThemePreference`) read through the same store. The `theme` setting is `auto` (operating-system `prefers-color-scheme`), `light` or `dark`; `core/theme.js` resolves it for every injected surface, so the host page's own theme never decides how our UI looks.
 
 ## Invariants
 
@@ -173,7 +174,7 @@ The post-image action reuses the same clipboard and fallback machinery: it proxi
 - Adapters never touch the network, storage, clipboard or UI.
 - The screenshot never leaves the browser; there is no upload path in the code.
 - All injected classes and ids are `sst-`-prefixed; the script does not restyle page classes. While the settings dock is open it adds `sst-dock-open` to `<html>` and pads `body` by the rail width so the page is pushed aside, never covered; those are the only page-level rules besides the `sst-busy` capture hide. A drag adds `sst-dock-resizing` to `<html>` for the duration, which suspends the page's padding transition.
-- Every settings colour comes from a token. `tokens.css` scopes a Telegram palette to `.sst-panel`, `.sst-confirm` and `.sst-menu` (light and, through `.sst-theme-dark`, dark), so the share menu reads as part of the settings rail; the toasts and preview modal keep the neutral shared palette.
+- Every settings colour comes from a token. `tokens.css` scopes a Telegram palette to `.sst-panel`, `.sst-confirm` and `.sst-menu` (light and, through `.sst-theme-dark`, dark), so the share menu reads as part of the settings rail; the toasts and preview modal keep the neutral shared palette. The `sst-theme-*` class on every injected root comes from the `theme` setting (`auto` = operating system), never from the host page.
 - Storage key is `sst_settings_v1`; injected CSS prefix is `sst-`.
 - Every locale has the same keys in the same order; English is the reference and fallback.
 - Clipboard writes happen only from a user gesture.

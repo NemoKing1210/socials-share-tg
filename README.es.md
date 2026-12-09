@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.2-blue)](CHANGELOG.md)
 
 Un userscript que añade un botón para compartir en Telegram a las publicaciones de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr y Medium. Un clic envía un enlace con texto de vista previa, copia el texto de la publicación o pone en el portapapeles una captura PNG —o la propia imagen de la publicación— lista para pegar en cualquier chat de Telegram.
 
@@ -81,11 +81,12 @@ La captura se copia al portapapeles; Telegram **no** se abre automáticamente. D
 
 ## Ajustes
 
-El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localStorage` como alternativa. El panel se abre desde el comando de menú del script en el gestor o desde los elementos **Ajustes** / **Acerca del script** del menú de compartir. Se abre a la derecha y desplaza la página, de modo que sigue siendo usable mientras comparas los ajustes con ella; arrastra su borde izquierdo para cambiar su ancho (720 px por defecto, 380–1200 px) y adopta el tema claro u oscuro del sitio. Las pestañas se agrupan bajo General, Publicación y Sistema, cada página abre con una breve descripción y la pestaña Publicación muestra una vista previa del mensaje que se enviará a Telegram y permite ocultar o reordenar cada elemento del menú de compartir (flechas o arrastrar). El panel edita un borrador; solo **Guardar** escribe los cambios y lo cierra, mientras **Cancelar**, el botón de cerrar o Escape descartan el borrador. La pestaña «Sitios» enlaza cada sitio con su página de inicio, para abrirla en una pestaña nueva sin salir del panel.
+El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localStorage` como alternativa. El panel se abre desde el comando de menú del script en el gestor o desde los elementos **Ajustes** / **Acerca del script** del menú de compartir. Se abre a la derecha y desplaza la página, de modo que sigue siendo usable mientras comparas los ajustes con ella; arrastra su borde izquierdo para cambiar su ancho (720 px por defecto, 380–1200 px) y usa el tema elegido en los ajustes de interfaz: «Auto» (predeterminado) sigue el sistema del dispositivo, mientras que «Claro» y «Oscuro» lo fijan. Las pestañas se agrupan bajo General, Publicación y Sistema, cada página abre con una breve descripción y la pestaña Publicación muestra una vista previa del mensaje que se enviará a Telegram y permite ocultar o reordenar cada elemento del menú de compartir (flechas o arrastrar). El panel edita un borrador; solo **Guardar** escribe los cambios y lo cierra, mientras **Cancelar**, el botón de cerrar o Escape descartan el borrador. La pestaña «Sitios» enlaza cada sitio con su página de inicio, para abrirla en una pestaña nueva sin salir del panel.
 
 | Clave | Valor predeterminado | Notas |
 |-------|----------------------|-------|
 | `language` | `auto` | `auto` o uno de `en`, `ru`, `de`, `es`, `fr`, `pt-BR`, `zh-CN`, `ja`, `ko`, `pl` |
+| `theme` | `auto` | `auto` sigue el sistema operativo; `light` y `dark` fijan el tema de la interfaz |
 | `enabled` | `true` | Interruptor general de todo el script |
 | `logging.enabled` | `false` | Registro de diagnóstico (códigos `SST-####`); desactivado por defecto |
 | `toasts.enabled` | `true` | Mostrar avisos breves después de una acción |

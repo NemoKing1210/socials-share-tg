@@ -90,6 +90,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Mostrar el botón de compartir en los sitios compatibles',
   'general.language': 'Idioma',
   'general.languageDesc': 'Idioma de la interfaz. «Auto» sigue el idioma del navegador.',
+  'general.theme': 'Tema',
+  'general.themeDesc': 'Tema de los paneles y menús del script. «Auto» sigue el sistema del dispositivo.',
   'general.logging': 'Registro de diagnóstico',
   'general.loggingDesc': 'Registrar códigos de diagnóstico (SST-####) para informes de errores',
   'general.toasts': 'Notificaciones',
@@ -217,6 +219,11 @@ export default Object.freeze({
   'toastPos.bottom-left': 'Abajo a la izquierda',
   'toastPos.top-right': 'Arriba a la derecha',
   'toastPos.top-left': 'Arriba a la izquierda',
+
+  // Modos de tema
+  'themeMode.auto': 'Auto (sistema)',
+  'themeMode.light': 'Claro',
+  'themeMode.dark': 'Oscuro',
 
   // Palabras comunes
   'common.auto': 'Auto',

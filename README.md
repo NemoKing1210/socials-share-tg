@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.2-blue)](CHANGELOG.md)
 
 A userscript that adds a Telegram share button to posts on X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr and Medium. One click sends a link with preview text, copies the post text, or puts a PNG screenshot — or the post's own image — on the clipboard, ready to paste into any Telegram chat.
 
@@ -81,11 +81,12 @@ The screenshot is copied to the clipboard; Telegram is **not** opened automatica
 
 ## Settings
 
-Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from the **Settings** / **About the script** items in the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the site's light or dark theme. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram and lets you hide or reorder every item of the share menu (arrow buttons or drag). The dock edits a draft; only **Save** writes changes and closes it, while **Cancel**, the close button or Escape discard the draft. The Sites tab links each site to its home page, so you can open it in a new tab without leaving the dock.
+Settings are stored by the userscript manager under `sst_settings_v1` with a `localStorage` fallback. Open the dock from the manager's script menu command, or from the **Settings** / **About the script** items in the share menu. The dock opens on the right and pushes the page aside, so the page stays usable while you compare settings with it; drag its left edge to resize it (720 px by default, 380–1200 px), and it follows the interface theme chosen in Settings: Auto (the default) follows your device system, while Light and Dark pin it. Tabs are grouped under Main, Publishing and System headers, each page opens with a short description, and the Sharing tab previews the message that will be sent to Telegram and lets you hide or reorder every item of the share menu (arrow buttons or drag). The dock edits a draft; only **Save** writes changes and closes it, while **Cancel**, the close button or Escape discard the draft. The Sites tab links each site to its home page, so you can open it in a new tab without leaving the dock.
 
 | Key | Default | Notes |
 |-----|---------|-------|
 | `language` | `auto` | `auto` or one of `en`, `ru`, `de`, `es`, `fr`, `pt-BR`, `zh-CN`, `ja`, `ko`, `pl` |
+| `theme` | `auto` | `auto` follows the operating system; `light` and `dark` pin the interface theme |
 | `enabled` | `true` | Master switch for the whole script |
 | `logging.enabled` | `false` | Diagnostic log (`SST-####` codes); off by default |
 | `toasts.enabled` | `true` | Show short notifications after an action |

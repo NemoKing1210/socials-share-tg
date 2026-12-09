@@ -26,7 +26,7 @@
  */
 import { t } from '../i18n/index.js';
 import { el, toArray } from '../utils/dom.js';
-import { pageThemeClass } from '../utils/theme.js';
+import { currentThemeClass } from '../core/theme.js';
 import { lockPageScroll, unlockPageScroll } from '../utils/scrollLock.js';
 import { ACTION_ICONS, telegramIcon } from './icons.js';
 
@@ -386,7 +386,6 @@ export function isSharePreviewOpen() {
  * @param {Promise<Blob>|null} [options.image] resolves to the picture that
  *   will be sent (screenshot or first post image)
  * @param {string} [options.alt] image alternative text
- * @param {'light'|'dark'|null} [options.theme] host site theme
  * @param {Function} [options.onSend] runs the action the preview describes;
  *   adds the footer's Send button. Called once, after the dialog closes.
  * @returns {void}
@@ -401,10 +400,7 @@ export function openSharePreview(options = {}) {
   const previouslyFocused = documentRef.activeElement || null;
   const parts = buildDialog(opts);
 
-  const theme = opts.theme;
-  if (theme === 'dark') parts.root.classList.add('sst-theme-dark');
-  else if (theme === 'light') parts.root.classList.add('sst-theme-light');
-  else parts.root.classList.add(pageThemeClass());
+  parts.root.classList.add(currentThemeClass());
 
   const session = {
     root: parts.root,

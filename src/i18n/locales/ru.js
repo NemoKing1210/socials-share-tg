@@ -90,6 +90,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Показывать кнопку отправки на поддерживаемых сайтах',
   'general.language': 'Язык',
   'general.languageDesc': 'Язык интерфейса. «Авто» — по языку браузера.',
+  'general.theme': 'Тема',
+  'general.themeDesc': 'Тема панелей и меню скрипта. «Авто» — по системной теме устройства.',
   'general.logging': 'Диагностический журнал',
   'general.loggingDesc': 'Записывать диагностические коды (SST-####) для сообщений об ошибках',
   'general.toasts': 'Уведомления',
@@ -217,6 +219,11 @@ export default Object.freeze({
   'toastPos.bottom-left': 'Снизу слева',
   'toastPos.top-right': 'Сверху справа',
   'toastPos.top-left': 'Сверху слева',
+
+  // Режимы темы
+  'themeMode.auto': 'Авто (системная)',
+  'themeMode.light': 'Светлая',
+  'themeMode.dark': 'Тёмная',
 
   // Общие слова
   'common.auto': 'Авто',

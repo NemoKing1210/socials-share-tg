@@ -56,6 +56,16 @@ function makeBlob(window) {
   return new window.Blob(['pixels'], { type: 'image/png' });
 }
 
+/** Make `auto` resolve to `dark` or `light`, returning a restore function. */
+function stubSystemTheme(dark) {
+  const original = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: dark === true });
+  return () => {
+    if (original === undefined) delete globalThis.matchMedia;
+    else globalThis.matchMedia = original;
+  };
+}
+
 test('opening builds the dialog, object-URL image, copy button and download link', () => {
   const { window, document, cleanup } = installDom('<button id="opener">open</button>');
   const stubs = stubObjectUrls(window);
@@ -113,11 +123,12 @@ test('opening builds the dialog, object-URL image, copy button and download link
   }
 });
 
-test('the preview modal follows the host page theme', () => {
+test('the preview modal follows the theme setting, not the host page', () => {
   const { window, document, cleanup } = installDom(
-    '<meta name="color-scheme" content="dark"><button id="opener">open</button>',
+    '<meta name="color-scheme" content="light"><button id="opener">open</button>',
   );
   const stubs = stubObjectUrls(window);
+  const restoreTheme = stubSystemTheme(true);
 
   try {
     openPreviewModal({ blob: makeBlob(window), filename: 'post.png' });
@@ -128,6 +139,7 @@ test('the preview modal follows the host page theme', () => {
   } finally {
     closePreviewModal();
     stubs.restore();
+    restoreTheme();
     cleanup();
   }
 });

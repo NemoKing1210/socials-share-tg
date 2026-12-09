@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.13.2] — 2026-12-09
+
+### Changed
+
+- **The blur around the active post is stronger.** The backdrop blur that isolates the post rises from 2 px to 6 px, so the surrounding page recedes further while the post itself stays crisp inside the cut-out.
+
+## [0.13.1] — 2026-12-09
+
+### Changed
+
+- **The active-post highlight dims and blurs the page more.** The scrim around the post is darker and now adds a slight 2 px backdrop blur, so the selected post stands out more clearly. The cut-out keeps the post itself bright and crisp.
+
+## [0.13.0] — 2026-12-09
+
+### Added
+
+- **A theme setting for the script's own interface.** Settings → General now offers Auto, Light and Dark. Auto is the default and follows the operating system's light/dark preference — not the host site's theme — so the dock, share menu, toasts, preview dialogs and confirmation dialog stay consistent across sites. Light and Dark pin the interface regardless of the system, and changing the value previews it on the open dock before Save. The setting is translated into all ten languages.
+
 ## [0.12.4] — 2026-12-09
 
 ### Changed
@@ -239,6 +257,9 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.13.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.13.2
+[0.13.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.13.1
+[0.13.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.13.0
 [0.12.4]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.4
 [0.12.3]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.3
 [0.12.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.2

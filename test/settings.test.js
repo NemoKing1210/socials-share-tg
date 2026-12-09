@@ -29,6 +29,18 @@ test('unknown language, scale and toast position fall back to defaults', async (
   assert.equal(out.toasts.position, 'bottom-right');
 });
 
+test('the theme setting defaults to auto and rejects unknown values', async () => {
+  freshStorage();
+  const { normalizeImportedSettings, getThemePreference } =
+    await import('../src/core/settings.js');
+  assert.equal(normalizeImportedSettings({}).theme, 'auto');
+  assert.equal(normalizeImportedSettings({ theme: 'light' }).theme, 'light');
+  assert.equal(normalizeImportedSettings({ theme: 'dark' }).theme, 'dark');
+  assert.equal(normalizeImportedSettings({ theme: 'sepia' }).theme, 'auto');
+  assert.equal(normalizeImportedSettings({ theme: 1 }).theme, 'auto');
+  assert.equal(getThemePreference(), 'auto');
+});
+
 test('site keys are whitelisted and missing ones get defaults', async () => {
   freshStorage();
   const { normalizeImportedSettings } = await import('../src/core/settings.js');

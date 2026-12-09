@@ -90,6 +90,8 @@ export default Object.freeze({
   'general.enabledDesc': 'Die Teilen-Schaltfläche auf unterstützten Websites anzeigen',
   'general.language': 'Sprache',
   'general.languageDesc': 'Sprache der Oberfläche. „Auto“ folgt dem Browser.',
+  'general.theme': 'Darstellung',
+  'general.themeDesc': 'Darstellung der Skript-Panels und -Menüs. „Auto“ folgt dem System des Geräts.',
   'general.logging': 'Diagnoseprotokoll',
   'general.loggingDesc': 'Diagnosecodes (SST-####) für Fehlerberichte aufzeichnen',
   'general.toasts': 'Benachrichtigungen',
@@ -217,6 +219,11 @@ export default Object.freeze({
   'toastPos.bottom-left': 'Unten links',
   'toastPos.top-right': 'Oben rechts',
   'toastPos.top-left': 'Oben links',
+
+  // Darstellungsmodi
+  'themeMode.auto': 'Auto (System)',
+  'themeMode.light': 'Hell',
+  'themeMode.dark': 'Dunkel',
 
   // Allgemeine Wörter
   'common.auto': 'Auto',

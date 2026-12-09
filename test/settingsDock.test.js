@@ -5,9 +5,10 @@ import {
   closeSettingsPanel,
   isSettingsPanelOpen,
   openSettingsPanel,
+  refreshSettingsTheme,
   registerPage,
 } from '../src/features/settings/panel.js';
-import { createSwitchRow } from '../src/features/settings/controls.js';
+import { createSelect, createSwitchRow } from '../src/features/settings/controls.js';
 import { DOCK_DEFAULT, DOCK_MAX, DOCK_MIN } from '../src/features/settings/dock.js';
 
 let env = null;
@@ -49,6 +50,16 @@ function setViewport(width) {
     configurable: true,
     value: width,
   });
+}
+
+/** Make `auto` resolve to `dark` or `light`, returning a restore function. */
+function stubSystemTheme(dark) {
+  const original = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: dark === true });
+  return () => {
+    if (original === undefined) delete globalThis.matchMedia;
+    else globalThis.matchMedia = original;
+  };
 }
 
 test('the settings panel opens as a right-hand dock, not a modal', () => {
@@ -149,8 +160,9 @@ test('resizing the window switches between docked and full rail', () => {
   }
 });
 
-test('the dock follows the site theme on a dark page', () => {
-  setup('<meta name="color-scheme" content="dark">');
+test('the dock follows the system theme in auto, not the site', () => {
+  setup('<meta name="color-scheme" content="light">');
+  const restoreTheme = stubSystemTheme(true);
   try {
     registerGeneral();
     openSettingsPanel('general');
@@ -160,11 +172,13 @@ test('the dock follows the site theme on a dark page', () => {
     assert.equal(dock.classList.contains('sst-theme-light'), false);
   } finally {
     teardown();
+    restoreTheme();
   }
 });
 
-test('the dock follows the site theme on a light page', () => {
-  setup('<meta name="color-scheme" content="light">');
+test('the dock stays light when the system is light, even on a dark page', () => {
+  setup('<meta name="color-scheme" content="dark">');
+  const restoreTheme = stubSystemTheme(false);
   try {
     registerGeneral();
     openSettingsPanel('general');
@@ -174,11 +188,51 @@ test('the dock follows the site theme on a light page', () => {
     assert.equal(dock.classList.contains('sst-theme-dark'), false);
   } finally {
     teardown();
+    restoreTheme();
   }
 });
 
-test('the confirm dialog inherits the site theme', async () => {
-  setup('<meta name="color-scheme" content="dark">');
+test('changing the theme row previews it on the open dock', () => {
+  setup();
+  const restoreTheme = stubSystemTheme(false);
+  try {
+    registerPage({
+      id: 'theme',
+      render: (body, draft) => {
+        body.appendChild(createSelect({
+          options: [
+            { value: 'auto', label: 'Auto' },
+            { value: 'dark', label: 'Dark' },
+          ],
+          value: draft.theme,
+          label: 'Theme',
+          onChange: (value) => {
+            draft.theme = value;
+            refreshSettingsTheme();
+          },
+        }));
+      },
+    });
+    openSettingsPanel('theme');
+
+    const dock = document.querySelector('.sst-dock');
+    assert.equal(dock.classList.contains('sst-theme-light'), true);
+
+    const select = document.querySelector('.sst-dock select');
+    select.value = 'dark';
+    select.dispatchEvent(new env.window.Event('change', { bubbles: true }));
+
+    assert.equal(dock.classList.contains('sst-theme-dark'), true);
+    assert.equal(dock.classList.contains('sst-theme-light'), false);
+  } finally {
+    teardown();
+    restoreTheme();
+  }
+});
+
+test('the confirm dialog follows the system theme in auto', async () => {
+  setup('<meta name="color-scheme" content="light">');
+  const restoreTheme = stubSystemTheme(true);
   try {
     const { confirmDialog } = await import('../src/features/settings/confirm.js');
     const promise = confirmDialog({ title: 'Reset?', confirmLabel: 'Yes' });
@@ -188,11 +242,13 @@ test('the confirm dialog inherits the site theme', async () => {
     assert.equal(await promise, false);
   } finally {
     teardown();
+    restoreTheme();
   }
 });
 
-test('toasts inherit the site theme', async () => {
-  setup('<meta name="color-scheme" content="dark">');
+test('toasts follow the system theme in auto', async () => {
+  setup('<meta name="color-scheme" content="light">');
+  const restoreTheme = stubSystemTheme(true);
   try {
     const { showToast, resetToasts } = await import('../src/ui/toast.js');
     if (typeof resetToasts === 'function') resetToasts();
@@ -202,6 +258,7 @@ test('toasts inherit the site theme', async () => {
     assert.equal(container.classList.contains('sst-theme-dark'), true);
   } finally {
     teardown();
+    restoreTheme();
   }
 });
 

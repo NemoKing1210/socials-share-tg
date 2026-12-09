@@ -22,7 +22,7 @@ import { createIcon } from './icons.js';
  * back, and Enter on the eye opens the preview; a mouse click does the same
  * without selecting the action.
  *
- * `theme` is the host site's theme ('light' | 'dark' | null). A non-null
+ * `theme` is the resolved `theme` setting ('light' | 'dark' | null). A non-null
  * theme adds the matching `sst-theme-*` class; `null` lets the stylesheet
  * follow `prefers-color-scheme`.
  *
@@ -88,7 +88,7 @@ export function isShareMenuOpen() {
  * @param {HTMLElement} options.anchor Element the menu is positioned against.
  * @param {Array<object|null>} [options.items] Menu entries and separators.
  * @param {Function} [options.onClose] Called once when this menu closes.
- * @param {'light'|'dark'|null} [options.theme] Host site theme.
+ * @param {'light'|'dark'|null} [options.theme] Resolved interface theme.
  * @param {'anchor'|'center'|'post'} [options.placement] Where the popover sits.
  * @param {HTMLElement|null} [options.returnFocus] Element that gets focus back
  *   on Escape; defaults to the anchor.

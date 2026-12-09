@@ -50,14 +50,24 @@ function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+/** Make `auto` resolve to `dark` or `light`, returning a restore function. */
+function stubSystemTheme(dark) {
+  const original = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: dark === true });
+  return () => {
+    if (original === undefined) delete globalThis.matchMedia;
+    else globalThis.matchMedia = original;
+  };
+}
+
 test('the link-and-text preview shows the message bubble and the link card', () => {
   const { document, cleanup } = installDom();
+  const restoreTheme = stubSystemTheme(true);
   try {
     openSharePreview({
       title: 'Send link and text',
       text: 'Hello world',
       link: { url: 'https://x.com/a/status/1', site: 'X (Twitter)', title: 'Hello title' },
-      theme: 'dark',
     });
 
     assert.equal(isSharePreviewOpen(), true);
@@ -90,6 +100,7 @@ test('the link-and-text preview shows the message bubble and the link card', () 
   } finally {
     closeSharePreview();
     cleanup();
+    restoreTheme();
   }
 });
 
@@ -357,17 +368,20 @@ test('opening a second preview closes the first and keeps one dialog', () => {
   }
 });
 
-test('the dialog follows the page theme when none is passed', () => {
-  const { document, cleanup } = installDom('<meta name="color-scheme" content="dark">');
+test('the dialog follows the theme setting, not the page theme', () => {
+  const { document, cleanup } = installDom('<meta name="color-scheme" content="light">');
+  const restoreTheme = stubSystemTheme(true);
   try {
     openSharePreview({ title: 'Themed', text: 'hello' });
     assert.equal(
       document.querySelector('.sst-shareview').classList.contains('sst-theme-dark'),
       true,
+      'auto follows the system even when the page is light',
     );
   } finally {
     closeSharePreview();
     cleanup();
+    restoreTheme();
   }
 });
 

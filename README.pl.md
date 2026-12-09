@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.13.2-blue)](CHANGELOG.md)
 
 Userscript dodający przycisk udostępniania w Telegramie do wpisów w X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr i Medium. Jedno kliknięcie wysyła link z tekstem podglądu, kopiuje tekst wpisu albo umieszcza w schowku zrzut PNG — lub obraz z wpisu — gotowy do wklejenia w dowolnym czacie Telegrama.
 
@@ -81,11 +81,12 @@ Zrzut jest kopiowany do schowka; Telegram **nie** otwiera się automatycznie. Na
 
 ## Ustawienia
 
-Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez pozycje **Ustawienia** / **O skrypcie** w menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a podąża za jasnym lub ciemnym motywem witryny. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama i pozwala ukryć lub zmienić kolejność każdej pozycji menu udostępniania (strzałki lub przeciąganie). Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany i zamyka panel, a **Anuluj**, przycisk zamknięcia lub Esc odrzucają wersję roboczą. Karta Witryny zawiera link do strony głównej każdego serwisu, którą można otworzyć w nowej karcie bez zamykania panelu.
+Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`, z `localStorage` jako rozwiązaniem zapasowym. Panel otwiera się z polecenia menu skryptu w menedżerze albo przez pozycje **Ustawienia** / **O skrypcie** w menu udostępniania. Otwiera się po prawej i odsuwa stronę, więc można z niej korzystać, porównując ustawienia; przeciągnij jego lewą krawędź, aby zmienić szerokość (domyślnie 720 px, 380–1200 px), a używa motywu wybranego w ustawieniach interfejsu: „Auto” (domyślnie) podąża za systemem urządzenia, a „Jasny” i „Ciemny” go ustalają. Karty są pogrupowane pod nagłówkami Ogólne, Publikowanie i System, każda strona zaczyna się od krótkiego opisu, a karta Publikowanie pokazuje podgląd wiadomości wysyłanej do Telegrama i pozwala ukryć lub zmienić kolejność każdej pozycji menu udostępniania (strzałki lub przeciąganie). Panel edytuje wersję roboczą; tylko **Zapisz** zapisuje zmiany i zamyka panel, a **Anuluj**, przycisk zamknięcia lub Esc odrzucają wersję roboczą. Karta Witryny zawiera link do strony głównej każdego serwisu, którą można otworzyć w nowej karcie bez zamykania panelu.
 
 | Klucz | Domyślnie | Uwagi |
 |-------|-----------|-------|
 | `language` | `auto` | `auto` lub jeden z `en`, `ru`, `de`, `es`, `fr`, `pt-BR`, `zh-CN`, `ja`, `ko`, `pl` |
+| `theme` | `auto` | `auto` podąża za systemem operacyjnym; `light` i `dark` ustalają motyw interfejsu |
 | `enabled` | `true` | Główny wyłącznik całego skryptu |
 | `logging.enabled` | `false` | Dziennik diagnostyczny (kody `SST-####`); domyślnie wyłączony |
 | `toasts.enabled` | `true` | Pokazuj krótkie powiadomienia po akcji |

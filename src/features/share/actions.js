@@ -152,32 +152,14 @@ function resolveContext(ctx) {
 }
 
 /**
- * Read the host site's theme for a preview dialog, never throwing.
- *
- * @param {unknown} adapter
- * @param {unknown} post
- * @returns {'light'|'dark'|null}
- */
-function readTheme(adapter, post) {
-  try {
-    const fn = adapter && typeof adapter === 'object' ? adapter.getTheme : null;
-    const value = typeof fn === 'function' ? fn.call(adapter, post) : null;
-    return value === 'light' || value === 'dark' ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * Open the preview dialog, swallowing any failure: a broken preview must not
- * break the menu.
+ * break the menu. The dialog takes its theme from the `theme` setting itself.
  *
- * @param {{ adapter: unknown, post: unknown }} ctx
  * @param {{ title: string, text?: string, link?: object|null, image?: Promise<Blob>, alt?: string }} options
  */
-function previewDialog(ctx, options) {
+function previewDialog(options) {
   try {
-    openSharePreview({ ...options, theme: readTheme(ctx.adapter, ctx.post) });
+    openSharePreview(options);
   } catch {
     /* a preview is never worth an exception */
   }
@@ -205,7 +187,7 @@ function payloadPreview(ctx, { title, withText, withLink, onSend }) {
     } catch {
       /* an unreadable post previews as an empty message */
     }
-    previewDialog(ctx, {
+    previewDialog({
       title: typeof label === 'string' && label !== '' ? label : title,
       text,
       link,
@@ -241,7 +223,7 @@ function mediaPreview(ctx, factory, title, alt, onSend) {
     }
     // The dialog consumes the rejection; this catch only ties the promise.
     image.catch(() => {});
-    previewDialog(ctx, {
+    previewDialog({
       title: typeof label === 'string' && label !== '' ? label : title,
       image,
       alt,
