@@ -6,6 +6,7 @@
 import {
   BUTTON_CUSTOM_COLOR_DEFAULT,
   BUTTON_STYLES,
+  DEFAULT_HOTKEY_COMBO,
   PANEL_WIDTH_MAX,
   PANEL_WIDTH_MIN,
   SUPPORTED_LANGUAGES,
@@ -16,6 +17,7 @@ import { LOCALE_NATIVE_NAMES } from '../../../i18n/meta.js';
 import { telegramIcon } from '../../../ui/icons.js';
 import {
   createColorInput,
+  createHotkeyInput,
   createNumberInput,
   createRow,
   createSection,
@@ -218,5 +220,38 @@ export function renderGeneral(container, draft = getDraft()) {
     label: t('settings.width'),
     hint: t('settings.widthHint', { min: PANEL_WIDTH_MIN, max: PANEL_WIDTH_MAX }),
     control: widthInput,
+  }));
+
+  // The keyboard shortcut is its own section: it changes how the whole feature
+  // is opened, not the look of the button or the panel.
+  if (!draft.hotkey || typeof draft.hotkey !== 'object') {
+    draft.hotkey = { enabled: false, combo: DEFAULT_HOTKEY_COMBO };
+  }
+  const shortcutSection = createSection({
+    title: t('hotkey.section'),
+    hint: t('hotkey.sectionHint'),
+  });
+  container.appendChild(shortcutSection);
+
+  shortcutSection.appendChild(createSwitchRow({
+    checked: draft.hotkey.enabled,
+    label: t('hotkey.enabled'),
+    hint: t('hotkey.enabledDesc'),
+    onChange: (value) => {
+      draft.hotkey.enabled = value;
+    },
+  }));
+
+  shortcutSection.appendChild(createRow({
+    label: t('hotkey.combo'),
+    hint: t('hotkey.comboDesc'),
+    control: createHotkeyInput({
+      value: draft.hotkey.combo,
+      defaultValue: DEFAULT_HOTKEY_COMBO,
+      label: t('hotkey.combo'),
+      onChange: (value) => {
+        draft.hotkey.combo = value;
+      },
+    }),
   }));
 }

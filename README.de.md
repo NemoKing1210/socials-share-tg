@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 Ein Userscript, das eine Telegram-Schaltfläche an Beiträge in X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr und Medium anfügt. Ein Klick sendet einen Link mit Vorschautext, kopiert den Beitragstext oder legt einen PNG-Screenshot — oder das Bild des Beitrags — in die Zwischenablage, bereit zum Einfügen in einen beliebigen Telegram-Chat.
 
@@ -71,6 +71,8 @@ Ein Klick auf die Telegram-Schaltfläche öffnet ein per Tastatur bedienbares Me
 
 Unter den Aktionen stehen Einstellungen und Über das Skript. Die vier Sendeaktionen (Link und Text, Nur Link, Screenshot und Bild) haben rechts in ihrer Zeile eine kleine Augenschaltfläche, die beim Überfahren oder Fokussieren der Zeile erscheint: Der Tooltip **Vorschau** und der Dialog zeigen genau, was gesendet wird — die Telegram-Nachricht mit Linkkarte oder das vorbereitete Bild —, ohne etwas zu senden oder zu kopieren.
 
+Jede Aktionszeile zeigt außerdem eine Ziffer 1–9; ein Druck auf die Ziffer führt die Aktion bei geöffnetem Menü sofort aus. Ein Tastenkürzel kann dasselbe Menü für den Beitrag öffnen, der der Bildschirmmitte am nächsten liegt (standardmäßig aus, `Strg+S`, änderbar unter Einstellungen → Allgemein): Der Rest der Seite wird abgedunkelt, und das Menü erscheint neben dem Beitrag (mittig, wenn die Seite nur einen Beitrag enthält).
+
 ### Was „Screenshot senden“ bedeutet
 
 Der Beitrag wird lokal im Browser mit [`modern-screenshot`](https://github.com/qq15725/modern-screenshot) gerastert. Alle für die Aufnahme benötigten Bilder werden über die Anfrage-API des Userscript-Managers geladen, damit das Canvas nicht „verschmutzt“ wird. Es wird nichts irgendwohin hochgeladen.
@@ -93,6 +95,8 @@ Die Einstellungen werden vom Userscript-Manager unter `sst_settings_v1` gespeich
 | `button.customColor` | `#229ED9` | Hex-Farbe für den Stil `custom` |
 | `button.showTooltip` | `true` | Tooltip bei Hover und Fokus |
 | `panel.width` | `720` | Gewählte Breite des Panels in CSS-Pixeln (380–1200); die angezeigte Breite ist auf 65 % des Fensters begrenzt |
+| `hotkey.enabled` | `false` | Teilen-Menü per Tastenkürzel öffnen |
+| `hotkey.combo` | `ctrl+s` | Das aufgezeichnete Kürzel; muss Strg, Alt oder Meta enthalten |
 | `share.target` | `web` | `web` öffnet Telegram Web; `desktop` öffnet die Telegram-Desktop-App |
 | `share.textTemplate` | `{text}` | Token: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; höchstens 500 Zeichen |
 | `share.textTrim` | `1000` | Zeichenlimit für den Beitragstext (0–2000) |

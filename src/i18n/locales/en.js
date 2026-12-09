@@ -105,6 +105,16 @@ export default Object.freeze({
   'general.buttonColor': 'Button colour',
   'general.buttonColorDesc': 'Used by the custom style',
 
+  // Keyboard shortcut
+  'hotkey.section': 'Keyboard shortcut',
+  'hotkey.sectionHint': 'Open the share menu for the post in the middle of the screen.',
+  'hotkey.enabled': 'Open the menu with a shortcut',
+  'hotkey.enabledDesc': 'Off by default. Works on supported sites and acts on the post closest to the centre of the screen.',
+  'hotkey.combo': 'Shortcut',
+  'hotkey.comboDesc': 'Click and press a combination with Ctrl, Alt or Meta.',
+  'hotkey.recording': 'Press keys…',
+  'hotkey.reset': 'Reset',
+
   // Sites
   'sites.desc': 'Sites where the share button is shown',
   'sites.generic': 'Generic mode',

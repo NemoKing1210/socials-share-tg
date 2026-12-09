@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 Userscript, который добавляет кнопку отправки в Telegram к постам в X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr и Medium. Одно нажатие отправляет ссылку с текстом-превью, копирует текст поста или кладёт в буфер обмена PNG-скриншот либо картинку из поста — остаётся только вставить её в любой чат Telegram.
 
@@ -71,6 +71,8 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 
 Ниже действий доступны «Настройки» и «О скрипте». У четырёх действий отправки (ссылка и текст, только ссылка, скриншот и картинка) справа в строке есть кнопка-глаз, появляющаяся при наведении или фокусе на строке: подсказка **«Предпросмотр»** и диалог показывают, что именно будет отправлено — сообщение и карточку ссылки в Telegram или подготовленное изображение, — ничего не отправляя и не копируя.
 
+У каждого действия в меню есть номер от 1 до 9; нажатие цифры при открытом меню сразу запускает действие. Горячая клавиша может открыть это же меню для поста ближе всего к центру экрана (по умолчанию выключена, `Ctrl+S`, меняется в «Настройки → Общие»): остальная страница затемняется, а меню появляется рядом с постом (по центру, если на странице один пост).
+
 ### Что означает «Отправить скриншот»
 
 Пост растрируется локально в браузере с помощью [`modern-screenshot`](https://github.com/qq15725/modern-screenshot). Все картинки, нужные для снимка, загружаются через API запросов менеджера userscript-ов, чтобы canvas не был «загрязнён». Ничего никуда не выгружается.
@@ -93,6 +95,8 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `button.customColor` | `#229ED9` | HEX-цвет для стиля `custom` |
 | `button.showTooltip` | `true` | Подсказка при наведении и фокусе |
 | `panel.width` | `720` | Выбранная ширина панели в CSS-пикселях (от 380 до 1200); отображаемая ширина ограничена 65 % окна |
+| `hotkey.enabled` | `false` | Открывать меню отправки по горячей клавише |
+| `hotkey.combo` | `ctrl+s` | Записанное сочетание; должно содержать Ctrl, Alt или Meta |
 | `share.target` | `web` | `web` открывает Telegram Web; `desktop` открывает приложение Telegram |
 | `share.textTemplate` | `{text}` | Токены: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; не более 500 символов |
 | `share.textTrim` | `1000` | Лимит текста поста в символах (0–2000) |

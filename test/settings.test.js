@@ -255,3 +255,32 @@ test('generated separator ids are recognised and normalised as dividers', async 
   assert.deepEqual(out.share.actionOrder.slice(0, 3), ['separator-1', 'linkText', 'separator-1'],
     'generated ids repeat like the legacy token');
 });
+
+test('the keyboard shortcut is off by default and normalises its combo', async () => {
+  const { DEFAULT_HOTKEY_COMBO, getDefaults } = await import('../src/core/constants.js');
+  const { normalizeImportedSettings } = await import('../src/core/settings.js');
+
+  assert.equal(DEFAULT_HOTKEY_COMBO, 'ctrl+s');
+  assert.deepEqual(getDefaults().hotkey, { enabled: false, combo: 'ctrl+s' });
+  assert.deepEqual(normalizeImportedSettings({}).hotkey, { enabled: false, combo: 'ctrl+s' });
+
+  const enabled = normalizeImportedSettings({ hotkey: { enabled: true, combo: 'Alt + M' } });
+  assert.deepEqual(enabled.hotkey, { enabled: true, combo: 'alt+m' });
+
+  // A combo with no Ctrl/Alt/Meta is not a shortcut: fall back to the default.
+  assert.equal(normalizeImportedSettings({ hotkey: { combo: 'shift+k' } }).hotkey.combo, 'ctrl+s');
+  assert.equal(normalizeImportedSettings({ hotkey: { combo: 'nonsense' } }).hotkey.combo, 'ctrl+s');
+  assert.equal(normalizeImportedSettings({ hotkey: { enabled: 'yes' } }).hotkey.enabled, false);
+  assert.equal(normalizeImportedSettings({ hotkey: null }).hotkey.enabled, false);
+});
+
+test('a hotkey setting round-trips through saveSettings', async () => {
+  freshStorage();
+  const { saveSettings, getSettings, normalizeImportedSettings } =
+    await import('../src/core/settings.js');
+  const saved = saveSettings(normalizeImportedSettings({
+    hotkey: { enabled: true, combo: 'ctrl+alt+k' },
+  }));
+  assert.deepEqual(saved.hotkey, { enabled: true, combo: 'ctrl+alt+k' });
+  assert.deepEqual(getSettings().hotkey, { enabled: true, combo: 'ctrl+alt+k' });
+});

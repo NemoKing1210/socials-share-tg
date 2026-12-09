@@ -12,11 +12,17 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const appCss = readFileSync(join(root, 'src/styles/app.css'), 'utf8');
 
-test('a previewable menu row reserves a column for the eye', () => {
-  const rule = appCss.match(/\.sst-menu__item--previewable\s*\{([^}]*)\}/);
-  assert.ok(rule, 'the previewable row has its own grid');
-  assert.match(rule[1], /18px minmax\(0, 1fr\) 28px/,
-    'the eye gets its own trailing column');
+test('a previewable menu row reserves a trailing slot for the eye', () => {
+  // The eye and the digit keycap share one trailing cluster, so the base row
+  // reserves an auto-width third column instead of a second previewable grid.
+  const rule = appCss.match(/\.sst-menu__item\s*\{([^}]*)\}/);
+  assert.ok(rule, 'the menu row grid exists');
+  assert.match(rule[1], /18px minmax\(0, 1fr\) auto/,
+    'the row has a trailing slot for the keycap and the eye');
+  const trailing = appCss.match(/\.sst-menu__trailing\s*\{([^}]*)\}/);
+  assert.ok(trailing, 'the trailing cluster exists');
+  assert.match(trailing[1], /grid-column:\s*3/,
+    'the eye gets that trailing slot');
 });
 
 test('the eye appears only while its row is active', () => {

@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': 'ボタンの色',
   'general.buttonColorDesc': 'カスタムスタイルで使用します',
 
+  // キーボードショートカット
+  'hotkey.section': 'キーボードショートカット',
+  'hotkey.sectionHint': '画面中央の投稿の共有メニューを開きます。',
+  'hotkey.enabled': 'ショートカットでメニューを開く',
+  'hotkey.enabledDesc': '既定ではオフです。対応サイトで、画面中央に最も近い投稿を対象に動作します。',
+  'hotkey.combo': 'ショートカット',
+  'hotkey.comboDesc': 'クリックして Ctrl、Alt、Meta のいずれかを含む組み合わせを押してください。',
+  'hotkey.recording': 'キーを押してください…',
+  'hotkey.reset': 'リセット',
+
   // サイト
   'sites.desc': '共有ボタンを表示するサイト',
   'sites.generic': '汎用モード',

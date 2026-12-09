@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': 'Color del botón',
   'general.buttonColorDesc': 'Se usa con el estilo propio',
 
+  // Atajo de teclado
+  'hotkey.section': 'Atajo de teclado',
+  'hotkey.sectionHint': 'Abre el menú de compartir para la publicación del centro de la pantalla.',
+  'hotkey.enabled': 'Abrir el menú con un atajo',
+  'hotkey.enabledDesc': 'Desactivado por defecto. Funciona en sitios compatibles y actúa sobre la publicación más cercana al centro de la pantalla.',
+  'hotkey.combo': 'Atajo',
+  'hotkey.comboDesc': 'Haz clic y pulsa una combinación con Ctrl, Alt o Meta.',
+  'hotkey.recording': 'Pulsa las teclas…',
+  'hotkey.reset': 'Restablecer',
+
   // Sitios
   'sites.desc': 'Sitios donde se muestra el botón de compartir',
   'sites.generic': 'Modo genérico',

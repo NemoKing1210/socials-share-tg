@@ -390,6 +390,10 @@
   transform-origin: bottom left;
 }
 
+.sst-menu--center {
+  transform-origin: center;
+}
+
 .sst-menu.sst-theme-dark {
   color: var(--sst-text);
   background: var(--sst-surface);
@@ -421,7 +425,7 @@
 
 .sst-menu__item {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   column-gap: 10px;
   /* Center, so a row without a hint keeps its label and icon on the same
      middle line; a row with a hint still stacks label over hint. */
@@ -443,11 +447,6 @@
   transition: background-color .12s ease;
 }
 
-/* Rows with a preview eye reserve a third column on the right. */
-.sst-menu__item--previewable {
-  grid-template-columns: 18px minmax(0, 1fr) 28px;
-}
-
 .sst-menu__item:hover,
 .sst-menu__item:focus {
   background: var(--sst-surface-raised);
@@ -455,18 +454,61 @@
 }
 
 /*
- * The preview eye: hidden until its row is active (hovered or focused, which
- * includes the eye itself). Hiding it with `visibility` keeps the reserved
- * 28 px column, so the label never shifts when the eye appears.
+ * The trailing cluster holds the digit keycap and, on a previewable row, the
+ * eye. It is one grid cell so the keycap never pushes the eye into a fourth
+ * column of its own.
  */
-.sst-menu__preview {
-  display: inline-flex;
+.sst-menu__trailing {
+  display: flex;
   grid-column: 3;
   grid-row: 1 / span 2;
   align-self: center;
   align-items: center;
-  justify-content: center;
   justify-self: end;
+  gap: 6px;
+}
+
+/*
+ * The digit shortcut, drawn as a small key: a quiet sunken chip that matches
+ * the rail's field surfaces. It is always visible, so the shortcut is
+ * discoverable without opening the settings.
+ */
+.sst-menu__key {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  color: var(--sst-text-muted);
+  background: var(--sst-surface-sunken);
+  border: 1px solid var(--sst-border);
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: color .12s ease, border-color .12s ease;
+}
+
+.sst-menu__item:hover .sst-menu__key,
+.sst-menu__item:focus .sst-menu__key {
+  color: var(--sst-brand);
+  border-color: var(--sst-brand);
+}
+
+/*
+ * The preview eye: hidden until its row is active (hovered or focused, which
+ * includes the eye itself). Hiding it with `visibility` keeps the reserved
+ * slot, so the label never shifts when the eye appears.
+ */
+.sst-menu__preview {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   width: 26px;
   height: 26px;
   margin-inline-start: 4px;
@@ -612,6 +654,40 @@
 
   .sst-menu__item {
     transition: none;
+  }
+}
+
+/* --- Active post highlight ---------------------------------------------- */
+
+/*
+ * The keyboard shortcut isolates the post it will act on by dimming the rest
+ * of the page. The scrim is fixed to the viewport and its clip-path (set
+ * inline from the post's box) leaves a padded hole, so the post stays bright
+ * while everything around it recedes. The layer ignores the pointer and paints
+ * under our menu, so the page and the menu both keep working.
+ */
+.sst-post-dim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--sst-z-menu) - 1);
+  pointer-events: none;
+  background: rgba(6, 10, 16, .58);
+  animation: sst-post-dim-in .18s var(--sst-ease, ease-out);
+}
+
+@keyframes sst-post-dim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sst-post-dim {
+    animation: none;
   }
 }
 
@@ -2124,6 +2200,73 @@ html.sst-dock-resizing * {
 
 .sst-select {
   cursor: pointer;
+}
+
+/*
+ * The shortcut recorder is a field-shaped button plus a small reset control.
+ * While recording, the field takes the brand colour so it is obvious that the
+ * next key press will be captured; the recorder listens on the window, not the
+ * field, and the live text says so.
+ */
+.sst-hotkey {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.sst-hotkey__value {
+  box-sizing: border-box;
+  min-width: 132px;
+  padding: 8px 12px;
+  color: var(--sst-text);
+  background: var(--sst-surface-raised);
+  border: 1px solid var(--sst-border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+
+.sst-hotkey__value:hover {
+  border-color: var(--sst-border-strong);
+}
+
+.sst-hotkey__value:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: 1px;
+}
+
+.sst-hotkey__value--recording {
+  color: var(--sst-brand-strong);
+  background: var(--sst-brand-soft);
+  border-color: var(--sst-brand);
+}
+
+.sst-hotkey__reset {
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 0 10px;
+  color: var(--sst-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.sst-hotkey__reset:hover {
+  color: var(--sst-text);
+  background: var(--sst-surface-raised);
+}
+
+.sst-hotkey__reset:focus-visible {
+  outline: 2px solid var(--sst-brand);
+  outline-offset: -2px;
 }
 
 /*

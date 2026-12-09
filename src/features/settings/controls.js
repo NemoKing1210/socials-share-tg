@@ -9,6 +9,8 @@
  */
 import { el } from '../../utils/dom.js';
 import { normalizeHexColor } from '../../utils/color.js';
+import { t } from '../../i18n/index.js';
+import { comboFromEvent, formatHotkeyCombo } from '../../utils/hotkey.js';
 
 let controlSeq = 0;
 
@@ -395,6 +397,122 @@ export function createTextArea({
     if (typeof onChange === 'function') onChange(area.value);
   });
   return shieldFieldControl(area);
+}
+
+/**
+ * A shortcut recorder: a button that shows the current combo and captures the
+ * next key press, plus a small control that restores the default.
+ *
+ * Recording listens on the window in the capture phase, so the panel's own
+ * Escape handler never sees the keys being recorded. Escape cancels, and a
+ * press that is only Shift plus a key is not a shortcut, so the recorder keeps
+ * waiting for a combination with Ctrl, Alt or Meta.
+ *
+ * @param {object} options
+ * @param {string} [options.value]
+ * @param {string} [options.defaultValue]
+ * @param {string} [options.label]
+ * @param {(value: string) => void} [options.onChange]
+ * @returns {HTMLDivElement}
+ */
+export function createHotkeyInput({
+  value = 'ctrl+s',
+  defaultValue = 'ctrl+s',
+  label = '',
+  onChange,
+} = {}) {
+  const wrap = el('div', 'sst-hotkey');
+  const valueButton = el('button', 'sst-hotkey__value');
+  valueButton.type = 'button';
+  valueButton.setAttribute('aria-label', label);
+
+  const resetButton = el('button', 'sst-hotkey__reset');
+  resetButton.type = 'button';
+  resetButton.textContent = t('hotkey.reset');
+  resetButton.setAttribute('aria-label', t('hotkey.reset'));
+
+  let current = typeof value === 'string' ? value : defaultValue;
+  let recording = false;
+  let keyHandler = null;
+
+  const view = typeof window !== 'undefined' ? window : null;
+
+  function paint() {
+    valueButton.textContent = recording ? t('hotkey.recording') : formatHotkeyCombo(current);
+    valueButton.classList.toggle('sst-hotkey__value--recording', recording);
+  }
+
+  function report(next) {
+    current = next;
+    if (typeof onChange === 'function') onChange(next);
+  }
+
+  function stop() {
+    if (!recording) return;
+    recording = false;
+    if (view && keyHandler) {
+      try {
+        view.removeEventListener('keydown', keyHandler, true);
+      } catch {
+        /* the window may already be gone */
+      }
+    }
+    keyHandler = null;
+    paint();
+  }
+
+  function start() {
+    if (recording || !view) return;
+    recording = true;
+    keyHandler = (event) => {
+      // The panel may have been closed while the recorder was armed.
+      if (!valueButton.isConnected) {
+        stop();
+        return;
+      }
+      try {
+        event.preventDefault();
+        event.stopPropagation();
+      } catch {
+        /* a synthetic event may refuse */
+      }
+      if (event.key === 'Escape') {
+        stop();
+        return;
+      }
+      const combo = comboFromEvent(event);
+      if (!combo) return;
+      stop();
+      report(combo);
+      paint();
+    };
+    try {
+      view.addEventListener('keydown', keyHandler, true);
+    } catch {
+      recording = false;
+      keyHandler = null;
+      return;
+    }
+    paint();
+  }
+
+  valueButton.addEventListener('click', () => {
+    if (recording) stop();
+    else start();
+  });
+  valueButton.addEventListener('blur', () => {
+    if (recording) stop();
+  });
+
+  resetButton.addEventListener('click', () => {
+    stop();
+    report(defaultValue);
+    paint();
+  });
+
+  paint();
+  wrap.append(valueButton, resetButton);
+  return wrap;
 }
 
 /**

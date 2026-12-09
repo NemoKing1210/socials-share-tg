@@ -1,11 +1,12 @@
 /**
  * Core constants shared by every layer.
  *
- * This module is dependency-free: it imports nothing, so `core`, `sites`,
- * `features` and `ui` can all read it without risking a cycle. The locale list
- * is kept literal here until `i18n/meta.js` exists (Task 4); the two lists are
- * deliberately identical.
+ * The only import is the hotkey default, itself a dependency-free util, so
+ * `core`, `sites`, `features` and `ui` can all read this module without
+ * risking a cycle. The locale list is kept literal here until `i18n/meta.js`
+ * exists (Task 4); the two lists are deliberately identical.
  */
+import { DEFAULT_HOTKEY_COMBO } from '../utils/hotkey.js';
 
 export const SCRIPT_NAME = 'Share to Telegram';
 export const AUTHOR_NAME = 'NemoKing1210';
@@ -152,6 +153,9 @@ export function isSeparatorId(value) {
 /** Upper bound for `share.actionOrder`, separators included. */
 export const SHARE_ACTION_ORDER_MAX = 64;
 
+/** The keyboard shortcut that opens the menu, until the user records another. */
+export { DEFAULT_HOTKEY_COMBO };
+
 /** Default settings, exactly as spec §11 (sites built from `SITE_IDS`). */
 export const DEFAULT_SETTINGS = deepFreeze({
   language: 'auto',
@@ -160,6 +164,7 @@ export const DEFAULT_SETTINGS = deepFreeze({
   toasts: { enabled: true, position: 'bottom-right', duration: 4000 },
   button: { style: 'brand', showTooltip: true, customColor: BUTTON_CUSTOM_COLOR_DEFAULT },
   panel: { width: PANEL_WIDTH_DEFAULT },
+  hotkey: { enabled: false, combo: DEFAULT_HOTKEY_COMBO },
   share: {
     target: 'web',
     textTemplate: '{text}',

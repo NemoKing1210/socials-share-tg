@@ -39,6 +39,8 @@ export const Codes = Object.freeze({
   PANEL_SAVE: 'SST-1014',
   /** Importing a settings backup failed. */
   PANEL_IMPORT: 'SST-1015',
+  /** Handling the keyboard shortcut failed. */
+  HOTKEY: 'SST-1016',
 });
 
 const LEVELS = ['debug', 'info', 'warn', 'error'];

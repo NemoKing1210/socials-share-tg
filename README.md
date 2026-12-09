@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 A userscript that adds a Telegram share button to posts on X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr and Medium. One click sends a link with preview text, copies the post text, or puts a PNG screenshot — or the post's own image — on the clipboard, ready to paste into any Telegram chat.
 
@@ -71,6 +71,8 @@ Clicking the Telegram button opens a keyboard-navigable menu. Items that cannot 
 
 Settings and About the script are available below the actions. The four sending actions (Link and text, Link only, Screenshot and Image) also carry a small eye button on the right of their row that appears while the row is hovered or focused: its **Preview** tooltip and dialog show exactly what will be sent — the Telegram message bubble and link card, or the captured picture — without sending or copying anything.
 
+Each action row also shows a digit 1–9; pressing that digit while the menu is open runs the action immediately. A keyboard shortcut can open the same menu for the post nearest the middle of the screen (off by default, `Ctrl+S`, changeable in Settings → General): the rest of the page dims while that post stays bright, and the menu opens beside it (centered on a page with a single post).
+
 ### What "Send screenshot" means
 
 The post is rasterised locally in your browser with [`modern-screenshot`](https://github.com/qq15725/modern-screenshot). All images used by the capture are fetched through the userscript manager's request API so the canvas is not tainted. Nothing is uploaded anywhere.
@@ -93,6 +95,8 @@ Settings are stored by the userscript manager under `sst_settings_v1` with a `lo
 | `button.customColor` | `#229ED9` | Hex colour used by the `custom` style |
 | `button.showTooltip` | `true` | Tooltip on hover and focus |
 | `panel.width` | `720` | Chosen dock width in CSS pixels (380–1200); the rendered width is capped at 65% of the window |
+| `hotkey.enabled` | `false` | Open the share menu with a keyboard shortcut |
+| `hotkey.combo` | `ctrl+s` | The recorded combination; must include Ctrl, Alt or Meta |
 | `share.target` | `web` | `web` opens Telegram Web; `desktop` opens the Telegram desktop app |
 | `share.textTemplate` | `{text}` | Tokens: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; max 500 characters |
 | `share.textTrim` | `1000` | Post text limit in characters (0–2000) |

@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': 'Kolor przycisku',
   'general.buttonColorDesc': 'Używany przez styl własny',
 
+  // Skrót klawiszowy
+  'hotkey.section': 'Skrót klawiszowy',
+  'hotkey.sectionHint': 'Otwiera menu udostępniania dla wpisu na środku ekranu.',
+  'hotkey.enabled': 'Otwieraj menu skrótem',
+  'hotkey.enabledDesc': 'Domyślnie wyłączone. Działa w obsługiwanych serwisach i dotyczy wpisu najbliższego środkowi ekranu.',
+  'hotkey.combo': 'Skrót',
+  'hotkey.comboDesc': 'Kliknij i naciśnij kombinację z Ctrl, Alt lub Meta.',
+  'hotkey.recording': 'Naciśnij klawisze…',
+  'hotkey.reset': 'Przywróć',
+
   // Witryny
   'sites.desc': 'Witryny, w których wyświetlany jest przycisk udostępniania',
   'sites.generic': 'Tryb ogólny',

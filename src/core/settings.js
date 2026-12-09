@@ -11,6 +11,7 @@
  */
 import {
   BUTTON_STYLES,
+  DEFAULT_HOTKEY_COMBO,
   DEFAULT_SETTINGS,
   getDefaults,
   PANEL_WIDTH_MAX,
@@ -28,6 +29,7 @@ import {
 } from './constants.js';
 import { Codes, createLogger } from './logger/index.js';
 import { normalizeHexColor } from '../utils/color.js';
+import { normalizeHotkeyCombo } from '../utils/hotkey.js';
 
 const log = createLogger('settings');
 
@@ -332,6 +334,22 @@ function normalizePanel(raw, fallback) {
 }
 
 /**
+ * @param {unknown} raw
+ * @param {{ enabled: boolean, combo: string }} fallback
+ * @returns {{ enabled: boolean, combo: string }}
+ */
+function normalizeHotkey(raw, fallback) {
+  const source = isPlainObject(raw) ? raw : {};
+  return {
+    enabled: normalizeBoolean(source.enabled, fallback.enabled),
+    combo: normalizeHotkeyCombo(
+      source.combo,
+      fallback.combo || DEFAULT_HOTKEY_COMBO,
+    ),
+  };
+}
+
+/**
  * Keep exactly the fallback's site keys, as booleans.
  *
  * @param {unknown} raw
@@ -363,6 +381,7 @@ function normalizeSettings(raw) {
     toasts: normalizeToasts(source.toasts, fallback.toasts),
     button: normalizeButton(source.button, fallback.button),
     panel: normalizePanel(source.panel, fallback.panel),
+    hotkey: normalizeHotkey(source.hotkey, fallback.hotkey),
     share: normalizeShare(source.share, fallback.share),
     screenshot: normalizeScreenshot(source.screenshot, fallback.screenshot),
     sites: normalizeSites(source.sites, fallback.sites),

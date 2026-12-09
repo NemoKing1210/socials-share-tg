@@ -44,6 +44,11 @@ import {
 } from './features/shareButton/index.js';
 import { initScreenshotFeature } from './features/screenshot/index.js';
 import { diagnosePage } from './features/diagnostics/index.js';
+import {
+  clearActivePostHighlight,
+  initShareHotkeyFeature,
+  setHotkeyMenuOpener,
+} from './features/shareHotkey/index.js';
 import { closePreviewModal } from './ui/previewModal.js';
 import { closeShareMenu, openShareMenu } from './ui/shareMenu.js';
 import { closeSharePreview } from './ui/sharePreview.js';
@@ -154,6 +159,67 @@ export function registerMenuCommands({ openSettings: openPanel, diagnose } = {})
 }
 
 /**
+ * Build the menu for one post and open it. Returns whether a popover opened,
+ * so the keyboard-shortcut path can clear its highlight when the menu has
+ * nothing to show.
+ *
+ * @param {object} adapter
+ * @param {Element} post
+ * @param {{ anchor?: Element|null, placement?: 'anchor'|'center'|'post', returnFocus?: Element|null, onClose?: Function }} [options]
+ * @returns {boolean}
+ */
+function openPostMenu(adapter, post, {
+  anchor = null,
+  placement = 'anchor',
+  returnFocus,
+  onClose,
+} = {}) {
+  const items = buildMenuItems({ adapter, post });
+  if (items.length === 0) {
+    // Nothing to show: explain instead of opening an empty popover.
+    let allHidden = false;
+    try {
+      const actions = getSettings().share.actions;
+      allHidden = Object.values(actions).every((value) => value === false);
+    } catch {
+      /* an unreadable store reads as "nothing applies to this post" */
+    }
+    showToast({
+      type: 'info',
+      title: t(allHidden ? 'menu.allHidden' : 'menu.nothingAvailable'),
+    });
+    return false;
+  }
+
+  const menu = openShareMenu({
+    // Docking beside a post uses the post's own box; the share button path
+    // passes its anchor explicitly.
+    anchor: placement === 'post' ? (anchor ?? post) : anchor,
+    items,
+    theme: adapter.getTheme(post),
+    placement,
+    returnFocus,
+    onClose: () => {
+      if (placement === 'anchor' && anchor && typeof anchor.setAttribute === 'function') {
+        try {
+          anchor.setAttribute('aria-expanded', 'false');
+        } catch {
+          /* a detached anchor must not break teardown */
+        }
+      }
+      if (typeof onClose === 'function') {
+        try {
+          onClose();
+        } catch {
+          /* a closing callback must not break teardown */
+        }
+      }
+    },
+  });
+  return menu !== null;
+}
+
+/**
  * Close every injected overlay. Called on in-page navigation so a popover or
  * dialog opened for the previous page never survives into the next one.
  */
@@ -162,6 +228,7 @@ export function resetOverlaysOnNavigation() {
   closeSharePreview();
   closePreviewModal();
   closeSettingsPanel();
+  clearActivePostHighlight();
 }
 
 /**
@@ -192,29 +259,14 @@ export function init() {
 
   initShareButtonFeature();
   setMenuOpener((adapter, post, anchor) => {
-    const items = buildMenuItems({ adapter, post });
-    if (items.length === 0) {
-      // Nothing to show: explain instead of opening an empty popover.
-      let allHidden = false;
-      try {
-        const actions = getSettings().share.actions;
-        allHidden = Object.values(actions).every((value) => value === false);
-      } catch {
-        /* an unreadable store reads as "nothing applies to this post" */
-      }
-      showToast({
-        type: 'info',
-        title: t(allHidden ? 'menu.allHidden' : 'menu.nothingAvailable'),
-      });
-      return;
-    }
-    openShareMenu({
-      anchor,
-      items,
-      theme: adapter.getTheme(post),
-      onClose: () => anchor.setAttribute('aria-expanded', 'false'),
-    });
+    openPostMenu(adapter, post, { anchor });
   });
+  initShareHotkeyFeature();
+  setHotkeyMenuOpener((adapter, post, options = {}) => openPostMenu(adapter, post, {
+    placement: options.placement === 'post' ? 'post' : 'center',
+    returnFocus: options.returnFocus ?? null,
+    onClose: options.onClose,
+  }));
   setPanelOpener((tab) => openSettings(tab));
   initScreenshotFeature();
 

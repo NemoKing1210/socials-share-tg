@@ -103,6 +103,16 @@ export default Object.freeze({
   'general.buttonColor': '버튼 색',
   'general.buttonColorDesc': '사용자 지정 스타일에 사용됩니다',
 
+  // 키보드 단축키
+  'hotkey.section': '키보드 단축키',
+  'hotkey.sectionHint': '화면 중앙에 있는 게시물의 공유 메뉴를 엽니다.',
+  'hotkey.enabled': '단축키로 메뉴 열기',
+  'hotkey.enabledDesc': '기본적으로 꺼져 있습니다. 지원 사이트에서 화면 중앙에 가장 가까운 게시물에 적용됩니다.',
+  'hotkey.combo': '단축키',
+  'hotkey.comboDesc': '클릭한 뒤 Ctrl, Alt 또는 Meta가 포함된 조합을 누르세요.',
+  'hotkey.recording': '키를 누르세요…',
+  'hotkey.reset': '재설정',
+
   // 사이트
   'sites.desc': '공유 버튼이 표시되는 사이트',
   'sites.generic': '일반 모드',

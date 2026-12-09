@@ -15,11 +15,12 @@ import { createIcon } from './icons.js';
  * or trail the menu and collapse when two would touch. An action without a
  * label or an `onSelect` function is skipped entirely.
  *
- * An action with a `preview` function gets an eye button on the right of its
- * row. The button opens whatever the function shows (the payload preview, the
- * captured image, …) and never runs the action itself. ArrowRight moves focus
- * from the row to its eye, ArrowLeft moves back, and Enter on the eye opens
- * the preview; a mouse click does the same without selecting the action.
+ * An action with a `preview` function gets an eye button at the right of its
+ * row, just before the digit keycap. The button opens whatever the function
+ * shows (the payload preview, the captured image, …) and never runs the action
+ * itself. ArrowRight moves focus from the row to its eye, ArrowLeft moves
+ * back, and Enter on the eye opens the preview; a mouse click does the same
+ * without selecting the action.
  *
  * `theme` is the host site's theme ('light' | 'dark' | null). A non-null
  * theme adds the matching `sst-theme-*` class; `null` lets the stylesheet
@@ -30,6 +31,19 @@ import { createIcon } from './icons.js';
  * closes and restores focus to the anchor, Tab closes without stealing
  * focus back. An outside pointerdown, a page scroll, a resize or a
  * navigation closes it. One menu is open at a time.
+ *
+ * Every action row carries a number keycap and `aria-keyshortcuts`; pressing
+ * that digit activates the row, so a keyboard user can pick an action without
+ * counting arrow presses. Dividers are not numbered, and only the first nine
+ * actions get a keycap.
+ *
+ * `placement: 'center'` ignores the anchor's geometry and centers the popover
+ * in the viewport, for the keyboard-shortcut path on a single-post page.
+ * `placement: 'post'` docks the popover beside the anchor (usually the active
+ * post): to its right when there is room, otherwise to its left, and below it
+ * when the post spans the viewport. The anchor is then a location, not a menu
+ * button, so it gets no `aria-expanded`. `returnFocus` names the element that
+ * gets focus back on Escape instead of the anchor.
  */
 
 const MENU_CLASS = 'sst-menu';
@@ -39,12 +53,18 @@ const LABEL_CLASS = 'sst-menu__label';
 const HINT_CLASS = 'sst-menu__hint';
 const PREVIEW_CLASS = 'sst-menu__preview';
 const SEPARATOR_CLASS = 'sst-menu__separator';
+const KEY_CLASS = 'sst-menu__key';
+const TRAILING_CLASS = 'sst-menu__trailing';
 const ABOVE_CLASS = 'sst-menu--above';
+const CENTER_CLASS = 'sst-menu--center';
+const POST_CLASS = 'sst-menu--post';
 
 /** Space kept between the menu and the viewport edge, in CSS pixels. */
 const EDGE_MARGIN = 8;
 /** Space kept between the anchor and the menu, in CSS pixels. */
 const ANCHOR_GAP = 4;
+/** Space kept between a post and the menu docked beside it. */
+const POST_GAP = 12;
 
 /**
  * Events that must not reach the page while the pointer is over our menu.
@@ -69,9 +89,19 @@ export function isShareMenuOpen() {
  * @param {Array<object|null>} [options.items] Menu entries and separators.
  * @param {Function} [options.onClose] Called once when this menu closes.
  * @param {'light'|'dark'|null} [options.theme] Host site theme.
+ * @param {'anchor'|'center'|'post'} [options.placement] Where the popover sits.
+ * @param {HTMLElement|null} [options.returnFocus] Element that gets focus back
+ *   on Escape; defaults to the anchor.
  * @returns {HTMLElement|null} The menu root, or null when there is no document.
  */
-export function openShareMenu({ anchor, items, onClose, theme = null } = {}) {
+export function openShareMenu({
+  anchor,
+  items,
+  onClose,
+  theme = null,
+  placement = 'anchor',
+  returnFocus = undefined,
+} = {}) {
   if (typeof document === 'undefined' || !document.body) return null;
   if (state) closeMenu();
 
@@ -84,6 +114,8 @@ export function openShareMenu({ anchor, items, onClose, theme = null } = {}) {
   const record = {
     menu,
     anchor: anchor ?? null,
+    returnFocus: returnFocus ?? anchor ?? null,
+    decorateAnchor: placement === 'anchor' ? (anchor ?? null) : null,
     records,
     activeIndex: 0,
     onClose: typeof onClose === 'function' ? onClose : null,
@@ -140,11 +172,13 @@ export function openShareMenu({ anchor, items, onClose, theme = null } = {}) {
 
   document.body.appendChild(menu);
   state = record;
-  positionMenu(menu, record.anchor);
+  if (placement === 'center') positionCentered(menu);
+  else if (placement === 'post') positionBesidePost(menu, record.anchor);
+  else positionMenu(menu, record.anchor);
 
-  if (record.anchor && typeof record.anchor.setAttribute === 'function') {
+  if (record.decorateAnchor && typeof record.decorateAnchor.setAttribute === 'function') {
     try {
-      record.anchor.setAttribute('aria-expanded', 'true');
+      record.decorateAnchor.setAttribute('aria-expanded', 'true');
     } catch {
       /* a detached/hostile anchor must not break opening */
     }
@@ -203,11 +237,15 @@ function buildMenu(items) {
     const label = item.label == null ? '' : String(item.label);
     if (!label || typeof item.onSelect !== 'function') continue;
 
-    const node = buildItem(item, records.length);
+    // Only the first nine actions get a digit: the digit is a quick way to
+    // pick an action, and 1–9 covers every built-in item.
+    const keyNumber = records.length < 9 ? records.length + 1 : 0;
+    const node = buildItem(item, records.length, keyNumber);
     menu.appendChild(node);
     records.push({
       id: item.id,
       node,
+      keyNumber,
       onSelect: item.onSelect,
       preview: typeof item.preview === 'function' ? item.preview : null,
     });
@@ -256,13 +294,15 @@ function buildSeparator(item) {
  *
  * @param {object} item
  * @param {number} index
+ * @param {number} [keyNumber] the digit shortcut, or 0 for none
  * @returns {HTMLElement}
  */
-function buildItem(item, index) {
+function buildItem(item, index, keyNumber = 0) {
   const node = el('div', ITEM_CLASS);
   node.setAttribute('role', 'menuitem');
   node.tabIndex = -1;
   node.dataset.sstMenuItem = String(item.id ?? index);
+  if (keyNumber) node.setAttribute('aria-keyshortcuts', String(keyNumber));
   if (typeof item.preview === 'function') node.classList.add(`${ITEM_CLASS}--previewable`);
 
   const iconNode = iconElement(item.icon);
@@ -285,9 +325,31 @@ function buildItem(item, index) {
     node.appendChild(hint);
   }
 
-  if (typeof item.preview === 'function') node.appendChild(buildPreviewButton());
+  const preview = typeof item.preview === 'function' ? buildPreviewButton() : null;
+  if (keyNumber || preview) {
+    const trailing = el('span', TRAILING_CLASS);
+    // The eye comes first so the digit keeps the far right edge, where the
+    // keycaps line up down the menu.
+    if (preview) trailing.appendChild(preview);
+    if (keyNumber) trailing.appendChild(buildKeyBadge(keyNumber));
+    node.appendChild(trailing);
+  }
 
   return node;
+}
+
+/**
+ * The small keycap that shows the row's digit shortcut. It is decorative: the
+ * row itself carries `aria-keyshortcuts`, which assistive technology announces.
+ *
+ * @param {number} number
+ * @returns {HTMLElement}
+ */
+function buildKeyBadge(number) {
+  const badge = el('span', KEY_CLASS);
+  badge.setAttribute('aria-hidden', 'true');
+  badge.textContent = String(number);
+  return badge;
 }
 
 /**
@@ -350,6 +412,17 @@ function onKeyDown(record, event) {
 
   const count = record.records.length;
   if (!count) return;
+
+  // A bare digit picks the matching action. A modified digit belongs to the
+  // page or the browser (Ctrl+1 switches tabs), so it is left alone.
+  if (/^[1-9]$/.test(key) && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    const index = record.records.findIndex((entry) => entry.keyNumber === Number(key));
+    if (index >= 0) {
+      consume(event);
+      selectItem(record, index, true);
+    }
+    return;
+  }
 
   // An eye is a button inside a row; arrows move between the row and its eye
   // instead of jumping to another action.
@@ -483,11 +556,10 @@ function runPreview(record, index) {
   const label = labelNode && typeof labelNode.textContent === 'string'
     ? labelNode.textContent
     : '';
-  const anchor = record.anchor;
   closeMenu();
-  // Focus returns to the anchor so the dialog, which remembers the focused
-  // element, hands focus back to the share button when it closes.
-  focusSafely(anchor);
+  // Focus returns to the anchor (or the requested element) so the dialog,
+  // which remembers the focused element, hands focus back when it closes.
+  focusSafely(record.returnFocus);
   try {
     entry.preview(label);
   } catch {
@@ -538,17 +610,17 @@ function closeMenu({ restoreFocus = false } = {}) {
     /* already detached */
   }
 
-  if (record.anchor && typeof record.anchor.setAttribute === 'function') {
+  if (record.decorateAnchor && typeof record.decorateAnchor.setAttribute === 'function') {
     try {
-      record.anchor.setAttribute('aria-expanded', 'false');
+      record.decorateAnchor.setAttribute('aria-expanded', 'false');
     } catch {
       /* ignore */
     }
   }
 
-  if (restoreFocus && record.anchor && typeof record.anchor.focus === 'function') {
+  if (restoreFocus && record.returnFocus && typeof record.returnFocus.focus === 'function') {
     try {
-      record.anchor.focus();
+      record.returnFocus.focus();
     } catch {
       /* ignore */
     }
@@ -594,6 +666,94 @@ function eventInsideMenu(event, menu) {
     }
   }
   return false;
+}
+
+/**
+ * Center the menu in the viewport. Used by the keyboard-shortcut path, where
+ * there is no button to hang the popover under. Measurements are optional
+ * (jsdom reports zeros), so a zero-sized menu still lands at the center.
+ *
+ * @param {HTMLElement} menu
+ */
+function positionCentered(menu) {
+  menu.classList.add(CENTER_CLASS);
+  menu.classList.remove(ABOVE_CLASS);
+  menu.style.bottom = '';
+
+  const view = typeof window !== 'undefined' ? window : null;
+  const viewportWidth = positiveOrZero(view ? view.innerWidth : 0);
+  const viewportHeight = positiveOrZero(view ? view.innerHeight : 0);
+  const width = measure(menu, 'offsetWidth', 'width');
+  const height = measure(menu, 'offsetHeight', 'height');
+
+  const left = viewportWidth > 0
+    ? Math.max(EDGE_MARGIN, (viewportWidth - width) / 2)
+    : EDGE_MARGIN;
+  const top = viewportHeight > 0
+    ? Math.max(EDGE_MARGIN, (viewportHeight - height) / 2)
+    : EDGE_MARGIN;
+  menu.style.left = `${left}px`;
+  menu.style.top = `${top}px`;
+}
+
+/**
+ * Dock the menu beside a post: right of it when there is room, otherwise to
+ * its left, and below it when the post spans the viewport. Vertically it
+ * follows the post's top, clamped so the menu never leaves the screen. Every
+ * measurement is optional (jsdom reports zeros), so all values are guarded.
+ *
+ * @param {HTMLElement} menu
+ * @param {HTMLElement|null} post
+ */
+function positionBesidePost(menu, post) {
+  menu.classList.add(POST_CLASS);
+  menu.classList.remove(ABOVE_CLASS, CENTER_CLASS);
+  menu.style.bottom = '';
+
+  const rect = readRect(post);
+  const top = finiteOr(rect.top, 0);
+  const left = finiteOr(rect.left, 0);
+  const right = finiteOr(rect.right, left + Math.max(0, finiteOr(rect.width, 0)));
+  const bottom = finiteOr(rect.bottom, top + Math.max(0, finiteOr(rect.height, 0)));
+
+  const view = typeof window !== 'undefined' ? window : null;
+  const viewportWidth = positiveOrZero(view ? view.innerWidth : 0);
+  const viewportHeight = positiveOrZero(view ? view.innerHeight : 0);
+  const width = measure(menu, 'offsetWidth', 'width');
+  const height = measure(menu, 'offsetHeight', 'height');
+
+  const rightX = right + POST_GAP;
+  const leftX = left - POST_GAP - width;
+  const fitsRight = viewportWidth > 0 && rightX + width <= viewportWidth - EDGE_MARGIN;
+  const fitsLeft = leftX >= EDGE_MARGIN;
+  const beside = fitsRight || fitsLeft;
+
+  let x;
+  if (fitsRight) {
+    x = rightX;
+  } else if (fitsLeft) {
+    x = leftX;
+  } else if (viewportWidth > 0) {
+    const maxX = Math.max(EDGE_MARGIN, viewportWidth - width - EDGE_MARGIN);
+    x = Math.min(Math.max(left, EDGE_MARGIN), maxX);
+  } else {
+    x = Math.max(left, EDGE_MARGIN);
+  }
+  menu.style.left = `${x}px`;
+
+  let y;
+  if (beside) {
+    y = top;
+    if (viewportHeight > 0) y = Math.min(y, viewportHeight - height - EDGE_MARGIN);
+  } else {
+    const below = bottom + POST_GAP;
+    const above = top - POST_GAP - height;
+    if (viewportHeight > 0 && below + height <= viewportHeight - EDGE_MARGIN) y = below;
+    else if (above >= EDGE_MARGIN) y = above;
+    else y = viewportHeight > 0 ? viewportHeight - height - EDGE_MARGIN : EDGE_MARGIN;
+  }
+  y = Math.max(EDGE_MARGIN, y);
+  menu.style.top = `${y}px`;
 }
 
 /**

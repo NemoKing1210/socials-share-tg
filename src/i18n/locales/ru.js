@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': 'Цвет кнопки',
   'general.buttonColorDesc': 'Используется в стиле «Свой цвет»',
 
+  // Горячая клавиша
+  'hotkey.section': 'Горячая клавиша',
+  'hotkey.sectionHint': 'Открывать меню отправки для поста в центре экрана.',
+  'hotkey.enabled': 'Открывать меню по горячей клавише',
+  'hotkey.enabledDesc': 'По умолчанию выключено. Работает на поддерживаемых сайтах и действует на пост ближе всего к центру экрана.',
+  'hotkey.combo': 'Сочетание',
+  'hotkey.comboDesc': 'Нажмите на поле и введите сочетание с Ctrl, Alt или Meta.',
+  'hotkey.recording': 'Нажмите клавиши…',
+  'hotkey.reset': 'Сбросить',
+
   // Сайты
   'sites.desc': 'Сайты, на которых показывается кнопка отправки',
   'sites.generic': 'Универсальный режим',

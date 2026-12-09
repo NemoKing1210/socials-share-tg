@@ -1028,3 +1028,38 @@ test('the generic row draws the globe glyph, not a site favicon', () => {
     teardown();
   }
 });
+
+test('General tab offers the keyboard shortcut and edits the draft', () => {
+  setup();
+  try {
+    const { window } = env;
+    const draft = getDraft();
+    const container = makeContainer();
+    renderGeneral(container, draft);
+
+    const toggle = switchFor(container, t('hotkey.enabled'));
+    assert.equal(toggle.getAttribute('aria-checked'), 'false', 'the shortcut is off by default');
+    toggle.click();
+    assert.equal(draft.hotkey.enabled, true);
+    assert.equal(getSettings().hotkey.enabled, false, 'the draft must not persist');
+
+    const row = findTitled(container, t('hotkey.combo'));
+    assert.ok(row, 'the combo row exists');
+    const valueButton = row.querySelector('.sst-hotkey__value');
+    assert.ok(valueButton, 'the combo is recorded by a button');
+    assert.equal(valueButton.textContent, 'Ctrl + S');
+
+    valueButton.click();
+    window.dispatchEvent(new window.KeyboardEvent('keydown', {
+      key: 'M',
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    }));
+    assert.equal(draft.hotkey.combo, 'alt+m');
+    assert.equal(valueButton.textContent, 'Alt + M');
+    assert.equal(getSettings().hotkey.combo, 'ctrl+s', 'the draft must not persist');
+  } finally {
+    teardown();
+  }
+});

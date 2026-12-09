@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr、Medium の投稿に Telegram 共有ボタンを追加するユーザースクリプトです。ワンクリックでプレビューテキスト付きのリンクを送信したり、投稿テキストをコピーしたり、PNG スクリーンショット — または投稿の画像 — をクリップボードに入れて、任意の Telegram チャットに貼り付けられます。
 
@@ -71,6 +71,8 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 
 アクションの下には「設定」と「スクリプトについて」があります。4 つの送信アクション（リンクとテキスト、リンクのみ、スクリーンショット、画像）の行の右側には、行にカーソルを合わせるかフォーカスすると表示される小さな目のボタンがあります。**「プレビュー」** のツールチップとダイアログで、送信される内容そのもの（Telegram のメッセージとリンクカード、または準備された画像）を確認できます。何も送信・コピーされません。
 
+各アクション行には 1～9 の数字も表示され、メニューを開いているときにその数字を押すとすぐに実行できます。キーボードショートカットを使うと、画面中央に最も近い投稿の同じメニューを開けます（既定ではオフ、`Ctrl+S`、設定 → 一般で変更可能）。ページの他の部分は暗くなり、メニューは投稿の横に表示されます（ページに投稿が 1 つだけの場合は画面中央に表示されます）。
+
 ### 「スクリーンショットを送信」の意味
 
 投稿はブラウザー内でローカルに [`modern-screenshot`](https://github.com/qq15725/modern-screenshot) でラスタライズされます。撮影に必要なすべての画像は、canvas が「汚染」されないよう、ユーザースクリプトマネージャーのリクエスト API 経由で取得されます。どこにもアップロードされません。
@@ -93,6 +95,8 @@ Telegram ボタンをクリックすると、キーボード操作可能なメ�
 | `button.customColor` | `#229ED9` | `custom` スタイルで使う 16 進カラー |
 | `button.showTooltip` | `true` | ホバーとフォーカス時のツールチップ |
 | `panel.width` | `720` | CSS ピクセル単位の選択したパネル幅（380〜1200）。表示幅はウィンドウの 65 % で上限されます |
+| `hotkey.enabled` | `false` | 共有メニューをショートカットで開く |
+| `hotkey.combo` | `ctrl+s` | 記録した組み合わせ。Ctrl、Alt、Meta のいずれかを含む必要があります |
 | `share.target` | `web` | `web` は Telegram Web を開く。`desktop` は Telegram デスクトップアプリを開く |
 | `share.textTemplate` | `{text}` | トークン: `{text}`、`{title}`、`{author}`、`{handle}`、`{site}`。最大 500 文字 |
 | `share.textTrim` | `1000` | 投稿テキストの文字数上限（0–2000） |

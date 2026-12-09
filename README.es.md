@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 Un userscript que añade un botón para compartir en Telegram a las publicaciones de X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr y Medium. Un clic envía un enlace con texto de vista previa, copia el texto de la publicación o pone en el portapapeles una captura PNG —o la propia imagen de la publicación— lista para pegar en cualquier chat de Telegram.
 
@@ -71,6 +71,8 @@ Al hacer clic en el botón de Telegram se abre un menú navegable con el teclado
 
 Debajo de las acciones están Ajustes y Acerca del script. Las cuatro acciones de envío (enlace y texto, solo enlace, captura e imagen) llevan un pequeño botón de ojo a la derecha de su fila que aparece al pasar el cursor o enfocar la fila: su información **Vista previa** y su diálogo muestran exactamente lo que se enviará —el mensaje con la tarjeta del enlace en Telegram o la imagen preparada— sin enviar ni copiar nada.
 
+Cada fila de acción muestra además un número del 1 al 9; al pulsarlo con el menú abierto se ejecuta la acción al instante. Un atajo de teclado puede abrir ese mismo menú para la publicación más cercana al centro de la pantalla (desactivado por defecto, `Ctrl+S`, modificable en Ajustes → General): el resto de la página se oscurece y el menú aparece junto a la publicación (centrado si la página tiene una sola publicación).
+
 ### Qué significa «Enviar captura»
 
 La publicación se rasteriza localmente en el navegador con [`modern-screenshot`](https://github.com/qq15725/modern-screenshot). Todas las imágenes que necesita la captura se descargan mediante la API de peticiones del gestor de userscripts para que el canvas no quede «contaminado». No se sube nada a ningún sitio.
@@ -93,6 +95,8 @@ El gestor de userscripts guarda los ajustes bajo `sst_settings_v1`, con `localSt
 | `button.customColor` | `#229ED9` | Color hex usado por el estilo `custom` |
 | `button.showTooltip` | `true` | Información emergente al pasar el ratón y al enfocar |
 | `panel.width` | `720` | Ancho elegido del panel en píxeles CSS (380–1200); el ancho mostrado se limita al 65 % de la ventana |
+| `hotkey.enabled` | `false` | Abrir el menú de compartir con un atajo |
+| `hotkey.combo` | `ctrl+s` | La combinación registrada; debe incluir Ctrl, Alt o Meta |
 | `share.target` | `web` | `web` abre Telegram Web; `desktop` abre la aplicación de escritorio de Telegram |
 | `share.textTemplate` | `{text}` | Tokens: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; máximo 500 caracteres |
 | `share.textTrim` | `1000` | Límite de texto de la publicación en caracteres (0–2000) |

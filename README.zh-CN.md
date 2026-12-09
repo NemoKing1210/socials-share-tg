@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 一个用户脚本，为 X (Twitter)、Reddit、VK、LinkedIn、Facebook、Instagram、YouTube、TikTok、Threads、Bluesky、Mastodon、Pinterest、Habr 和 Medium 的帖子添加 Telegram 分享按钮。一键即可发送带预览文字的链接、复制帖子文字，或把 PNG 截图——或帖子自带的图片——放入剪贴板，随时粘贴到任意 Telegram 聊天。
 
@@ -71,6 +71,8 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 
 操作下方还有“设置”和“关于脚本”。四个发送操作（链接和文字、仅链接、截图和图片）右侧各有一个小眼睛按钮，仅在悬停或聚焦该行时显示：**“预览”** 提示和对话框会显示将要发送的确切内容——Telegram 中的消息与链接卡片，或准备好的图片——而不会发送或复制任何内容。
 
+每个操作行还带有 1–9 的数字；菜单打开时按下数字即可立即执行该操作。键盘快捷键可以为屏幕中央附近的帖子打开同一个菜单（默认关闭，按键为 `Ctrl+S`，可在“设置 → 通用”中更改）：页面其余部分变暗，菜单在帖子旁边打开（页面只有一个帖子时居中打开）。
+
 ### “发送截图”是什么意思
 
 帖子在浏览器本地通过 [`modern-screenshot`](https://github.com/qq15725/modern-screenshot) 进行栅格化。截图所需的所有图片都通过用户脚本管理器的请求 API 获取，以免 canvas 被“污染”。任何内容都不会被上传。
@@ -93,6 +95,8 @@ https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-sha
 | `button.customColor` | `#229ED9` | `custom` 样式使用的十六进制颜色 |
 | `button.showTooltip` | `true` | 悬停和聚焦时显示提示 |
 | `panel.width` | `720` | 所选面板宽度（CSS 像素，380–1200）；实际显示宽度上限为窗口的 65 % |
+| `hotkey.enabled` | `false` | 用快捷键打开分享菜单 |
+| `hotkey.combo` | `ctrl+s` | 记录的组合键；必须包含 Ctrl、Alt 或 Meta |
 | `share.target` | `web` | `web` 打开 Telegram Web；`desktop` 打开 Telegram 桌面应用 |
 | `share.textTemplate` | `{text}` | 令牌：`{text}`、`{title}`、`{author}`、`{handle}`、`{site}`；最多 500 个字符 |
 | `share.textTrim` | `1000` | 帖子文字长度限制（字符，0–2000） |

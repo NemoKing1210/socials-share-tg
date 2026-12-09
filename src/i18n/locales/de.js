@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': 'Schaltflächenfarbe',
   'general.buttonColorDesc': 'Wird im Stil „Eigene Farbe“ verwendet',
 
+  // Tastenkürzel
+  'hotkey.section': 'Tastenkürzel',
+  'hotkey.sectionHint': 'Öffnet das Teilen-Menü für den Beitrag in der Bildschirmmitte.',
+  'hotkey.enabled': 'Menü per Tastenkürzel öffnen',
+  'hotkey.enabledDesc': 'Standardmäßig aus. Funktioniert auf unterstützten Websites und bezieht sich auf den Beitrag, der der Bildschirmmitte am nächsten liegt.',
+  'hotkey.combo': 'Kürzel',
+  'hotkey.comboDesc': 'Klicken und eine Kombination mit Strg, Alt oder Meta drücken.',
+  'hotkey.recording': 'Tasten drücken…',
+  'hotkey.reset': 'Zurücksetzen',
+
   // Websites
   'sites.desc': 'Websites, auf denen die Teilen-Schaltfläche angezeigt wird',
   'sites.generic': 'Generischer Modus',

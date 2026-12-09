@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': 'Couleur du bouton',
   'general.buttonColorDesc': 'Utilisée par le style personnalisé',
 
+  // Raccourci clavier
+  'hotkey.section': 'Raccourci clavier',
+  'hotkey.sectionHint': 'Ouvre le menu de partage pour la publication au centre de l’écran.',
+  'hotkey.enabled': 'Ouvrir le menu avec un raccourci',
+  'hotkey.enabledDesc': 'Désactivé par défaut. Fonctionne sur les sites pris en charge et agit sur la publication la plus proche du centre de l’écran.',
+  'hotkey.combo': 'Raccourci',
+  'hotkey.comboDesc': 'Cliquez et appuyez sur une combinaison avec Ctrl, Alt ou Méta.',
+  'hotkey.recording': 'Appuyez sur les touches…',
+  'hotkey.reset': 'Réinitialiser',
+
   // Sites
   'sites.desc': 'Sites où le bouton de partage est affiché',
   'sites.generic': 'Mode générique',

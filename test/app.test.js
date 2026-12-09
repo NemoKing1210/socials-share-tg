@@ -435,3 +435,116 @@ test('enabled but content-gated items show menu.nothingAvailable', async () => {
     closeShareMenu();
   }
 });
+
+test('the keyboard shortcut opens the centered menu for the middle post', async () => {
+  freshStorage();
+  clearManagerGlobals();
+  closeShareMenu();
+  resetPage(
+    `${KNOWN_PATH_PREFIX}/hotkey`,
+    '<main><article id="active"><p>Post text</p><div class="actions"></div></article></main>',
+  );
+  registerSite(fakeTwitter);
+  globalThis.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+    hotkey: { enabled: true, combo: 'ctrl+s' },
+  }));
+
+  const post = document.getElementById('active');
+  const centerY = window.innerHeight / 2;
+  post.getBoundingClientRect = () => ({
+    top: centerY - 100,
+    left: 0,
+    right: window.innerWidth,
+    bottom: centerY + 100,
+    width: window.innerWidth,
+    height: 200,
+    toJSON() {},
+  });
+
+  const { init: freshInit } = await import('../src/app.js?case=hotkey');
+  freshInit();
+
+  document.dispatchEvent(new window.KeyboardEvent('keydown', {
+    key: 's',
+    ctrlKey: true,
+    bubbles: true,
+    cancelable: true,
+  }));
+
+  const menu = document.querySelector('.sst-menu');
+  assert.ok(menu, 'the shortcut opens the menu');
+  assert.equal(menu.classList.contains('sst-menu--center'), true, 'the menu is centered');
+  assert.ok(document.querySelector('.sst-post-dim'), 'the middle post is isolated by the dim layer');
+  assert.equal(post.hasAttribute('class'), false, 'no outline class is stamped on the post');
+  assert.ok(menu.querySelector('.sst-menu__key'), 'the rows carry digit shortcuts');
+
+  closeShareMenu();
+  assert.equal(document.querySelector('.sst-post-dim'), null,
+    'closing the menu lifts the dim layer');
+});
+
+test('in a feed the shortcut opens the menu beside the active post', async () => {
+  freshStorage();
+  clearManagerGlobals();
+  closeShareMenu();
+  resetPage(
+    `${KNOWN_PATH_PREFIX}/feed`,
+    '<main>'
+      + '<article id="first"><p>First</p><div class="actions"></div></article>'
+      + '<article id="active"><p>Post text</p><div class="actions"></div></article>'
+      + '</main>',
+  );
+  registerSite(fakeTwitter);
+  globalThis.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+    hotkey: { enabled: true, combo: 'ctrl+s' },
+  }));
+
+  document.getElementById('first').getBoundingClientRect = () => ({
+    top: 0,
+    left: 0,
+    right: window.innerWidth,
+    bottom: 120,
+    width: window.innerWidth,
+    height: 120,
+    toJSON() {},
+  });
+  const post = document.getElementById('active');
+  const centerY = window.innerHeight / 2;
+  post.getBoundingClientRect = () => ({
+    top: centerY - 100,
+    left: 40,
+    right: 640,
+    bottom: centerY + 100,
+    width: 600,
+    height: 200,
+    toJSON() {},
+  });
+
+  const { init: freshInit } = await import('../src/app.js?case=hotkeyFeed');
+  freshInit();
+
+  document.dispatchEvent(new window.KeyboardEvent('keydown', {
+    key: 's',
+    ctrlKey: true,
+    bubbles: true,
+    cancelable: true,
+  }));
+
+  const menu = document.querySelector('.sst-menu');
+  assert.ok(menu, 'the shortcut opens the menu');
+  assert.equal(menu.classList.contains('sst-menu--post'), true,
+    'the menu is placed against the post, not the viewport center');
+  assert.equal(menu.classList.contains('sst-menu--center'), false);
+  const dim = document.querySelector('.sst-post-dim');
+  assert.ok(dim, 'everything around the active post is dimmed');
+  assert.equal(dim.getAttribute('aria-hidden'), 'true');
+  assert.match(dim.style.clipPath, /evenodd/, 'the dim layer keeps a cut-out for the post');
+  assert.equal(post.hasAttribute('class'), false,
+    'the post is left untouched — only the scrim marks it');
+  assert.equal(post.getAttribute('aria-expanded'), null,
+    'the highlighted post is not turned into a menu button');
+
+  closeShareMenu();
+  assert.equal(document.querySelector('.sst-post-dim'), null,
+    'closing the menu lifts the dim layer');
+});

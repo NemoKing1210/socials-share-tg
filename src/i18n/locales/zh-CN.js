@@ -104,6 +104,16 @@ export default Object.freeze({
   'general.buttonColor': '按钮颜色',
   'general.buttonColorDesc': '仅用于自定义样式',
 
+  // 键盘快捷键
+  'hotkey.section': '键盘快捷键',
+  'hotkey.sectionHint': '为屏幕中央的帖子打开分享菜单。',
+  'hotkey.enabled': '用快捷键打开菜单',
+  'hotkey.enabledDesc': '默认关闭。在支持的网站上生效，并作用于最靠近屏幕中心的帖子。',
+  'hotkey.combo': '快捷键',
+  'hotkey.comboDesc': '点击并按下包含 Ctrl、Alt 或 Meta 的组合键。',
+  'hotkey.recording': '请按下按键…',
+  'hotkey.reset': '重置',
+
   // 网站
   'sites.desc': '显示分享按钮的网站',
   'sites.generic': '通用模式',

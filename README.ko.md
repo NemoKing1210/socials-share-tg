@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr, Medium의 게시물에 Telegram 공유 버튼을 추가하는 유저스크립트입니다. 한 번의 클릭으로 미리보기 텍스트가 포함된 링크를 보내거나, 게시물 텍스트를 복사하거나, PNG 스크린샷 — 또는 게시물의 이미지 — 을 클립보드에 넣어 원하는 Telegram 채팅에 붙여넣을 수 있습니다.
 
@@ -71,6 +71,8 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 
 작업 아래에는 설정과 스크립트 정보가 있습니다. 네 가지 전송 작업(링크와 텍스트, 링크만, 스크린샷, 이미지)의 행 오른쪽에는 행에 마우스를 올리거나 포커스할 때 나타나는 작은 눈 모양 버튼이 있습니다. **“미리보기”** 툴팁과 대화상자에서 전송될 내용 그대로 — Telegram 메시지와 링크 카드 또는 준비된 이미지 — 를 확인할 수 있으며, 아무것도 보내거나 복사하지 않습니다.
 
+각 작업 행에는 1–9 숫자가 표시되며, 메뉴가 열린 상태에서 숫자를 누르면 해당 작업이 바로 실행됩니다. 키보드 단축키로 화면 중앙에 가장 가까운 게시물의 같은 메뉴를 열 수 있습니다(기본적으로 꺼짐, `Ctrl+S`, 설정 → 일반에서 변경 가능). 페이지의 나머지 부분이 어두워지고 메뉴는 게시물 옆에 열립니다(페이지에 게시물이 하나뿐이면 화면 중앙에 열립니다).
+
 ### "스크린샷 보내기"의 의미
 
 게시물은 브라우저 안에서 로컬로 [`modern-screenshot`](https://github.com/qq15725/modern-screenshot)을 사용해 래스터화됩니다. 캡처에 필요한 모든 이미지는 canvas가 "오염"되지 않도록 유저스크립트 관리자의 요청 API를 통해 가져옵니다. 어디에도 업로드되지 않습니다.
@@ -93,6 +95,8 @@ Telegram 버튼을 클릭하면 키보드로 조작할 수 있는 메뉴가 열�
 | `button.customColor` | `#229ED9` | `custom` 스타일에서 쓰는 16진수 색 |
 | `button.showTooltip` | `true` | 호버 및 포커스 시 툴팁 |
 | `panel.width` | `720` | CSS 픽셀 단위의 선택한 패널 너비(380–1200). 표시 너비는 창의 65 %로 제한됩니다 |
+| `hotkey.enabled` | `false` | 단축키로 공유 메뉴 열기 |
+| `hotkey.combo` | `ctrl+s` | 기록된 조합. Ctrl, Alt 또는 Meta가 포함되어야 합니다 |
 | `share.target` | `web` | `web`은 Telegram Web을 엽니다. `desktop`은 Telegram 데스크톱 앱을 엽니다 |
 | `share.textTemplate` | `{text}` | 토큰: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`. 최대 500자 |
 | `share.textTrim` | `1000` | 게시물 텍스트 한도(문자, 0–2000) |

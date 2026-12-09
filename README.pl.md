@@ -5,7 +5,7 @@
 [![CI](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/socials-share-tg/actions/workflows/ci.yml)
 [![Install](https://img.shields.io/badge/install-userscript-2ea44f)](https://raw.githubusercontent.com/NemoKing1210/socials-share-tg/main/socials-share-tg.user.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.11.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.12.4-blue)](CHANGELOG.md)
 
 Userscript dodający przycisk udostępniania w Telegramie do wpisów w X (Twitter), Reddit, VK, LinkedIn, Facebook, Instagram, YouTube, TikTok, Threads, Bluesky, Mastodon, Pinterest, Habr i Medium. Jedno kliknięcie wysyła link z tekstem podglądu, kopiuje tekst wpisu albo umieszcza w schowku zrzut PNG — lub obraz z wpisu — gotowy do wklejenia w dowolnym czacie Telegrama.
 
@@ -71,6 +71,8 @@ Kliknięcie przycisku Telegrama otwiera menu obsługiwane klawiaturą. Pozycje, 
 
 Pod akcjami znajdują się Ustawienia i O skrypcie. Cztery akcje wysyłania (link i tekst, tylko link, zrzut ekranu i obraz) mają po prawej stronie wiersza mały przycisk oka, który pojawia się po najechaniu lub ustawieniu fokusu na wierszu: podpowiedź **„Podgląd”** i okno pokazują dokładnie to, co zostanie wysłane — wiadomość z kartą linku w Telegramie albo przygotowany obraz — bez wysyłania i kopiowania czegokolwiek.
 
+Każdy wiersz akcji pokazuje też cyfrę 1–9; naciśnięcie jej przy otwartym menu od razu uruchamia akcję. Skrót klawiszowy może otworzyć to samo menu dla wpisu najbliższego środkowi ekranu (domyślnie wyłączony, `Ctrl+S`, zmieniany w Ustawienia → Ogólne): reszta strony zostaje przyciemniona, a menu pojawia się obok wpisu (na środku, jeśli na stronie jest tylko jeden wpis).
+
 ### Co oznacza „Wyślij zrzut ekranu”
 
 Wpis jest rasteryzowany lokalnie w przeglądarce za pomocą [`modern-screenshot`](https://github.com/qq15725/modern-screenshot). Wszystkie obrazy potrzebne do zrzutu są pobierane przez API żądań menedżera userscriptów, aby canvas nie został „skażony”. Nic nie jest nigdzie wysyłane.
@@ -93,6 +95,8 @@ Ustawienia są przechowywane przez menedżer userscriptów pod `sst_settings_v1`
 | `button.customColor` | `#229ED9` | Kolor hex używany przez styl `custom` |
 | `button.showTooltip` | `true` | Podpowiedź po najechaniu i przy fokusie |
 | `panel.width` | `720` | Wybrana szerokość panelu w pikselach CSS (380–1200); wyświetlana szerokość jest ograniczona do 65 % okna |
+| `hotkey.enabled` | `false` | Otwieraj menu udostępniania skrótem |
+| `hotkey.combo` | `ctrl+s` | Zapisana kombinacja; musi zawierać Ctrl, Alt lub Meta |
 | `share.target` | `web` | `web` otwiera Telegram Web; `desktop` otwiera aplikację Telegram na komputer |
 | `share.textTemplate` | `{text}` | Tokeny: `{text}`, `{title}`, `{author}`, `{handle}`, `{site}`; maksymalnie 500 znaków |
 | `share.textTrim` | `1000` | Limit tekstu wpisu w znakach (0–2000) |

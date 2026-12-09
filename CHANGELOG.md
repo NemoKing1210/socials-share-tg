@@ -4,6 +4,37 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.12.4] — 2026-12-09
+
+### Changed
+
+- **The preview eye now sits before the number keycap in a menu row.** The two controls keep their shared trailing slot, but the eye comes first so the digit stays on the far right edge and the keycaps line up down the menu.
+
+## [0.12.3] — 2026-12-09
+
+### Changed
+
+- **The active post is marked by the scrim alone.** The accent outline and its glow are gone: dimming the rest of the page already isolates the post, and the outline competed with the site's own controls. The scrim keeps its padded cut-out, still ignores the pointer and still disappears with the menu. The post's markup is no longer touched at all — no class is stamped on it and nothing is injected into shadow roots.
+
+## [0.12.2] — 2026-12-09
+
+### Changed
+
+- **The active post is isolated by dimming the rest of the page.** Pressing the shortcut now lays a fixed, pointer-transparent scrim over the viewport with a padded cut-out around the highlighted post, so the post stays bright while everything else recedes. The cut-out also keeps the accent ring clear of the dimmed area, the scrim fades in unless reduced motion is preferred, and it disappears together with the ring when the menu closes, the page navigates or an action starts — so a screenshot never captures it.
+
+## [0.12.1] — 2026-12-09
+
+### Fixed
+
+- **The keyboard shortcut opens the menu next to the active post instead of the middle of the window.** In a feed the post can sit anywhere on screen, so a centered popover appeared far from the post it acted on. The menu now docks beside the highlighted post — to its right when there is room, otherwise to its left, and below it when the post spans the viewport — following the post's top and staying inside the window. A page holding a single post still gets the centered menu, and the post is not turned into a menu button (`aria-expanded` is only set on the share button).
+
+## [0.12.0] — 2026-12-09
+
+### Added
+
+- **Number-key quick actions in the share menu.** Every action row now shows a small keycap 1–9 and carries `aria-keyshortcuts`; pressing the digit while the menu is open runs that action immediately. Dividers are not numbered, and modified digits (Ctrl+1 and friends) are left to the browser.
+- **A keyboard shortcut that opens the menu for the post in the middle of the screen.** Off by default and bound to Ctrl+S until changed in Settings → General. On a supported page the script picks the post whose visible area covers the viewport centre (nearest by centre otherwise), rings it with a brand outline that pulses once, and opens the same share menu centered in the window. The shortcut never fires while typing in an input, textarea, select or contenteditable field, while one of the script's own docks or dialogs is open, or when no post is in view — so Ctrl+S still saves the page elsewhere. The combo is recorded by pressing the keys, must include Ctrl, Alt or Meta, and can be reset to the default. The feature is translated into all ten languages.
+
 ## [0.11.0] — 2026-12-09
 
 ### Added
@@ -208,6 +239,11 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.12.4]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.4
+[0.12.3]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.3
+[0.12.2]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.2
+[0.12.1]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.1
+[0.12.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.12.0
 [0.11.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.11.0
 [0.10.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.10.0
 [0.9.4]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.4
