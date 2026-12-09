@@ -19,6 +19,7 @@ export default Object.freeze({
   'preview.open': 'Vista previa',
   'preview.title': 'Qué se enviará',
   'preview.note': 'Así se verá en Telegram. Todavía no se ha enviado nada.',
+  'preview.send': 'Enviar',
   'preview.loading': 'Preparando la imagen…',
   'preview.empty': 'No hay nada que preparar para esta publicación.',
   'preview.error': 'No se pudo preparar la imagen',

@@ -260,6 +260,87 @@ test('Tab wraps focus inside the dialog', () => {
   }
 });
 
+test('a preview without an action offers no Send button', () => {
+  const { document, cleanup } = installDom();
+  try {
+    openSharePreview({ title: 'Preview', text: 'hello' });
+    assert.equal(document.querySelector('.sst-shareview__send'), null);
+    assert.equal(
+      document.querySelector('.sst-shareview__done').classList.contains('sst-shareview__done--quiet'),
+      false,
+      'Done keeps the primary style when it is the only action',
+    );
+  } finally {
+    closeSharePreview();
+    cleanup();
+  }
+});
+
+test('the Send button closes the dialog and runs the action once', () => {
+  const { document, cleanup } = installDom();
+  let calls = 0;
+  try {
+    openSharePreview({
+      title: 'Send',
+      text: 'hello',
+      onSend: () => {
+        calls += 1;
+      },
+    });
+
+    const send = document.querySelector('.sst-shareview__send');
+    assert.ok(send, 'the Send button exists');
+    assert.equal(send.textContent, t('preview.send'));
+    assert.equal(send.type, 'button');
+    assert.equal(
+      document.querySelector('.sst-shareview__done').classList.contains('sst-shareview__done--quiet'),
+      true,
+      'Done becomes the secondary action',
+    );
+
+    send.click();
+    assert.equal(calls, 1, 'the action ran exactly once');
+    assert.equal(isSharePreviewOpen(), false, 'the dialog is gone before the action runs');
+    assert.equal(document.querySelector('.sst-shareview'), null);
+  } finally {
+    closeSharePreview();
+    cleanup();
+  }
+});
+
+test('a throwing or rejecting Send action never escapes the click', async () => {
+  const { document, cleanup } = installDom();
+  const rejections = [];
+  const onUnhandled = (reason) => rejections.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    openSharePreview({
+      title: 'Broken',
+      text: 'hello',
+      onSend: () => {
+        throw new Error('sync-failure');
+      },
+    });
+    assert.doesNotThrow(() => document.querySelector('.sst-shareview__send').click());
+
+    openSharePreview({
+      title: 'Still broken',
+      text: 'hello',
+      onSend: () => Promise.reject(new Error('async-failure')),
+    });
+    document.querySelector('.sst-shareview__send').click();
+    await flush();
+    await flush();
+
+    assert.equal(isSharePreviewOpen(), false);
+    assert.equal(rejections.length, 0, 'the swallowed rejection is not unhandled');
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+    closeSharePreview();
+    cleanup();
+  }
+});
+
 test('opening a second preview closes the first and keeps one dialog', () => {
   const { document, cleanup } = installDom();
   try {

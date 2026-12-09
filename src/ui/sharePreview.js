@@ -11,6 +11,12 @@
  * promise renders a spinner until the capture finishes. A failed capture is
  * explained inside the dialog instead of throwing.
  *
+ * When the caller passes `onSend`, the footer also carries a primary Send
+ * button: clicking it dismisses the dialog and runs the same action the menu
+ * row would, so a preview can be turned into a share without reopening the
+ * menu. The button is left out when there is no action to run, and a throwing
+ * action is swallowed after the dialog has already closed.
+ *
  * Like the screenshot fallback modal, the dialog owns focus (Tab/Shift+Tab
  * wrap), Escape, an outside pointerdown and the close buttons all dismiss it,
  * every dismissal revokes the object URL and releases the page scroll lock,
@@ -184,6 +190,7 @@ function buildDialog(options) {
   const link = options.link && typeof options.link === 'object' ? options.link : null;
   const image = options.image && typeof options.image.then === 'function' ? options.image : null;
   const alt = typeof options.alt === 'string' && options.alt !== '' ? options.alt : title;
+  const onSend = typeof options.onSend === 'function' ? options.onSend : null;
 
   const root = el('div', 'sst-shareview');
   const dialog = el('div', 'sst-shareview__dialog');
@@ -253,16 +260,29 @@ function buildDialog(options) {
 
   const foot = el('div', 'sst-shareview__foot');
   foot.appendChild(el('span', 'sst-shareview__note', t('preview.note')));
-  const doneButton = el('button', 'sst-shareview__done', t('common.close'));
+  const footActions = el('div', 'sst-shareview__actions');
+  const doneButton = el(
+    'button',
+    onSend ? 'sst-shareview__done sst-shareview__done--quiet' : 'sst-shareview__done',
+    t('common.close'),
+  );
   doneButton.type = 'button';
-  foot.appendChild(doneButton);
+  footActions.appendChild(doneButton);
+
+  let sendButton = null;
+  if (onSend) {
+    sendButton = el('button', 'sst-shareview__send', t('preview.send'));
+    sendButton.type = 'button';
+    footActions.appendChild(sendButton);
+  }
+  foot.appendChild(footActions);
 
   dialog.appendChild(head);
   dialog.appendChild(body);
   dialog.appendChild(foot);
   root.appendChild(dialog);
 
-  return { root, dialog, closeButton, doneButton, image, media, loading, alt };
+  return { root, dialog, closeButton, doneButton, sendButton, image, media, loading, alt };
 }
 
 /**
@@ -367,6 +387,8 @@ export function isSharePreviewOpen() {
  *   will be sent (screenshot or first post image)
  * @param {string} [options.alt] image alternative text
  * @param {'light'|'dark'|null} [options.theme] host site theme
+ * @param {Function} [options.onSend] runs the action the preview describes;
+ *   adds the footer's Send button. Called once, after the dialog closes.
  * @returns {void}
  */
 export function openSharePreview(options = {}) {
@@ -399,6 +421,21 @@ export function openSharePreview(options = {}) {
 
   parts.closeButton.addEventListener('click', () => closeSharePreview());
   parts.doneButton.addEventListener('click', () => closeSharePreview());
+  if (parts.sendButton) {
+    parts.sendButton.addEventListener('click', () => {
+      if (session.closed) return;
+      const onSend = opts.onSend;
+      // Close first so the action owns the screen (and a new tab or a toast
+      // is not hidden behind the overlay) and the object URL is released.
+      closeSharePreview();
+      try {
+        const result = onSend();
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      } catch {
+        /* the action layer reports its own failures */
+      }
+    });
+  }
   parts.root.addEventListener('pointerdown', (event) => {
     if (event && event.target === parts.root) closeSharePreview();
   });

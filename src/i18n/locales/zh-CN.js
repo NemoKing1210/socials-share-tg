@@ -20,6 +20,7 @@ export default Object.freeze({
   'preview.open': '预览',
   'preview.title': '将要发送的内容',
   'preview.note': '这是它在 Telegram 中的显示效果。目前尚未发送任何内容。',
+  'preview.send': '发送',
   'preview.loading': '正在准备图片…',
   'preview.empty': '此帖没有可准备的内容。',
   'preview.error': '无法准备图片',

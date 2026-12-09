@@ -645,6 +645,48 @@ test('the screenshot preview renders the blob the preview handler resolves', asy
   }
 });
 
+test('the preview Send button runs the same action as the menu row', async () => {
+  const calls = [];
+  registerScreenshotActions({
+    screenshot: (ctx) => {
+      calls.push(ctx);
+    },
+    image: () => {},
+  });
+  stubSettings();
+  const { window, document, cleanup } = installDom();
+  const originalOpen = window.open;
+  const tabs = [];
+  window.open = () => {
+    const tab = { location: { href: '' } };
+    tabs.push(tab);
+    return tab;
+  };
+  const adapter = makeAdapter();
+
+  try {
+    const items = buildMenuItems({ adapter, post: POST });
+
+    items.find((entry) => entry && entry.id === 'linkText').preview();
+    document.querySelector('.sst-shareview__send').click();
+    assert.equal(tabs.length, 1, 'the link action opens Telegram from the dialog');
+    assert.match(tabs[0].location.href, /^https:\/\/t\.me\/share\/url\?/);
+    assert.equal(document.querySelector('.sst-shareview'), null, 'the dialog closes first');
+
+    items.find((entry) => entry && entry.id === 'screenshot').preview();
+    document.querySelector('.sst-shareview__send').click();
+    assert.equal(calls.length, 1, 'the screenshot handler runs from the dialog');
+    assert.equal(calls[0].adapter, adapter);
+    assert.equal(calls[0].post, POST);
+  } finally {
+    const { closeSharePreview } = await import('../src/ui/sharePreview.js');
+    closeSharePreview();
+    window.open = originalOpen;
+    cleanup();
+    restoreSettings();
+  }
+});
+
 test('choosing per-entry titles renames the preview dialog heading', async () => {
   stubOptions({
     order: ['linkText'],

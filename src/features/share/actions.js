@@ -185,13 +185,14 @@ function previewDialog(ctx, options) {
 
 /**
  * Build the preview for a sending action: the message bubble and, when the
- * action sends one, the Telegram link card.
+ * action sends one, the Telegram link card. The dialog's Send button runs the
+ * same action as the menu row.
  *
  * @param {{ adapter: unknown, post: unknown }} ctx
- * @param {{ title: string, withText: boolean, withLink: boolean }} options
+ * @param {{ title: string, withText: boolean, withLink: boolean, onSend: Function }} options
  * @returns {(label?: string) => void}
  */
-function payloadPreview(ctx, { title, withText, withLink }) {
+function payloadPreview(ctx, { title, withText, withLink, onSend }) {
   return (label) => {
     let text = '';
     let link = null;
@@ -208,21 +209,24 @@ function payloadPreview(ctx, { title, withText, withLink }) {
       title: typeof label === 'string' && label !== '' ? label : title,
       text,
       link,
+      onSend,
     });
   };
 }
 
 /**
  * Build the preview for a media action: the picture that will be sent, or an
- * explanation when it cannot be produced.
+ * explanation when it cannot be produced. The dialog's Send button runs the
+ * registered capture handler.
  *
  * @param {{ adapter: unknown, post: unknown }} ctx
  * @param {Function|null} factory registered by the screenshot feature
  * @param {string} title fallback dialog heading
  * @param {string} alt translated image description
+ * @param {Function} onSend the action that produces and copies the picture
  * @returns {(label?: string) => void}
  */
-function mediaPreview(ctx, factory, title, alt) {
+function mediaPreview(ctx, factory, title, alt, onSend) {
   return (label) => {
     let image;
     if (typeof factory === 'function') {
@@ -241,6 +245,7 @@ function mediaPreview(ctx, factory, title, alt) {
       title: typeof label === 'string' && label !== '' ? label : title,
       image,
       alt,
+      onSend,
     });
   };
 }
@@ -397,30 +402,35 @@ function applyItemOptions(item, options, hintsOn) {
 function menuItemFor(id, ctx, adapter, post) {
   switch (id) {
     case 'linkText': {
-      const item = menuItem('linkText', ACTION_ICONS.link, () => shareLinkText(ctx));
+      const onSend = () => shareLinkText(ctx);
+      const item = menuItem('linkText', ACTION_ICONS.link, onSend);
       item.preview = payloadPreview(ctx, {
         title: t('menu.linkText'),
         withText: true,
         withLink: true,
+        onSend,
       });
       return item;
     }
     case 'linkOnly': {
-      const item = menuItem('linkOnly', ACTION_ICONS.link, () => shareLinkOnly(ctx));
+      const onSend = () => shareLinkOnly(ctx);
+      const item = menuItem('linkOnly', ACTION_ICONS.link, onSend);
       item.preview = payloadPreview(ctx, {
         title: t('menu.linkOnly'),
         withText: false,
         withLink: true,
+        onSend,
       });
       return item;
     }
     case 'screenshot': {
       const handler = registeredActions.screenshot;
       if (typeof handler !== 'function') return null;
+      const onSend = () => handler(ctx);
       const item = menuItem(
         'screenshot',
         ACTION_ICONS.screenshot,
-        () => handler(ctx),
+        onSend,
         t('menu.screenshotHint'),
       );
       item.preview = mediaPreview(
@@ -428,16 +438,18 @@ function menuItemFor(id, ctx, adapter, post) {
         registeredActions.screenshotPreview,
         t('menu.screenshot'),
         t('preview.screenshotAlt'),
+        onSend,
       );
       return item;
     }
     case 'image': {
       const handler = registeredActions.image;
       if (typeof handler !== 'function' || !hasMedia(adapter, post)) return null;
+      const onSend = () => handler(ctx);
       const item = menuItem(
         'image',
         ACTION_ICONS.image,
-        () => handler(ctx),
+        onSend,
         t('menu.imageHint'),
       );
       item.preview = mediaPreview(
@@ -445,6 +457,7 @@ function menuItemFor(id, ctx, adapter, post) {
         registeredActions.imagePreview,
         t('menu.image'),
         t('preview.imageAlt'),
+        onSend,
       );
       return item;
     }

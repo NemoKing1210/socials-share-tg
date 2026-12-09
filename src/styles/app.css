@@ -1239,6 +1239,13 @@
   line-height: 1.4;
 }
 
+.sst-shareview__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
 .sst-shareview__done {
   flex: none;
   padding: 8px 16px;
@@ -1257,8 +1264,38 @@
   background: var(--sst-brand-strong);
 }
 
+/* With a Send button beside it, Done steps back to a quiet secondary. */
+.sst-shareview__done--quiet {
+  color: var(--sst-text);
+  background: transparent;
+  border: 1px solid var(--sst-border-strong);
+}
+
+.sst-shareview__done--quiet:hover {
+  background: color-mix(in srgb, var(--sst-text) 8%, transparent);
+}
+
+.sst-shareview__send {
+  flex: none;
+  padding: 8px 18px;
+  color: #fff;
+  background: var(--sst-brand);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .12s ease;
+}
+
+.sst-shareview__send:hover {
+  background: var(--sst-brand-strong);
+}
+
 .sst-shareview__close:focus-visible,
-.sst-shareview__done:focus-visible {
+.sst-shareview__done:focus-visible,
+.sst-shareview__send:focus-visible {
   outline: 2px solid var(--sst-brand);
   outline-offset: 2px;
 }

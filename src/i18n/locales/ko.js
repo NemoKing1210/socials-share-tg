@@ -19,6 +19,7 @@ export default Object.freeze({
   'preview.open': '미리보기',
   'preview.title': '보낼 내용',
   'preview.note': 'Telegram에서 이렇게 표시됩니다. 아직 아무것도 보내지 않았습니다.',
+  'preview.send': '보내기',
   'preview.loading': '이미지를 준비하는 중…',
   'preview.empty': '이 게시물에는 준비할 내용이 없습니다.',
   'preview.error': '이미지를 준비할 수 없습니다',

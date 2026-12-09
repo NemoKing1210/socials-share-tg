@@ -85,6 +85,25 @@ test('the link card and the pending image have their own treatment', () => {
     'a failed capture is explained in place');
 });
 
+test('the footer pairs a quiet Done with a primary Send', () => {
+  assert.match(appCss, /\.sst-shareview__actions\s*\{[^}]*display:\s*flex/,
+    'the footer actions share a row');
+  const send = appCss.match(/\.sst-shareview__send\s*\{([^}]*)\}/);
+  assert.ok(send, 'the Send button has its own rule');
+  assert.match(send[1], /background:\s*var\(--sst-brand\)/, 'Send is the primary action');
+  assert.match(send[1], /cursor:\s*pointer/);
+  assert.match(
+    appCss,
+    /\.sst-shareview__done--quiet\s*\{[^}]*background:\s*transparent/,
+    'Done steps back to a secondary button',
+  );
+  assert.match(
+    appCss,
+    /\.sst-shareview__send:focus-visible/,
+    'Send keeps a visible focus ring',
+  );
+});
+
 test('the dialog respects reduced motion', () => {
   assert.match(appCss, /prefers-reduced-motion:[\s\S]{0,400}sst-shareview__spinner/,
     'the spinner calms down instead of spinning fast');

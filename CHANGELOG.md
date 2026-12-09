@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-09
+
+### Added
+
+- **Send straight from the preview dialog.** The "what will be sent" dialog shown by the eye button now ends with a primary **Send** button, so a preview no longer has to be closed and the menu reopened to act on it. Clicking Send dismisses the dialog and runs the same action as the menu row: the link actions open Telegram with the previewed URL and text, and the screenshot and image actions capture and copy the previewed picture exactly as their rows do. **Done** becomes the secondary button beside it, the new label is translated into all ten languages, and the Send button takes part in the dialog's focus trap. The preview itself still sends and copies nothing until Send is clicked.
+
 ## [0.10.0] — 2026-12-09
 
 ### Added
@@ -202,6 +208,7 @@ First release.
 - Custom Medium publication domains are not supported.
 - Safari userscript hosts are best-effort because image clipboard support varies.
 
+[0.11.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.11.0
 [0.10.0]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.10.0
 [0.9.4]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.4
 [0.9.3]: https://github.com/NemoKing1210/socials-share-tg/releases/tag/v0.9.3
